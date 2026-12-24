@@ -1,0 +1,18 @@
+{
+  "name": "PlanKaro",
+  "short_name": "PlanKaro",
+  "description": "All-in-one personal planner: events, functions, registrations, LinkedIn posts, workouts, medicines, water, reels inbox & Telegram reminders.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
