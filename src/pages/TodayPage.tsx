@@ -1,12 +1,4 @@
-import {
-  Activity,
-  BookText,
-  Droplets,
-  Footprints,
-  Plus,
-  Sparkles,
-  Wallet,
-} from 'lucide-react';
+import { Activity, BookText, Droplets, Footprints, Plus, Wallet } from 'lucide-react';
 import { ItemCard } from '../components/ItemCard';
 import { formatPace, getLocalDateKey, type GroupedItems } from '../lib/schedule';
 import type { ItemType, PlanKaroData, PlannerItem, TabKey } from '../types';
@@ -39,11 +31,12 @@ export function TodayPage({
   onAdvanceLinkedIn,
 }: TodayPageProps) {
   const hour = new Date().getHours();
-  const greeting = hour < 12 ? 'Rise & shine' : hour < 17 ? 'Keep crushing it' : 'Hey, night owl';
+  const greeting =
+    hour < 12 ? 'Slow morning' : hour < 17 ? 'Easy afternoon' : 'Calm evening';
   const dateLabel = new Date().toLocaleDateString('en-IN', {
     weekday: 'long',
     day: 'numeric',
-    month: 'short',
+    month: 'long',
   });
 
   const todayKey = getLocalDateKey();
@@ -71,104 +64,96 @@ export function TodayPage({
 
   return (
     <div className="animate-page-in space-y-6">
-      {/* Playful Coral Hero Banner */}
-      <section className="rounded-[26px] border-2 border-[#1E1A2B] bg-[#FF5C35] p-6 text-white shadow-[5px_5px_0_#1E1A2B] dark:border-white/30 dark:shadow-[5px_5px_0_rgba(0,0,0,0.75)]">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+      {/* Calm Sage & Linen Hero */}
+      <section className="rounded-[26px] bg-[#E6EFE9] p-6 dark:bg-[#1E2A25]">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#1E1A2B] bg-[#FFC93C] px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-[#1E1A2B]">
-              <Sparkles className="h-3 w-3 stroke-[2.5]" />
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5C7C6D] dark:text-[#8AB09D]">
               {dateLabel}
-            </span>
-            <h1 className="mt-3 font-display text-3xl font-extrabold leading-tight sm:text-4xl">
-              {greeting}!
-            </h1>
-            <p className="mt-1 text-sm font-semibold text-white/95">
-              {grouped.today.length} things to do today · {data.water.todayLiters.toFixed(1)}L drunk
-              so far
             </p>
-            <div className="mt-4 flex flex-wrap gap-2.5">
-              <button
-                type="button"
-                onClick={() => onQuickAdd('task')}
-                className="inline-flex h-10 items-center gap-1.5 rounded-xl border-2 border-[#1E1A2B] bg-white px-4 text-xs font-extrabold text-[#1E1A2B] shadow-[2px_2px_0_#1E1A2B] transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
-              >
-                <Plus className="h-4 w-4 stroke-[3]" />
-                Quick Add
-              </button>
-              <button
-                type="button"
-                onClick={() => onAddWater(1)}
-                className="inline-flex h-10 items-center gap-1.5 rounded-xl border-2 border-[#1E1A2B] bg-[#2DD4BF] px-4 text-xs font-extrabold text-[#1E1A2B] shadow-[2px_2px_0_#1E1A2B] transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
-              >
-                <Droplets className="h-4 w-4 stroke-[2.5]" />
-                +1L Bottle!
-              </button>
-            </div>
+            <h1 className="mt-1.5 font-serif-display text-[36px] leading-tight text-[#272D29] dark:text-[#EEF2EF] sm:text-[42px]">
+              {greeting}.
+            </h1>
+            <p className="mt-1 text-sm text-[#515953] dark:text-[#C5CEC8]">
+              {grouped.today.length} gentle focus items today · take it one step at a time.
+            </p>
           </div>
 
-          <div className="self-start rounded-2xl border-2 border-[#1E1A2B] bg-[#1E1A2B] px-5 py-3.5 text-center text-white sm:self-center">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#FFC93C]">
-              Active Tasks
-            </p>
-            <p className="mt-0.5 font-display text-4xl font-extrabold tabular-nums">
-              {grouped.today.length + grouped.overdue.length}
-            </p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => onAddWater(1)}
+              className="inline-flex h-10 items-center gap-1.5 rounded-2xl bg-white/80 px-4 text-xs font-semibold text-[#3C564A] transition-colors hover:bg-white dark:bg-white/10 dark:text-[#EEF2EF]"
+            >
+              <Droplets className="h-4 w-4 text-[#5C7C6D] dark:text-[#8AB09D]" />
+              <span className="tabular-nums">
+                +1L ({data.water.todayLiters.toFixed(1)}/{data.water.dailyGoalL.toFixed(1)}L)
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onQuickAdd('task')}
+              className="inline-flex h-10 items-center gap-1.5 rounded-2xl bg-[#5C7C6D] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#496658] dark:bg-[#8AB09D] dark:text-[#141917]"
+            >
+              <Plus className="h-4 w-4" />
+              Add item
+            </button>
           </div>
         </div>
       </section>
 
-      {/* Playful Color-Blocked Sticker KPIs */}
+      {/* Soft Pillowy KPI Cards */}
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <button
           type="button"
           onClick={() => onNavigate('routine')}
-          className="rounded-[20px] border-2 border-[#1E1A2B] bg-[#38BDF8] p-4 text-left text-[#1E1A2B] shadow-[3px_3px_0_#1E1A2B] transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+          className="pk-card p-4 text-left transition-transform hover:-translate-y-0.5"
         >
-          <Droplets className="h-5 w-5 stroke-[2.4]" />
-          <p className="mt-2 font-display text-2xl font-extrabold tabular-nums">
+          <Droplets className="h-4 w-4 text-[#5C7C6D] dark:text-[#8AB09D]" />
+          <p className="mt-2.5 text-2xl font-semibold tracking-tight tabular-nums">
             {data.water.todayLiters.toFixed(1)}L
           </p>
-          <p className="text-xs font-bold opacity-85">of {data.water.dailyGoalL.toFixed(1)}L water</p>
+          <p className="text-xs pk-text-muted">of {data.water.dailyGoalL.toFixed(1)}L water</p>
         </button>
 
         <button
           type="button"
           onClick={() => onNavigate('routine')}
-          className="rounded-[20px] border-2 border-[#1E1A2B] bg-[#2DD4BF] p-4 text-left text-[#1E1A2B] shadow-[3px_3px_0_#1E1A2B] transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+          className="pk-card p-4 text-left transition-transform hover:-translate-y-0.5"
         >
-          <Footprints className="h-5 w-5 stroke-[2.4]" />
-          <p className="mt-2 font-display text-2xl font-extrabold tabular-nums">
+          <Footprints className="h-4 w-4 text-[#5C7C6D] dark:text-[#8AB09D]" />
+          <p className="mt-2.5 text-2xl font-semibold tracking-tight tabular-nums">
             {data.fitness.todaySteps.toLocaleString('en-IN')}
           </p>
-          <p className="text-xs font-bold opacity-85">walking steps</p>
+          <p className="text-xs pk-text-muted">walking steps</p>
         </button>
 
         <button
           type="button"
           onClick={() => onNavigate('money')}
-          className="rounded-[20px] border-2 border-[#1E1A2B] bg-[#FFC93C] p-4 text-left text-[#1E1A2B] shadow-[3px_3px_0_#1E1A2B] transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+          className="pk-card p-4 text-left transition-transform hover:-translate-y-0.5"
         >
-          <Wallet className="h-5 w-5 stroke-[2.4]" />
-          <p className="mt-2 font-display text-2xl font-extrabold tabular-nums">
+          <Wallet className="h-4 w-4 text-[#C89F87]" />
+          <p className="mt-2.5 text-2xl font-semibold tracking-tight tabular-nums">
             ₹{Math.abs(remainingBudget).toLocaleString('en-IN')}
           </p>
-          <p className="text-xs font-bold opacity-85">
-            {remainingBudget >= 0 ? 'safe left this mo' : 'over budget!'}
+          <p className="text-xs pk-text-muted">
+            {remainingBudget >= 0 ? 'safe left this month' : 'over budget'}
           </p>
         </button>
 
         <button
           type="button"
           onClick={() => onNavigate('routine')}
-          className="rounded-[20px] border-2 border-[#1E1A2B] bg-[#FB7185] p-4 text-left text-[#1E1A2B] shadow-[3px_3px_0_#1E1A2B] transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+          className="pk-card p-4 text-left transition-transform hover:-translate-y-0.5"
         >
-          <Activity className="h-5 w-5 stroke-[2.4]" />
-          <p className="mt-2 font-display text-2xl font-extrabold tabular-nums">
+          <Activity className="h-4 w-4 text-[#5C7C6D] dark:text-[#8AB09D]" />
+          <p className="mt-2.5 text-2xl font-semibold tracking-tight tabular-nums">
             {latestRun
               ? formatPace(latestRun.distanceKm, latestRun.durationMinutes).replace(' /km', '')
               : '—'}
           </p>
-          <p className="text-xs font-bold opacity-85">last run min/km</p>
+          <p className="text-xs pk-text-muted">last run min/km</p>
         </button>
       </section>
 
@@ -176,22 +161,22 @@ export function TodayPage({
         <div className="space-y-5 lg:col-span-2">
           {grouped.overdue.length > 0 && (
             <section className="space-y-2.5">
-              <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#F43F5E]">
-                Overdue ({grouped.overdue.length})
+              <h2 className="px-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#B86E58]">
+                Catch up · {grouped.overdue.length}
               </h2>
               <div className="space-y-2.5">{renderList(grouped.overdue, true)}</div>
             </section>
           )}
 
           <section className="space-y-2.5">
-            <h2 className="text-xs font-extrabold uppercase tracking-wider pk-text-muted">
-              Today&apos;s Quest ({grouped.today.length})
+            <h2 className="px-1 text-[11px] font-semibold uppercase tracking-[0.12em] pk-text-muted">
+              Today · {grouped.today.length}
             </h2>
             {grouped.today.length === 0 ? (
               <div className="pk-card p-8 text-center">
-                <p className="font-display text-xl font-extrabold">All done for today!</p>
-                <p className="mt-1 text-xs font-medium pk-text-muted">
-                  Take a walk, log a run, or write in your journal.
+                <p className="font-serif-display text-2xl">All caught up</p>
+                <p className="mt-1 text-xs pk-text-muted">
+                  Enjoy the breather, take a walk, or jot a quick journal note.
                 </p>
               </div>
             ) : (
@@ -202,16 +187,16 @@ export function TodayPage({
 
         <aside className="space-y-4">
           <div className="space-y-2.5">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xs font-extrabold uppercase tracking-wider pk-text-muted">
-                Coming Up ({grouped.upcoming.length})
+            <div className="flex items-center justify-between px-1">
+              <h2 className="text-[11px] font-semibold uppercase tracking-[0.12em] pk-text-muted">
+                Upcoming · {grouped.upcoming.length}
               </h2>
               <button
                 type="button"
                 onClick={() => onNavigate('calendar')}
-                className="text-xs font-extrabold text-[#FF5C35] hover:underline"
+                className="text-xs font-semibold text-[#5C7C6D] hover:underline dark:text-[#8AB09D]"
               >
-                Calendar →
+                Calendar
               </button>
             </div>
             {grouped.upcoming.length === 0 ? (
@@ -241,12 +226,12 @@ export function TodayPage({
             onClick={() => onNavigate('journal')}
             className="pk-card flex w-full items-center gap-3 p-4 text-left transition-transform hover:-translate-y-0.5"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-[#1E1A2B] bg-[#FFC93C] text-[#1E1A2B]">
-              <BookText className="h-5 w-5" />
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#E6EFE9] text-[#5C7C6D] dark:bg-[#8AB09D]/15 dark:text-[#8AB09D]">
+              <BookText className="h-4 w-4" />
             </span>
             <span>
-              <span className="block text-sm font-extrabold">Daily Journal</span>
-              <span className="block text-xs font-medium pk-text-muted tabular-nums">
+              <span className="block text-sm font-semibold">Daily Journal</span>
+              <span className="block text-xs pk-text-muted tabular-nums">
                 {data.journal.length} entries saved
               </span>
             </span>

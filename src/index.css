@@ -3,93 +3,88 @@
 @tailwind utilities;
 
 /* ============================================================================
- * PlanKaro — Fun Playful Neo-Bento Theme
- * Warm Cream + Coral / Sunshine / Mint + Bricolage Grotesque
- * Tactile sticker cards with playful hard offset shadows
+ * PlanKaro — Chill Sage & Warm Linen Theme
+ * Calm, breezy, soft rounded surfaces, zero harsh borders
  * ============================================================================ */
 
 :root {
-  --fun-coral: #ff5c35;
-  --fun-coral-dark: #e64823;
-  --fun-sun: #ffc93c;
-  --fun-mint: #2dd4bf;
-  --fun-sky: #38bdf8;
-  --fun-berry: #f43f5e;
-  --fun-ink: #1e1a2b;
+  --chill-sage: #5c7c6d;
+  --chill-sage-dark: #496658;
+  --chill-sage-soft: #e6efe9;
+  --chill-sand: #efeae0;
+  --chill-clay: #c89f87;
 
-  --surface-canvas: #fffbf5;
+  --surface-canvas: #f6f4ef;
   --surface-card: #ffffff;
-  --surface-elevated: #ffffff;
-  --surface-subtle: #fff2de;
-  --surface-sidebar: #fff7eb;
-  --surface-bar: rgba(255, 251, 245, 0.94);
+  --surface-elevated: #fdfcf9;
+  --surface-subtle: #efece4;
+  --surface-sidebar: #f2efe8;
+  --surface-bar: rgba(246, 244, 239, 0.88);
 
-  --text-primary: #1e1a2b;
-  --text-secondary: #4a435d;
-  --text-muted: #766d8c;
+  --text-primary: #272d29;
+  --text-secondary: #515953;
+  --text-muted: #79827b;
 
-  --border-default: #1e1a2b;
-  --border-strong: #1e1a2b;
+  --border-default: rgba(39, 45, 41, 0.08);
+  --border-strong: rgba(39, 45, 41, 0.14);
 
-  --accent-primary: var(--fun-coral);
-  --accent-primary-hover: var(--fun-coral-dark);
-  --accent-primary-soft: rgba(255, 92, 53, 0.14);
+  --accent-primary: var(--chill-sage);
+  --accent-primary-hover: var(--chill-sage-dark);
+  --accent-primary-soft: var(--chill-sage-soft);
 
   --radius-card: 22px;
   --radius-control: 14px;
-  --shadow-card: 3px 3px 0px #1e1a2b;
-  --shadow-elevated: 6px 6px 0px #1e1a2b;
+  --shadow-card: 0 2px 10px rgba(39, 45, 41, 0.04), 0 12px 32px -18px rgba(39, 45, 41, 0.1);
+  --shadow-elevated: 0 18px 44px -16px rgba(39, 45, 41, 0.16);
 }
 
 .dark {
-  --surface-canvas: #141218;
-  --surface-card: #1f1b26;
-  --surface-elevated: #282231;
-  --surface-subtle: #2e2738;
-  --surface-sidebar: #19161f;
-  --surface-bar: rgba(20, 18, 24, 0.94);
+  --chill-sage: #8ab09d;
+  --chill-sage-dark: #a2c4b3;
+  --chill-sage-soft: rgba(138, 176, 157, 0.15);
 
-  --text-primary: #fff8f0;
-  --text-secondary: #ddd4e8;
-  --text-muted: #a69ab8;
+  --surface-canvas: #141917;
+  --surface-card: #1b221f;
+  --surface-elevated: #212a26;
+  --surface-subtle: #242e2a;
+  --surface-sidebar: #111614;
+  --surface-bar: rgba(20, 25, 23, 0.88);
 
-  --border-default: rgba(255, 248, 240, 0.22);
-  --border-strong: rgba(255, 248, 240, 0.38);
+  --text-primary: #eef2ef;
+  --text-secondary: #c5cec8;
+  --text-muted: #8a968f;
 
-  --shadow-card: 3px 3px 0px rgba(0, 0, 0, 0.7);
-  --shadow-elevated: 6px 6px 0px rgba(0, 0, 0, 0.85);
+  --border-default: rgba(238, 242, 239, 0.08);
+  --border-strong: rgba(238, 242, 239, 0.16);
+
+  --shadow-card: 0 10px 28px -16px rgba(0, 0, 0, 0.55);
+  --shadow-elevated: 0 20px 50px -16px rgba(0, 0, 0, 0.72);
 }
 
 @layer base {
   html,
   body {
     height: 100%;
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
     color: var(--text-primary);
     background-color: var(--surface-canvas);
-    background-image: radial-gradient(rgba(30, 26, 43, 0.06) 1px, transparent 1px);
-    background-size: 22px 22px;
+    background-image: none;
     overscroll-behavior-y: contain;
     -webkit-tap-highlight-color: transparent;
   }
 
-  .dark body,
-  html.dark body {
-    background-image: radial-gradient(rgba(255, 248, 240, 0.05) 1px, transparent 1px);
-  }
-
   h1,
   .font-serif-display {
-    font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
-    letter-spacing: -0.03em;
-    font-weight: 800;
+    font-family: 'Fraunces', Georgia, serif;
+    letter-spacing: -0.02em;
+    font-weight: 500;
   }
 
   h2,
   h3,
   .font-display {
-    font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
-    letter-spacing: -0.02em;
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    letter-spacing: -0.015em;
   }
 
   button:focus-visible,
@@ -97,15 +92,14 @@
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2.5px solid var(--accent-primary);
+    outline: 2px solid var(--accent-primary);
     outline-offset: 2px;
   }
 }
 
-/* Tactile Playful Sticker Card */
 .pk-card {
   background-color: var(--surface-card);
-  border: 2px solid var(--border-default);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
 }
@@ -113,13 +107,13 @@
 .pk-glass-bar {
   background-color: var(--surface-bar);
   border-color: var(--border-default);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
 }
 
 .pk-subtle {
   background-color: var(--surface-subtle);
-  border: 1.5px solid var(--border-default);
+  border: none;
   border-radius: var(--radius-control);
 }
 
@@ -150,18 +144,18 @@
 @keyframes pk-page-in {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.99);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
 @keyframes pk-pop-in {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.96);
+    transform: translateY(10px) scale(0.98);
   }
   to {
     opacity: 1;
@@ -170,11 +164,11 @@
 }
 
 .animate-page-in {
-  animation: pk-page-in 220ms cubic-bezier(0.22, 1.25, 0.36, 1) both;
+  animation: pk-page-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-pop-in {
-  animation: pk-pop-in 220ms cubic-bezier(0.22, 1.25, 0.36, 1) both;
+  animation: pk-pop-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

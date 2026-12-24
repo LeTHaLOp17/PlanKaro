@@ -51,28 +51,28 @@ export function Sidebar({
   return (
     <aside
       style={{ backgroundColor: 'var(--surface-sidebar)', borderColor: 'var(--border-default)' }}
-      className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r-2 p-4 lg:flex"
+      className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r p-4 lg:flex"
     >
-      <div className="mb-5 flex items-center gap-3 px-1 pt-1">
-        <div className="flex h-10 w-10 items-center justify-center rounded-2xl border-2 border-[#1E1A2B] bg-[#FFC93C] text-[#1E1A2B] shadow-[2px_2px_0_#1E1A2B] dark:border-white/40">
-          <Clock className="h-5 w-5 stroke-[2.5]" aria-hidden="true" />
+      <div className="mb-6 flex items-center gap-2.5 px-2 pt-1">
+        <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#5C7C6D] text-white dark:bg-[#8AB09D] dark:text-[#141917]">
+          <Clock className="h-4 w-4 stroke-[2.1]" aria-hidden="true" />
         </div>
         <div>
-          <p className="font-display text-xl font-extrabold leading-none">PlanKaro!</p>
-          <p className="mt-0.5 text-[11px] font-bold pk-text-muted">Your fun Life OS</p>
+          <p className="font-serif-display text-xl leading-none">PlanKaro</p>
+          <p className="mt-0.5 text-[11px] pk-text-muted">Calm daily planner</p>
         </div>
       </div>
 
       <button
         type="button"
         onClick={onQuickAdd}
-        className="mb-4 flex h-11 w-full items-center justify-center gap-2 rounded-2xl border-2 border-[#1E1A2B] bg-[#FF5C35] text-sm font-extrabold text-white shadow-[3px_3px_0_#1E1A2B] transition-all hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_#1E1A2B] dark:border-white/30"
+        className="mb-5 flex h-10 w-full items-center justify-center gap-2 rounded-2xl bg-[#5C7C6D] text-[13px] font-semibold text-white transition-colors hover:bg-[#496658] dark:bg-[#8AB09D] dark:text-[#141917] dark:hover:bg-[#A2C4B3]"
       >
-        <Plus className="h-4 w-4 stroke-[3]" />
-        Add Something!
+        <Plus className="h-4 w-4 stroke-[2.2]" />
+        Quick Add
       </button>
 
-      <nav aria-label="Sidebar navigation" className="no-scrollbar flex-1 space-y-1 overflow-y-auto">
+      <nav aria-label="Sidebar navigation" className="no-scrollbar flex-1 space-y-0.5 overflow-y-auto">
         {navItems.map(({ key, label, icon: Icon, badge }) => {
           const isActive = active === key;
           return (
@@ -81,22 +81,22 @@ export function Sidebar({
               type="button"
               onClick={() => onChange(key)}
               aria-current={isActive ? 'page' : undefined}
-              className={`flex h-10 w-full items-center justify-between rounded-xl px-3 text-[13px] font-bold transition-all ${
+              className={`flex h-10 w-full items-center justify-between rounded-xl px-3 text-[13px] font-medium transition-colors ${
                 isActive
-                  ? 'border-2 border-[#1E1A2B] bg-[#FFC93C] text-[#1E1A2B] shadow-[2px_2px_0_#1E1A2B] dark:border-white/40'
-                  : 'text-[#4A435D] hover:bg-black/[0.05] dark:text-[#DDD4E8] dark:hover:bg-white/[0.06]'
+                  ? 'bg-[#E6EFE9] font-semibold text-[#3C564A] dark:bg-[#8AB09D]/15 dark:text-[#A2C4B3]'
+                  : 'text-[#515953] hover:bg-black/[0.03] dark:text-[#C5CEC8] dark:hover:bg-white/[0.04]'
               }`}
             >
               <span className="flex items-center gap-2.5">
-                <Icon className="h-4 w-4 stroke-[2.2]" aria-hidden="true" />
+                <Icon className="h-4 w-4 stroke-[1.8]" aria-hidden="true" />
                 {label}
               </span>
               {typeof badge === 'number' && badge > 0 && (
                 <span
-                  className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold tabular-nums ${
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
                     isActive
-                      ? 'bg-[#1E1A2B] text-white'
-                      : 'bg-[#FF5C35] text-white'
+                      ? 'bg-[#5C7C6D] text-white dark:bg-[#8AB09D] dark:text-[#141917]'
+                      : 'bg-black/[0.06] pk-text-muted dark:bg-white/10'
                   }`}
                 >
                   {badge}
@@ -107,18 +107,18 @@ export function Sidebar({
         })}
       </nav>
 
-      <div className="border-t-2 pt-3" style={{ borderColor: 'var(--border-default)' }}>
+      <div className="border-t pt-3" style={{ borderColor: 'var(--border-default)' }}>
         <button
           type="button"
           onClick={() => onChange('settings')}
           aria-current={active === 'settings' ? 'page' : undefined}
-          className={`flex h-10 w-full items-center gap-2.5 rounded-xl px-3 text-[13px] font-bold transition-all ${
+          className={`flex h-10 w-full items-center gap-2.5 rounded-xl px-3 text-[13px] font-medium transition-colors ${
             active === 'settings'
-              ? 'border-2 border-[#1E1A2B] bg-[#FFC93C] text-[#1E1A2B] shadow-[2px_2px_0_#1E1A2B]'
-              : 'text-[#4A435D] hover:bg-black/[0.05] dark:text-[#DDD4E8]'
+              ? 'bg-[#E6EFE9] font-semibold text-[#3C564A] dark:bg-[#8AB09D]/15 dark:text-[#A2C4B3]'
+              : 'text-[#515953] hover:bg-black/[0.03] dark:text-[#C5CEC8]'
           }`}
         >
-          <Settings className="h-4 w-4 stroke-[2.2]" />
+          <Settings className="h-4 w-4 stroke-[1.8]" />
           Settings &amp; Backup
         </button>
       </div>
