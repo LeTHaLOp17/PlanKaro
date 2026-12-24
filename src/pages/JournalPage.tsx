@@ -1,168 +1,175 @@
-import { useState } from 'react';
-import { BookText, Frown, Meh, Plus, Smile, Sparkles, Trash2, Zap } from 'lucide-react';
-import { PageHeader } from '../components/PageHeader';
-import { getLocalDateKey } from '../lib/schedule';
-import type { JournalEntry, JournalMood } from '../types';
+import { Check } from 'lucide-react';
+import { FlameIcon } from '../components/FlameIcon';
+import { PageHeroBanner } from '../components/PageHeroBanner';
+import type { StreakTracker } from '../types';
 
 interface JournalPageProps {
-  entries: JournalEntry[];
-  onAddEntry: (entry: Omit<JournalEntry, 'id' | 'createdAt' | 'updatedAt'>) => void;
-  onDeleteEntry: (id: string) => void;
+  journalStreak: StreakTracker;
+  noSugar: StreakTracker;
+  onToggleJournalToday: () => void;
+  onToggleNoSugarToday: () => void;
 }
 
-const MOODS: { key: JournalMood; label: string; icon: typeof Smile; pillClass: string }[] = [
-  {
-    key: 'great',
-    label: 'Great',
-    icon: Sparkles,
-    pillClass: 'bg-purple-100 text-purple-700 dark:bg-purple-950/70 dark:text-purple-300',
-  },
-  {
-    key: 'good',
-    label: 'Good',
-    icon: Smile,
-    pillClass: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300',
-  },
-  {
-    key: 'okay',
-    label: 'Okay',
-    icon: Meh,
-    pillClass: 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300',
-  },
-  {
-    key: 'low',
-    label: 'Low',
-    icon: Frown,
-    pillClass: 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
-  },
-  {
-    key: 'stressed',
-    label: 'Stressed',
-    icon: Zap,
-    pillClass: 'bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300',
-  },
-];
+const DAY_LABELS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+const MILESTONES = [7, 14, 30, 60, 100];
 
-export function JournalPage({ entries, onAddEntry, onDeleteEntry }: JournalPageProps) {
-  const [mood, setMood] = useState<JournalMood>('good');
-  const [title, setTitle] = useState('');
-  const [body, setBody] = useState('');
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!title.trim() && !body.trim()) return;
-    onAddEntry({
-      date: getLocalDateKey(),
-      mood,
-      title: title.trim() || 'Daily Reflection',
-      body: body.trim(),
-    });
-    setTitle('');
-    setBody('');
-  };
+function StreakCard({
+  title,
+  subtitle,
+  tracker,
+  accent,
+  soft,
+  onToggle,
+}: {
+  title: string;
+  subtitle: string;
+  tracker: StreakTracker;
+  accent: string;
+  soft: string;
+  onToggle: () => void;
+}) {
+  const nextMilestone = MILESTONES.find((m) => m > tracker.streak) ?? 100;
+  const pct = Math.min(100, Math.round((tracker.streak / nextMilestone) * 100));
 
   return (
-    <div className="animate-page-in space-y-6">
-      <PageHeader
-        eyebrow="Reflect"
-        title="Daily Journal"
-        subtitle="Capture wins, thoughts, workouts, and lessons in a calm private space."
-      />
-
-      <form onSubmit={handleSubmit} className="pk-card space-y-4 p-5 sm:p-6">
+    <section
+      className="dl-card flex flex-col justify-between gap-5 p-6"
+      style={tracker.doneToday ? { background: `linear-gradient(150deg, ${soft} 0%, var(--dl-surface) 95%)` } : undefined}
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <span className="mb-2 block text-xs font-semibold pk-text-secondary">
-            How are you feeling today?
-          </span>
-          <div className="flex flex-wrap gap-2">
-            {MOODS.map(({ key, label, icon: Icon }) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setMood(key)}
-                className={`inline-flex h-10 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-colors ${
-                  mood === key
-                    ? 'bg-[#007AFF] text-white dark:bg-[#0A84FF]'
-                    : 'pk-subtle text-[#3C3C43] dark:text-[#EBEBF5]/80'
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                {label}
-              </button>
-            ))}
-          </div>
+          <p className="dl-eyebrow">{subtitle}</p>
+          <h2 className="mt-1 font-serif-display text-[30px] leading-none">{title}</h2>
+          <p className="mt-2 flex items-center gap-2 text-sm font-semibold tabular-nums">
+            <FlameIcon size={24} active={tracker.streak > 0} />
+            <span>{tracker.streak} day streak</span>
+            <span className="text-xs font-normal pk-text-muted">· Best {tracker.bestStreak}d</span>
+          </p>
         </div>
 
-        <input
-          type="text"
-          placeholder="Title (e.g. Solid run + finished DSA assignment)"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          className="h-11 w-full rounded-[10px] border px-4 text-sm font-medium outline-none" style={{ borderColor: 'var(--border-default)', backgroundColor: 'var(--surface-canvas)' }}
-        />
+        <button
+          type="button"
+          onClick={onToggle}
+          className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-5 text-xs font-semibold transition-all ${
+            tracker.doneToday
+              ? 'bg-[#0e9f6e] text-white shadow-sm'
+              : 'bg-[#3451e8] text-white shadow-sm hover:bg-[#2238c2]'
+          }`}
+        >
+          <Check className="h-4 w-4 stroke-[2.5]" />
+          {tracker.doneToday ? 'Done today' : 'Mark done'}
+        </button>
+      </div>
 
-        <textarea
-          rows={4}
-          placeholder="Aaj kya achha hua? What went wrong? Kal kya improve karna hai?"
-          value={body}
-          onChange={(e) => setBody(e.target.value)}
-          className="w-full rounded-[10px] border px-4 py-3 text-sm leading-relaxed outline-none" style={{ borderColor: 'var(--border-default)', backgroundColor: 'var(--surface-canvas)' }}
-        />
-
-        <div className="flex justify-end">
-          <button
-            type="submit"
-            className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-[#007AFF] px-4 text-xs font-semibold text-white hover:bg-[#0066D6] dark:bg-[#0A84FF]"
-          >
-            <Plus className="h-4 w-4" />
-            Save Entry
-          </button>
-        </div>
-      </form>
-
-      {entries.length === 0 ? (
-        <div className="pk-card flex flex-col items-center p-10 text-center">
-          <BookText className="h-8 w-8 text-purple-400" />
-          <p className="mt-3 font-display text-base font-bold">No journal entries yet</p>
-          <p className="mt-1 text-xs pk-text-muted">Write your first reflection above.</p>
-        </div>
-      ) : (
-        <div className="grid gap-4 md:grid-cols-2">
-          {entries.map((entry) => {
-            const moodMeta = MOODS.find((m) => m.key === entry.mood) ?? MOODS[1];
-            const MoodIcon = moodMeta.icon;
+      <div>
+        <p className="dl-eyebrow mb-2">This week</p>
+        <div className="grid grid-cols-7 gap-1.5">
+          {DAY_LABELS.map((d, i) => {
+            const on = tracker.week[i];
             return (
-              <article key={entry.id} className="pk-card flex flex-col p-5">
-                <div className="flex items-center justify-between">
-                  <span
-                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${moodMeta.pillClass}`}
-                  >
-                    <MoodIcon className="h-3 w-3" />
-                    {moodMeta.label}
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-medium pk-text-muted">{entry.date}</span>
-                    <button
-                      type="button"
-                      onClick={() => onDeleteEntry(entry.id)}
-                      aria-label="Delete entry"
-                      className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-500 dark:hover:bg-rose-950/40"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </div>
-                <h3 className="mt-3 font-display text-base font-bold">{entry.title}</h3>
-                {entry.body && (
-                  <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed pk-text-secondary">
-                    {entry.body}
-                  </p>
-                )}
-              </article>
+              <div
+                key={i}
+                className="flex h-10 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-bold"
+                style={
+                  on
+                    ? { backgroundColor: accent, color: '#fff' }
+                    : { backgroundColor: 'var(--dl-surface-2)', color: 'var(--dl-ink-3)' }
+                }
+              >
+                {on ? <FlameIcon size={14} active /> : <span>{d}</span>}
+              </div>
             );
           })}
         </div>
-      )}
+      </div>
+
+      <div>
+        <div className="mb-1.5 flex items-center justify-between text-xs font-semibold">
+          <span className="pk-text-muted">Next milestone: {nextMilestone} days</span>
+          <span className="tabular-nums" style={{ color: accent }}>
+            {pct}%
+          </span>
+        </div>
+        <div className="h-2 overflow-hidden rounded-full bg-[#eef0f6] dark:bg-white/10">
+          <div
+            className="h-full rounded-full transition-all duration-500"
+            style={{ width: `${pct}%`, backgroundColor: accent }}
+          />
+        </div>
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {MILESTONES.map((m) => {
+            const hit = tracker.streak >= m;
+            return (
+              <span
+                key={m}
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                  hit
+                    ? 'bg-[#fff3d1] text-[#b45309] dark:bg-amber-950/60 dark:text-amber-300'
+                    : 'bg-[#f2f4fa] pk-text-muted dark:bg-white/5'
+                }`}
+              >
+                {hit && <FlameIcon size={12} active />}
+                {m}d
+              </span>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function JournalPage({
+  journalStreak,
+  noSugar,
+  onToggleJournalToday,
+  onToggleNoSugarToday,
+}: JournalPageProps) {
+  return (
+    <div className="animate-page-in space-y-6">
+      <PageHeroBanner
+        theme="journal"
+        eyebrow="Streaks & Check-ins"
+        title="Journal & No Sugar"
+        subtitle="Just tick whether you wrote your journal today and stayed sugar-free — keep the flame alive."
+        milestones={[
+          {
+            label: 'Journal streak',
+            value: `${journalStreak.streak}d`,
+            pct: Math.min(100, (journalStreak.streak / 30) * 100),
+          },
+          {
+            label: 'No Sugar streak',
+            value: `${noSugar.streak}d`,
+            pct: Math.min(100, (noSugar.streak / 30) * 100),
+          },
+          {
+            label: 'Best combo',
+            value: `${Math.max(journalStreak.bestStreak, noSugar.bestStreak)}d`,
+            pct: 100,
+          },
+        ]}
+      />
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        <StreakCard
+          title="Journal written today?"
+          subtitle="Follow-up check-in"
+          tracker={journalStreak}
+          accent="#7c5cff"
+          soft="#efeaff"
+          onToggle={onToggleJournalToday}
+        />
+
+        <StreakCard
+          title="No Sugar today?"
+          subtitle="Clean eating streak"
+          tracker={noSugar}
+          accent="#e5486a"
+          soft="#ffe8ee"
+          onToggle={onToggleNoSugarToday}
+        />
+      </div>
     </div>
   );
 }

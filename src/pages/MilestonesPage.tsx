@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Check, Flag, Plus, Sparkles, Trash2 } from 'lucide-react';
-import { PageHeader } from '../components/PageHeader';
+import { PageHeroBanner } from '../components/PageHeroBanner';
 import type { Milestone, MilestoneCategory } from '../types';
 
 interface MilestonesPageProps {
@@ -58,10 +58,16 @@ export function MilestonesPage({
 
   return (
     <div className="animate-page-in space-y-6">
-      <PageHeader
-        eyebrow="Long-Term"
+      <PageHeroBanner
+        theme="milestones"
+        eyebrow="Long-Term Goals"
         title="Milestones"
-        subtitle="Break big goals into calm, checkable checkpoints and watch progress compound."
+        subtitle="Break big goals into checkable checkpoints and watch every climb compound."
+        milestones={[
+          { label: 'Checkpoints', value: `${doneSteps}/${totalSteps}`, pct: overallPct },
+          { label: 'Active goals', value: `${milestones.length}`, pct: Math.min(100, milestones.length * 25) },
+          { label: 'Overall', value: `${overallPct}%`, pct: overallPct },
+        ]}
       />
 
       {/* Overall Glass Progress Summary */}

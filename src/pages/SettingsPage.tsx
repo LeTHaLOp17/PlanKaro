@@ -9,7 +9,7 @@ import {
   Sun,
   Upload,
 } from 'lucide-react';
-import { PageHeader } from '../components/PageHeader';
+import { PageHeroBanner } from '../components/PageHeroBanner';
 import { exportDataAsJson } from '../lib/storage';
 import type { AppSettings, PlanKaroData } from '../types';
 
@@ -41,10 +41,15 @@ export function SettingsPage({ data, onUpdateSettings, onImportData }: SettingsP
 
   return (
     <div className="animate-page-in space-y-5">
-      <PageHeader
+      <PageHeroBanner
+        theme="settings"
         eyebrow="Preferences"
         title="Settings & Backup"
         subtitle="Theme, quiet sleep hours, Telegram Bot follow-ups, and offline JSON backups."
+        milestones={[
+          { label: 'Telegram', value: settings.telegramHandle ? 'Linked' : 'Ready', pct: settings.telegramHandle ? 100 : 40 },
+          { label: 'Backup', value: 'JSON', pct: 100 },
+        ]}
       />
 
       <div className="grid gap-5 lg:grid-cols-2">

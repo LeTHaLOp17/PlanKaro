@@ -8,7 +8,7 @@ import {
   Trash2,
   Wallet,
 } from 'lucide-react';
-import { PageHeader } from '../components/PageHeader';
+import { PageHeroBanner } from '../components/PageHeroBanner';
 import type { PackingCategory, PurchaseItem, Trip } from '../types';
 
 interface TripsPageProps {
@@ -77,10 +77,16 @@ export function TripsPage({
 
   return (
     <div className="animate-page-in space-y-6">
-      <PageHeader
-        eyebrow="Life OS"
+      <PageHeroBanner
+        theme="trips"
+        eyebrow="Travel & Shopping"
         title="Trips, Packing & Purchases"
-        subtitle="Plan upcoming trips with smart packing checklists and manage things to buy."
+        subtitle="Plan trips, check off packing essentials, and log purchases directly into Money."
+        milestones={[
+          { label: 'Trips', value: `${trips.length}`, pct: Math.min(100, trips.length * 50) },
+          { label: 'Packing done', value: `${trips.reduce((s, t) => s + t.packing.filter((p) => p.packed).length, 0)}/${trips.reduce((s, t) => s + t.packing.length, 0)}`, pct: trips.reduce((s, t) => s + t.packing.length, 0) ? Math.round((trips.reduce((s, t) => s + t.packing.filter((p) => p.packed).length, 0) / trips.reduce((s, t) => s + t.packing.length, 0)) * 100) : 0 },
+          { label: 'To buy', value: `₹${pendingBuyTotal.toLocaleString('en-IN')}`, pct: pendingBuyTotal > 0 ? 45 : 100 },
+        ]}
       />
 
       {/* Add Trip */}

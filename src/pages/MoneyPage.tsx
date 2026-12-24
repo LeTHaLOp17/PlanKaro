@@ -8,7 +8,7 @@ import {
   Trash2,
   Wallet,
 } from 'lucide-react';
-import { PageHeader } from '../components/PageHeader';
+import { PageHeroBanner } from '../components/PageHeroBanner';
 import { getLocalDateKey } from '../lib/schedule';
 import type { Expense, ExpenseCategory, MoneyState } from '../types';
 
@@ -113,10 +113,16 @@ export function MoneyPage({
 
   return (
     <div className="animate-page-in space-y-6">
-      <PageHeader
-        eyebrow="Finance"
-        title="Money"
-        subtitle="Today's spend and whether you can safely spend more this month."
+      <PageHeroBanner
+        theme="money"
+        eyebrow="Finance & Spending"
+        title="Money & Budget"
+        subtitle="Today's spend, monthly cap, and safe daily spending limit."
+        milestones={[
+          { label: 'Today', value: `₹${todaySpent.toLocaleString('en-IN')}`, pct: Math.min(100, (todaySpent / Math.max(1, money.monthlyBudgetInr / 30)) * 100) },
+          { label: 'Budget used', value: `${spentPct}%`, pct: spentPct },
+          { label: 'Savings goal', value: `${savingsPct}%`, pct: savingsPct },
+        ]}
       />
 
       {/* Clean Monochrome Verdict Card */}

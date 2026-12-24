@@ -11,7 +11,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { ItemCard } from '../components/ItemCard';
-import { PageHeader } from '../components/PageHeader';
+import { PageHeroBanner } from '../components/PageHeroBanner';
 import { formatPace, formatSpeedKmh } from '../lib/schedule';
 import type { FitnessState, ItemType, PlannerItem, RunLog, WaterSettings } from '../types';
 
@@ -89,10 +89,16 @@ export function RoutinePage({
 
   return (
     <div className="animate-page-in space-y-6">
-      <PageHeader
+      <PageHeroBanner
+        theme="fitness"
         eyebrow="Health & Fitness"
-        title="Routine"
-        subtitle="1L bottles, walking steps, running pace, workouts, and medicines."
+        title="Routine & Training"
+        subtitle="1L bottles, walking steps, running pace, workouts, and medicines — all in one rhythm."
+        milestones={[
+          { label: '1L Bottles', value: `${water.todayLiters.toFixed(1)}/${water.dailyGoalL}L`, pct: waterPct },
+          { label: 'Steps', value: `${(fitness.todaySteps / 1000).toFixed(1)}k`, pct: stepsPct },
+          { label: 'Runs logged', value: `${fitness.runs.length}`, pct: Math.min(100, fitness.runs.length * 33) },
+        ]}
       />
 
       <div className="grid gap-4 lg:grid-cols-2">

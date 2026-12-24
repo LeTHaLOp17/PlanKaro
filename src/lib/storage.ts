@@ -1,10 +1,13 @@
 import type {
+  ApplicationEntry,
+  AuthState,
   FitnessState,
   Milestone,
   MoneyState,
   PlanKaroData,
   PlannerItem,
   PurchaseItem,
+  StreakTracker,
   Trip,
   WaterSettings,
 } from '../types';
@@ -163,6 +166,67 @@ function defaultMilestones(isoNow: string): Milestone[] {
   ];
 }
 
+function defaultJournalStreak(todayKey: string): StreakTracker {
+  return {
+    doneToday: false,
+    lastCheckedDate: '',
+    streak: 6,
+    bestStreak: 14,
+    week: [true, true, true, false, false, false, false],
+  };
+  void todayKey;
+}
+
+function defaultNoSugarStreak(todayKey: string): StreakTracker {
+  return {
+    doneToday: false,
+    lastCheckedDate: '',
+    streak: 9,
+    bestStreak: 21,
+    week: [true, true, true, false, false, false, false],
+  };
+  void todayKey;
+}
+
+function defaultApplications(): ApplicationEntry[] {
+  const today = new Date();
+  const inTwoDays = new Date(today);
+  inTwoDays.setDate(today.getDate() + 2);
+  const inFiveDays = new Date(today);
+  inFiveDays.setDate(today.getDate() + 5);
+  return [
+    {
+      id: crypto.randomUUID(),
+      title: 'Frontend Intern Application',
+      org: 'Product Studio',
+      kind: 'job',
+      status: 'followup_due',
+      appliedDate: getLocalDateKey(today),
+      followUpDate: getLocalDateKey(inTwoDays),
+      notes: 'Send polite follow-up email if no reply by afternoon.',
+    },
+    {
+      id: crypto.randomUUID(),
+      title: 'National Hackathon Registration',
+      org: 'Dev Community',
+      kind: 'hackathon',
+      status: 'applied',
+      appliedDate: getLocalDateKey(today),
+      followUpDate: getLocalDateKey(inFiveDays),
+      deadlineDate: getLocalDateKey(inFiveDays),
+      notes: 'Team confirmation pending.',
+    },
+  ];
+}
+
+function defaultAuth(): AuthState {
+  return {
+    signedIn: false,
+    name: 'Friend',
+    email: '',
+  };
+}
+
 function createSeedData(): PlanKaroData {
   const now = new Date();
   const isoNow = now.toISOString();
@@ -270,10 +334,14 @@ function createSeedData(): PlanKaroData {
         updatedAt: isoNow,
       },
     ],
+    journalStreak: defaultJournalStreak(todayKey),
+    noSugar: defaultNoSugarStreak(todayKey),
+    applications: defaultApplications(),
     money: defaultMoney(todayKey, isoNow),
     trips: defaultTrips(),
     purchases: defaultPurchases(),
     milestones: defaultMilestones(isoNow),
+    auth: defaultAuth(),
     settings: {
       sleepStartHour: 23,
       sleepEndHour: 7,
@@ -327,12 +395,28 @@ export function loadData(): PlanKaroData {
       water,
       fitness,
       journal: Array.isArray(parsed.journal) ? parsed.journal : [],
+      journalStreak: parsed.journalStreak
+        ? {
+            ...parsed.journalStreak,
+            doneToday: parsed.journalStreak.lastCheckedDate === todayKey,
+          }
+        : defaultJournalStreak(todayKey),
+      noSugar: parsed.noSugar
+        ? {
+            ...parsed.noSugar,
+            doneToday: parsed.noSugar.lastCheckedDate === todayKey,
+          }
+        : defaultNoSugarStreak(todayKey),
+      applications: Array.isArray(parsed.applications)
+        ? parsed.applications
+        : defaultApplications(),
       money: parsed.money ?? defaultMoney(todayKey, isoNow),
       trips: Array.isArray(parsed.trips) ? parsed.trips : defaultTrips(),
       purchases: Array.isArray(parsed.purchases) ? parsed.purchases : defaultPurchases(),
       milestones: Array.isArray(parsed.milestones)
         ? parsed.milestones
         : defaultMilestones(isoNow),
+      auth: parsed.auth ?? defaultAuth(),
       settings: parsed.settings ?? {
         sleepStartHour: 23,
         sleepEndHour: 7,

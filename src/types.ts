@@ -178,6 +178,36 @@ export interface Milestone {
   createdAt: string;
 }
 
+export interface StreakTracker {
+  doneToday: boolean;
+  lastCheckedDate: string; // YYYY-MM-DD
+  streak: number;
+  bestStreak: number;
+  week: boolean[]; // Mon..Sun
+}
+
+export type ApplicationKind = 'job' | 'event' | 'hackathon' | 'scholarship' | 'other';
+export type ApplicationStatus = 'applied' | 'followup_due' | 'interview' | 'offer' | 'closed';
+
+export interface ApplicationEntry {
+  id: string;
+  title: string;
+  org: string;
+  kind: ApplicationKind;
+  status: ApplicationStatus;
+  appliedDate: string; // YYYY-MM-DD
+  followUpDate: string; // YYYY-MM-DD
+  deadlineDate?: string; // YYYY-MM-DD
+  url?: string;
+  notes?: string;
+}
+
+export interface AuthState {
+  signedIn: boolean;
+  name: string;
+  email: string;
+}
+
 export interface PlanKaroData {
   version: number;
   items: PlannerItem[];
@@ -186,10 +216,14 @@ export interface PlanKaroData {
   water: WaterSettings;
   fitness: FitnessState;
   journal: JournalEntry[];
+  journalStreak: StreakTracker;
+  noSugar: StreakTracker;
+  applications: ApplicationEntry[];
   money: MoneyState;
   trips: Trip[];
   purchases: PurchaseItem[];
   milestones: Milestone[];
+  auth: AuthState;
   settings: AppSettings;
 }
 

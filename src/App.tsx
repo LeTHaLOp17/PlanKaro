@@ -10,6 +10,7 @@ import { CalendarPage } from './pages/CalendarPage';
 import { EventsPage } from './pages/EventsPage';
 import { InboxPage } from './pages/InboxPage';
 import { JournalPage } from './pages/JournalPage';
+import { LoginPage } from './pages/LoginPage';
 import { MilestonesPage } from './pages/MilestonesPage';
 import { MoneyPage } from './pages/MoneyPage';
 import { RoutinePage } from './pages/RoutinePage';
@@ -18,10 +19,11 @@ import { TodayPage } from './pages/TodayPage';
 import { TripsPage } from './pages/TripsPage';
 import type {
   AppSettings,
+  ApplicationEntry,
+  ApplicationStatus,
   CaptureItem,
   Expense,
   ItemType,
-  JournalEntry,
   JournalMood,
   LinkedInStage,
   Milestone,
@@ -30,6 +32,7 @@ import type {
   PlannerItem,
   PurchaseItem,
   RunLog,
+  StreakTracker,
   TabKey,
   Trip,
 } from './types';
@@ -368,24 +371,6 @@ export default function App() {
     }));
   };
 
-  // Journal entries
-  const handleAddJournalEntry = (
-    entry: Omit<JournalEntry, 'id' | 'createdAt' | 'updatedAt'>,
-  ) => {
-    const nowIso = new Date().toISOString();
-    setData((prev) => ({
-      ...prev,
-      journal: [
-        { ...entry, id: crypto.randomUUID(), createdAt: nowIso, updatedAt: nowIso },
-        ...prev.journal,
-      ],
-    }));
-  };
-
-  const handleDeleteJournalEntry = (id: string) => {
-    setData((prev) => ({ ...prev, journal: prev.journal.filter((j) => j.id !== id) }));
-  };
-
   // Money & Safe-to-Spend handlers
   const handleAddExpense = (exp: Omit<Expense, 'id' | 'createdAt'>) => {
     setData((prev) => ({
@@ -558,6 +543,70 @@ export default function App() {
     setData((prev) => ({ ...prev, milestones: prev.milestones.filter((m) => m.id !== id) }));
   };
 
+  // Streak toggle helper (Journal written check-in + No Sugar)
+  const toggleStreak = (t: StreakTracker): StreakTracker => {
+    const todayKey = getLocalDateKey();
+    const dayIdx = (new Date().getDay() + 6) % 7;
+    const nextDone = !t.doneToday;
+    const nextStreak = nextDone ? t.streak + 1 : Math.max(0, t.streak - 1);
+    const nextWeek = [...t.week];
+    nextWeek[dayIdx] = nextDone;
+    return {
+      ...t,
+      doneToday: nextDone,
+      lastCheckedDate: nextDone ? todayKey : '',
+      streak: nextStreak,
+      bestStreak: Math.max(t.bestStreak, nextStreak),
+      week: nextWeek,
+    };
+  };
+
+  const handleToggleJournalToday = () => {
+    setData((prev) => ({ ...prev, journalStreak: toggleStreak(prev.journalStreak) }));
+  };
+
+  const handleToggleNoSugarToday = () => {
+    setData((prev) => ({ ...prev, noSugar: toggleStreak(prev.noSugar) }));
+  };
+
+  // Applications & Follow-ups handlers
+  const APP_STATUS_ORDER: ApplicationStatus[] = [
+    'applied',
+    'followup_due',
+    'interview',
+    'offer',
+    'closed',
+  ];
+
+  const handleAddApplication = (app: Omit<ApplicationEntry, 'id'>) => {
+    setData((prev) => ({
+      ...prev,
+      applications: [{ ...app, id: crypto.randomUUID() }, ...prev.applications],
+    }));
+  };
+
+  const handleCycleApplicationStatus = (id: string) => {
+    setData((prev) => ({
+      ...prev,
+      applications: prev.applications.map((a) => {
+        if (a.id !== id) return a;
+        const idx = APP_STATUS_ORDER.indexOf(a.status);
+        return { ...a, status: APP_STATUS_ORDER[(idx + 1) % APP_STATUS_ORDER.length] };
+      }),
+    }));
+  };
+
+  const handleDeleteApplication = (id: string) => {
+    setData((prev) => ({
+      ...prev,
+      applications: prev.applications.filter((a) => a.id !== id),
+    }));
+  };
+
+  const handleSignIn = (name: string, email: string) => {
+    setData((prev) => ({ ...prev, auth: { signedIn: true, name, email } }));
+  };
+
   // Inbox captures
   const handleAddCapture = (text: string, url?: string) => {
     const isReel = Boolean(url?.includes('instagram.com') || text.toLowerCase().includes('reel'));
@@ -595,6 +644,10 @@ export default function App() {
   const handleUpdateSettings = (patch: Partial<AppSettings>) => {
     setData((prev) => ({ ...prev, settings: { ...prev.settings, ...patch } }));
   };
+
+  if (!data.auth.signedIn) {
+    return <LoginPage onSignIn={handleSignIn} />;
+  }
 
   return (
     <div className="relative flex min-h-screen w-full overflow-x-clip">
@@ -712,7 +765,11 @@ export default function App() {
           {tab === 'events' && (
             <EventsPage
               items={data.items}
+              applications={data.applications}
               onQuickAdd={(t) => openQuickAdd(t)}
+              onAddApplication={handleAddApplication}
+              onCycleApplicationStatus={handleCycleApplicationStatus}
+              onDeleteApplication={handleDeleteApplication}
               onDone={handleDone}
               onSnooze={handleSnooze}
               onDelete={handleDelete}
@@ -773,9 +830,10 @@ export default function App() {
 
           {tab === 'journal' && (
             <JournalPage
-              entries={data.journal}
-              onAddEntry={handleAddJournalEntry}
-              onDeleteEntry={handleDeleteJournalEntry}
+              journalStreak={data.journalStreak}
+              noSugar={data.noSugar}
+              onToggleJournalToday={handleToggleJournalToday}
+              onToggleNoSugarToday={handleToggleNoSugarToday}
             />
           )}
 

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { CalendarPlus, ExternalLink, Film, Link2, Sparkles, Trash2 } from 'lucide-react';
-import { PageHeader } from '../components/PageHeader';
+import { PageHeroBanner } from '../components/PageHeroBanner';
 import type { CaptureItem } from '../types';
 
 interface InboxPageProps {
@@ -37,10 +37,15 @@ export function InboxPage({
 
   return (
     <div className="animate-page-in space-y-5">
-      <PageHeader
+      <PageHeroBanner
+        theme="inbox"
         eyebrow="Capture"
         title="Reels & Ideas Inbox"
-        subtitle="Drop links, Telegram forwards, and raw ideas — decide later when to act on them."
+        subtitle="Drop links, Telegram forwards, and raw ideas — schedule them whenever you're ready."
+        milestones={[
+          { label: 'In inbox', value: `${inbox.length}`, pct: Math.min(100, inbox.length * 25) },
+          { label: 'Reels saved', value: `${inbox.filter((c) => c.source === 'reel').length}`, pct: 50 },
+        ]}
       />
 
       <form onSubmit={handleSubmit} className="pk-card space-y-3 p-4 sm:p-5">

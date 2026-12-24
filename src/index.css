@@ -267,3 +267,27 @@
     animation: none !important;
   }
 }
+
+/* Realistic flickering fire icon for streaks */
+@keyframes pk-flame-flicker {
+  0%,
+  100% {
+    transform: scale(1) rotate(-1.5deg);
+    filter: drop-shadow(0 0 4px rgba(249, 115, 22, 0.45));
+  }
+  50% {
+    transform: scale(1.06, 1.1) rotate(1.5deg);
+    filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.6));
+  }
+}
+
+.pk-flame {
+  transform-origin: 50% 90%;
+  animation: pk-flame-flicker 1.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pk-flame {
+    animation: none !important;
+  }
+}

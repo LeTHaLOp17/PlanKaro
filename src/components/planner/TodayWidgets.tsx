@@ -3,7 +3,6 @@ import {
   BellRing,
   Check,
   CheckSquare,
-  Flame,
   Pause,
   Plane,
   Play,
@@ -15,6 +14,7 @@ import {
   Droplets,
   BookOpen,
 } from 'lucide-react';
+import { FlameIcon } from '../FlameIcon';
 import type { PlanKaroData, PlannerItem, TabKey } from '../../types';
 
 const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -474,8 +474,8 @@ export function HabitsBoardCard({ data }: { data: PlanKaroData }) {
     <section className="dl-card space-y-4 p-5 sm:p-6">
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#ffe8ee] text-[#e5486a]">
-            <Flame className="h-4 w-4" />
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#ffe8ee]">
+            <FlameIcon size={20} active />
           </span>
           <div>
             <h2 className="font-serif-display text-[24px] leading-none">Habits</h2>
@@ -514,8 +514,8 @@ export function HabitsBoardCard({ data }: { data: PlanKaroData }) {
                 </span>
                 {h.name}
               </span>
-              <span className="inline-flex items-center gap-0.5 text-[11px] font-bold" style={{ color: h.color }}>
-                <Flame className="h-3 w-3" />
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold" style={{ color: h.color }}>
+                <FlameIcon size={15} active={h.streak > 0} />
                 {h.streak}d
               </span>
             </div>

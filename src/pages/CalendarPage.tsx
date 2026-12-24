@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { ItemCard } from '../components/ItemCard';
-import { PageHeader } from '../components/PageHeader';
+import { PageHeroBanner } from '../components/PageHeroBanner';
 import { ITEM_TYPE_META, WEEKDAY_SHORT } from '../lib/meta';
 import { getLocalDateKey } from '../lib/schedule';
 import type { PlannerItem } from '../types';
@@ -65,15 +65,20 @@ export function CalendarPage({
 
   return (
     <div className="animate-page-in">
-      <PageHeader
+      <PageHeroBanner
+        theme="calendar"
         eyebrow="Schedule"
         title="Calendar"
-        subtitle="See every event, registration, LinkedIn post & workout on one grid."
+        subtitle="See every event, deadline, assignment & workout across the month."
+        milestones={[
+          { label: 'Total scheduled', value: `${items.filter((i) => !i.deletedAt && i.status === 'active').length}`, pct: Math.min(100, items.length * 15) },
+          { label: 'Selected day', value: `${selectedItems.length}`, pct: Math.min(100, selectedItems.length * 35) },
+        ]}
         action={
           <button
             type="button"
             onClick={() => onAddOnDate(new Date(`${selectedKey}T10:00:00`).toISOString())}
-            className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-indigo-600 px-4 text-xs font-semibold text-white hover:bg-indigo-700"
+            className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-xs font-semibold text-[#1e3a8a] shadow-sm hover:bg-blue-50"
           >
             <Plus className="h-4 w-4" />
             Add on day
