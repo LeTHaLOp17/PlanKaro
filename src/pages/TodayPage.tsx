@@ -24,6 +24,12 @@ import DayScene, {
   type Phase,
   type Weather,
 } from '../components/planner/DayScene';
+import {
+  FocusTimerCard,
+  HabitsBoardCard,
+  NeedsAttentionCard,
+  TodaysListCard,
+} from '../components/planner/TodayWidgets';
 import { getLocalDateKey, type GroupedItems } from '../lib/schedule';
 import type { ItemType, JournalMood, PlanKaroData, PlannerItem, TabKey } from '../types';
 
@@ -43,6 +49,7 @@ interface TodayPageProps {
   linkedinActiveCount: number;
   onNavigate: (tab: TabKey) => void;
   onQuickAdd: (type?: ItemType) => void;
+  onAddQuickTask: (title: string) => void;
   onAddWater: (liters: number) => void;
   onDone: (id: string) => void;
   onQuickMood: (mood: JournalMood) => void;
@@ -70,11 +77,13 @@ export function TodayPage({
   linkedinActiveCount,
   onNavigate,
   onQuickAdd,
+  onAddQuickTask,
   onAddWater,
   onDone,
   onQuickMood,
   onSnooze,
   onDelete,
+  onToggleRegistration,
 }: TodayPageProps) {
   const [pinnedSky, setPinnedSky] = useState<SkyMode | null>(null);
   const [wxIdx, setWxIdx] = useState(0);
@@ -521,13 +530,25 @@ export function TodayPage({
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => onQuickAdd('task')}
-            className="rounded-full border border-[#e4e7f1] bg-[#f7f8fc] px-3.5 py-1.5 text-[11px] font-semibold pk-text-secondary hover:border-[#3451e8] hover:text-[#3451e8] dark:border-white/10 dark:bg-white/[0.05]"
-          >
-            + Add block
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                if (timelineItems[0]) onSnooze(timelineItems[0].id, 15);
+              }}
+              className="h-9 rounded-full border border-[#e4e7f1] bg-white px-4 text-xs font-semibold pk-text-secondary hover:border-[#3451e8] hover:text-[#3451e8] dark:border-white/15 dark:bg-white/[0.06]"
+            >
+              Running late
+            </button>
+            <button
+              type="button"
+              onClick={() => onQuickAdd('task')}
+              className="h-9 rounded-full px-4 text-xs font-semibold text-white shadow-sm hover:opacity-95"
+              style={{ background: 'linear-gradient(135deg, #3451e8, #7c5cff)' }}
+            >
+              ✦ Plan my day
+            </button>
+          </div>
         </div>
 
         <div className="no-scrollbar flex gap-2.5 overflow-x-auto pb-2">
@@ -591,6 +612,25 @@ export function TodayPage({
           })}
         </div>
       </section>
+
+      {/* 5. EXACT BELOW-THE-FOLD DAY PLANNER PRO STACK */}
+      <TodaysListCard
+        items={data.items}
+        onAddQuickTask={onAddQuickTask}
+        onDone={onDone}
+        onDelete={onDelete}
+      />
+
+      <FocusTimerCard items={timelineItems} />
+
+      <NeedsAttentionCard
+        data={data}
+        onNavigate={onNavigate}
+        onAddWater={onAddWater}
+        onToggleRegistration={onToggleRegistration}
+      />
+
+      <HabitsBoardCard data={data} />
     </div>
   );
 }

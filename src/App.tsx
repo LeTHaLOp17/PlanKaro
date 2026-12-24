@@ -681,6 +681,15 @@ export default function App() {
               linkedinActiveCount={linkedinActiveCount}
               onNavigate={navigate}
               onQuickAdd={(t) => openQuickAdd(t)}
+              onAddQuickTask={(title) =>
+                handleAddItem({
+                  type: 'task',
+                  title,
+                  dueAt: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+                  repeatRule: 'none',
+                  priority: 'medium',
+                })
+              }
               onAddWater={handleAddWater}
               onDone={handleDone}
               onQuickMood={handleQuickMood}
