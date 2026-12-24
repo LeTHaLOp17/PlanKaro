@@ -5,7 +5,6 @@ import {
   HeartPulse,
   Home,
   Inbox,
-  Linkedin,
   Luggage,
   Moon,
   Plus,
@@ -19,7 +18,6 @@ interface SidebarProps {
   active: TabKey;
   inboxCount: number;
   eventsCount: number;
-  linkedinCount: number;
   dailyScorePct: number;
   isDark: boolean;
   onToggleDark: () => void;
@@ -46,7 +44,6 @@ export function Sidebar({
     { key: 'routine', label: 'Health & Fitness', icon: HeartPulse },
     { key: 'money', label: 'Money', icon: Wallet },
     { key: 'trips', label: 'Trips & Packing', icon: Luggage },
-    { key: 'linkedin', label: 'LinkedIn Studio', icon: Linkedin },
     { key: 'journal', label: 'Journal', icon: BookText },
     { key: 'inbox', label: 'Reels & Inbox', icon: Inbox, badge: inboxCount },
   ];

@@ -1,22 +1,5 @@
 import { useEffect, useState } from 'react';
-import {
-  CalendarClock,
-  Cloud,
-  CloudRain,
-  CloudSnow,
-  Droplets,
-  Flag,
-  Footprints,
-  Linkedin,
-  Moon,
-  Plane,
-  Plus,
-  Smile,
-  Sun,
-  Sunrise,
-  Sunset,
-  Wallet,
-} from 'lucide-react';
+import { BookOpen, CalendarClock, Cloud, CloudRain, CloudSnow, Droplets, Flag, Footprints, Moon, Plane, Plus, Smile, Sun, Sunrise, Sunset, Wallet } from 'lucide-react';
 import DayDial from '../components/planner/DayDial';
 import DayScene, {
   PHASE_HOUR,
@@ -46,7 +29,7 @@ interface TodayPageProps {
   data: PlanKaroData;
   grouped: GroupedItems;
   eventsCount: number;
-  linkedinActiveCount: number;
+  assignmentsCount: number;
   onNavigate: (tab: TabKey) => void;
   onQuickAdd: (type?: ItemType) => void;
   onAddQuickTask: (title: string) => void;
@@ -74,7 +57,7 @@ export function TodayPage({
   data,
   grouped,
   eventsCount,
-  linkedinActiveCount,
+  assignmentsCount,
   onNavigate,
   onQuickAdd,
   onAddQuickTask,
@@ -361,20 +344,20 @@ export function TodayPage({
 
         <button
           type="button"
-          onClick={() => onNavigate('linkedin')}
+          onClick={() => onNavigate('events')}
           className="dl-card dl-kpi-violet relative overflow-hidden p-4 text-left"
         >
           <div className="pointer-events-none absolute -right-5 -top-5 h-16 w-16 rounded-full bg-[#7c5cff] opacity-20" />
           <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#7c5cff] text-white shadow-sm">
-            <Linkedin className="h-4 w-4" />
+            <BookOpen className="h-4 w-4" />
           </span>
           <p className="mt-3 font-serif-display text-[30px] leading-none tabular-nums">
-            {linkedinActiveCount}
-            <span className="ml-1 font-sans text-xs pk-text-muted">posts</span>
+            {assignmentsCount}
+            <span className="ml-1 font-sans text-xs pk-text-muted">due</span>
           </p>
-          <p className="mt-1 text-[11px] pk-text-muted">LinkedIn pipeline</p>
+          <p className="mt-1 text-[11px] pk-text-muted">Assignments</p>
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/80 dark:bg-white/10">
-            <div className="h-full w-2/3 rounded-full bg-[#7c5cff]" />
+            <div className="h-full rounded-full bg-[#7c5cff]" style={{ width: `${Math.min(100, assignmentsCount * 35)}%` }} />
           </div>
         </button>
 

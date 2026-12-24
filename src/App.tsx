@@ -10,7 +10,6 @@ import { CalendarPage } from './pages/CalendarPage';
 import { EventsPage } from './pages/EventsPage';
 import { InboxPage } from './pages/InboxPage';
 import { JournalPage } from './pages/JournalPage';
-import { LinkedInPage } from './pages/LinkedInPage';
 import { MilestonesPage } from './pages/MilestonesPage';
 import { MoneyPage } from './pages/MoneyPage';
 import { RoutinePage } from './pages/RoutinePage';
@@ -39,7 +38,6 @@ const VALID_TABS: TabKey[] = [
   'aaj',
   'calendar',
   'events',
-  'linkedin',
   'routine',
   'money',
   'trips',
@@ -128,7 +126,7 @@ export default function App() {
   const eventsCount = activeItems.filter(
     (i) => i.type === 'event' || i.type === 'registration',
   ).length;
-  const linkedinActiveCount = activeItems.filter((i) => i.type === 'linkedin').length;
+  const assignmentsCount = activeItems.filter((i) => i.type === 'assignment').length;
   const inboxCount = data.captures.filter((c) => c.status === 'inbox').length;
 
   const waterPct = Math.min(
@@ -605,7 +603,6 @@ export default function App() {
         active={tab}
         inboxCount={inboxCount}
         eventsCount={eventsCount}
-        linkedinCount={linkedinActiveCount}
         dailyScorePct={dailyScorePct}
         isDark={isDark}
         onToggleDark={handleToggleDark}
@@ -678,7 +675,7 @@ export default function App() {
               data={data}
               grouped={grouped}
               eventsCount={eventsCount}
-              linkedinActiveCount={linkedinActiveCount}
+              assignmentsCount={assignmentsCount}
               onNavigate={navigate}
               onQuickAdd={(t) => openQuickAdd(t)}
               onAddQuickTask={(title) =>
@@ -720,17 +717,6 @@ export default function App() {
               onSnooze={handleSnooze}
               onDelete={handleDelete}
               onToggleRegistration={handleToggleRegistration}
-            />
-          )}
-
-          {tab === 'linkedin' && (
-            <LinkedInPage
-              items={data.items}
-              onQuickAdd={() => openQuickAdd('linkedin')}
-              onDone={handleDone}
-              onSnooze={handleSnooze}
-              onDelete={handleDelete}
-              onAdvanceLinkedIn={handleAdvanceLinkedIn}
             />
           )}
 
@@ -845,11 +831,9 @@ export default function App() {
           openQuickAdd(
             tab === 'events'
               ? 'registration'
-              : tab === 'linkedin'
-                ? 'linkedin'
-                : tab === 'routine'
-                  ? 'workout'
-                  : 'task',
+              : tab === 'routine'
+                ? 'workout'
+                : 'task',
           )
         }
         aria-label="Quick Add"
