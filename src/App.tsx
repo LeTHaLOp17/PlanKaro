@@ -247,6 +247,20 @@ export default function App() {
     }));
   };
 
+  const handleMoveItemDate = (id: string, dateKey: string) => {
+    const nowIso = new Date().toISOString();
+    const [yy, mm, dd] = dateKey.split('-').map(Number);
+    setData((prev) => ({
+      ...prev,
+      items: prev.items.map((item) => {
+        if (item.id !== id) return item;
+        const d = new Date(item.dueAt);
+        d.setFullYear(yy, mm - 1, dd);
+        return { ...item, dueAt: d.toISOString(), updatedAt: nowIso };
+      }),
+    }));
+  };
+
   const handleAddBirthday = (b: Omit<BirthdayEntry, 'id'>) => {
     setData((prev) => ({
       ...prev,
@@ -830,12 +844,16 @@ export default function App() {
           {tab === 'calendar' && (
             <CalendarPage
               items={data.items}
+              birthdays={data.birthdays}
+              trips={data.trips}
+              applications={data.applications}
+              milestones={data.milestones}
               onAddOnDate={(iso) => openQuickAdd('event', '', '', iso)}
+              onAddItem={handleAddItem}
+              onMoveItemDate={handleMoveItemDate}
               onDone={handleDone}
-              onSnooze={handleSnooze}
               onDelete={handleDelete}
-              onToggleRegistration={handleToggleRegistration}
-              onAdvanceLinkedIn={handleAdvanceLinkedIn}
+              onNavigate={navigate}
             />
           )}
 
