@@ -68,7 +68,7 @@ export function Sidebar({
       <button
         type="button"
         onClick={onQuickAdd}
-        className="mb-5 flex h-10 w-full items-center justify-center gap-2 rounded-2xl bg-[#5C7C6D] text-[13px] font-semibold text-white transition-colors hover:bg-[#496658] dark:bg-[#8AB09D] dark:text-[#141917] dark:hover:bg-[#A2C4B3]"
+        className="mb-5 flex h-10 w-full items-center justify-center gap-2 rounded-2xl bg-[#3B5BFD] text-[13px] font-semibold text-white shadow-md shadow-blue-600/20 transition-colors hover:bg-[#2D4AE0]"
       >
         <Plus className="h-4 w-4 stroke-[2.2]" />
         Quick Add
@@ -85,7 +85,7 @@ export function Sidebar({
               aria-current={isActive ? 'page' : undefined}
               className={`flex h-10 w-full items-center justify-between rounded-xl px-3 text-[13px] font-medium transition-colors ${
                 isActive
-                  ? 'bg-[#E6EFE9] font-semibold text-[#3C564A] dark:bg-[#8AB09D]/15 dark:text-[#A2C4B3]'
+                  ? 'bg-[#3B5BFD]/12 font-semibold text-[#3B5BFD] dark:bg-[#6382FF]/20 dark:text-[#819BFF]'
                   : 'text-[#515953] hover:bg-black/[0.03] dark:text-[#C5CEC8] dark:hover:bg-white/[0.04]'
               }`}
             >
