@@ -96,65 +96,107 @@ export function RoutinePage({
       />
 
       <div className="grid gap-4 lg:grid-cols-2">
-        {/* 1L Bottle Card */}
-        <section className="pk-card space-y-4 p-5">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider pk-text-muted">
-                <Droplets className="h-3.5 w-3.5 text-[#007AFF] dark:text-[#0A84FF]" />
-                1L Bottle Hydration
-              </p>
-              <p className="mt-2 text-4xl font-semibold tracking-tight tabular-nums">
-                {water.todayLiters.toFixed(1)}
-                <span className="ml-1.5 text-lg font-normal pk-text-muted">
-                  / {water.dailyGoalL.toFixed(1)} L
-                </span>
-              </p>
-              <p className="mt-1 text-xs pk-text-muted tabular-nums">
-                {bottlesDone} of {bottlesGoal} bottles · {waterPct}%
-              </p>
+        {/* Interactive Animated 1L Bottle Card */}
+        <section className="dl-card dl-kpi-sky flex items-center gap-5 p-5">
+          {/* Animated SVG 1L Water Bottle */}
+          <div className="relative h-40 w-24 shrink-0">
+            <svg viewBox="0 0 100 175" className="h-full w-full drop-shadow-sm">
+              <defs>
+                <clipPath id="bottleClip">
+                  <rect x="18" y="34" width="64" height="126" rx="18" />
+                </clipPath>
+              </defs>
+              {/* Cap & neck */}
+              <rect x="34" y="6" width="32" height="18" rx="6" fill="#1d8fe1" />
+              <rect x="38" y="22" width="24" height="14" rx="4" fill="#bae6fd" />
+              {/* Bottle body */}
+              <rect
+                x="18"
+                y="34"
+                width="64"
+                height="126"
+                rx="18"
+                fill="rgba(255,255,255,0.75)"
+                stroke="#1d8fe1"
+                strokeWidth="3"
+              />
+              {/* Animated liquid level */}
+              <g clipPath="url(#bottleClip)">
+                <rect
+                  x="16"
+                  y={34 + (1 - waterPct / 100) * 126}
+                  width="68"
+                  height="130"
+                  fill="#38bdf8"
+                  style={{ transition: 'y 500ms cubic-bezier(0.22, 1, 0.36, 1)' }}
+                />
+                <rect
+                  x="16"
+                  y={34 + (1 - waterPct / 100) * 126 + 6}
+                  width="68"
+                  height="130"
+                  fill="#1d8fe1"
+                  opacity="0.35"
+                  style={{ transition: 'y 600ms cubic-bezier(0.22, 1, 0.36, 1)' }}
+                />
+              </g>
+              {/* Specular reflection */}
+              <line x1="29" y1="50" x2="29" y2="142" stroke="#ffffff" strokeWidth="4" strokeLinecap="round" opacity="0.65" />
+            </svg>
+          </div>
+
+          <div className="min-w-0 flex-1 space-y-3">
+            <div className="flex items-start justify-between">
+              <div>
+                <p className="dl-eyebrow flex items-center gap-1.5">
+                  <Droplets className="h-3.5 w-3.5 text-[#1d8fe1]" />
+                  1L Bottle Hydration
+                </p>
+                <p className="mt-1 font-serif-display text-4xl leading-none tabular-nums">
+                  {water.todayLiters.toFixed(1)}
+                  <span className="ml-1 font-sans text-sm pk-text-muted">
+                    / {water.dailyGoalL.toFixed(1)} L
+                  </span>
+                </p>
+                <p className="mt-1 text-xs pk-text-muted tabular-nums">
+                  {bottlesDone} of {bottlesGoal} bottles · {waterPct}%
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onResetWater}
+                aria-label="Reset water"
+                className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/70 pk-text-muted hover:text-[#1d8fe1]"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={onResetWater}
-              aria-label="Reset water"
-              className="pk-subtle flex h-9 w-9 items-center justify-center pk-text-muted"
-            >
-              <RotateCcw className="h-4 w-4" />
-            </button>
-          </div>
 
-          <div className="h-1.5 overflow-hidden rounded-full bg-black/[0.07] dark:bg-white/10">
-            <div
-              className="h-full rounded-full bg-[#5C7C6D] transition-all duration-300 dark:bg-[#8AB09D]"
-              style={{ width: `${waterPct}%` }}
-            />
-          </div>
-
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => onAddWater(1)}
-              className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#5C7C6D] text-xs font-semibold text-white hover:bg-[#496658] dark:bg-[#8AB09D] dark:text-[#141917]"
-            >
-              <Plus className="h-4 w-4" />
-              +1 Bottle (1L)
-            </button>
-            <button
-              type="button"
-              onClick={() => onAddWater(0.5)}
-              className="pk-subtle h-10 px-4 text-xs font-semibold"
-            >
-              +0.5L
-            </button>
-            <button
-              type="button"
-              onClick={() => onAddWater(-0.5)}
-              aria-label="Subtract 0.5L"
-              className="pk-subtle flex h-10 w-10 items-center justify-center"
-            >
-              <Minus className="h-4 w-4" />
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => onAddWater(1)}
+                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#1d8fe1] px-3.5 text-xs font-semibold text-white shadow-sm hover:bg-[#1778bf]"
+              >
+                <Plus className="h-4 w-4" />
+                +1 Bottle (1L)
+              </button>
+              <button
+                type="button"
+                onClick={() => onAddWater(0.5)}
+                className="h-10 rounded-xl bg-white/80 px-3 text-xs font-semibold text-[#1d8fe1] shadow-sm"
+              >
+                +0.5L
+              </button>
+              <button
+                type="button"
+                onClick={() => onAddWater(-0.5)}
+                aria-label="Subtract 0.5L"
+                className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/70 text-[#4a5272]"
+              >
+                <Minus className="h-4 w-4" />
+              </button>
+            </div>
           </div>
         </section>
 

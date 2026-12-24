@@ -298,31 +298,72 @@ export function MoneyPage({
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <section className="pk-card space-y-3 p-5">
-          <h2 className="text-sm font-semibold">By Category</h2>
+        <section className="dl-card space-y-4 p-5">
+          <h2 className="font-serif-display text-[22px] leading-none">Where this month went</h2>
           {categoryTotals.length === 0 ? (
             <p className="text-xs pk-text-muted">No expenses this month.</p>
           ) : (
-            <div className="space-y-3">
-              {categoryTotals.map((c) => {
-                const pct = Math.round((c.total / Math.max(1, monthSpent)) * 100);
-                return (
-                  <div key={c.key}>
-                    <div className="mb-1 flex justify-between text-xs font-medium tabular-nums">
-                      <span>{c.label}</span>
+            <div className="flex flex-col items-center gap-5 sm:flex-row">
+              {/* Interactive Multi-Segment Donut Chart */}
+              <div className="relative h-36 w-36 shrink-0">
+                <svg viewBox="0 0 120 120" className="h-36 w-36 -rotate-90">
+                  <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(138,145,171,0.16)" strokeWidth="18" />
+                  {(() => {
+                    const palette = ['#3451e8', '#0e9f6e', '#7c5cff', '#f5a700', '#e5486a', '#1d8fe1'];
+                    const circ = 2 * Math.PI * 46;
+                    let acc = 0;
+                    return categoryTotals.map((c, idx) => {
+                      const frac = c.total / Math.max(1, monthSpent);
+                      const len = Math.max(4, frac * circ - 4);
+                      const offset = -acc;
+                      acc += frac * circ;
+                      return (
+                        <circle
+                          key={c.key}
+                          cx="60"
+                          cy="60"
+                          r="46"
+                          fill="none"
+                          stroke={palette[idx % palette.length]}
+                          strokeWidth="18"
+                          strokeLinecap="round"
+                          strokeDasharray={`${len} ${circ}`}
+                          strokeDashoffset={offset}
+                        />
+                      );
+                    });
+                  })()}
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider pk-text-muted">
+                    Spent
+                  </span>
+                  <span className="font-serif-display text-xl leading-none tabular-nums">
+                    ₹{monthSpent.toLocaleString('en-IN')}
+                  </span>
+                </div>
+              </div>
+
+              <div className="w-full flex-1 space-y-2">
+                {categoryTotals.map((c, idx) => {
+                  const palette = ['#3451e8', '#0e9f6e', '#7c5cff', '#f5a700', '#e5486a', '#1d8fe1'];
+                  const pct = Math.round((c.total / Math.max(1, monthSpent)) * 100);
+                  return (
+                    <div key={c.key} className="flex items-center justify-between text-xs font-medium tabular-nums">
+                      <span className="flex items-center gap-2">
+                        <span
+                          className="h-2.5 w-2.5 rounded-full"
+                          style={{ backgroundColor: palette[idx % palette.length] }}
+                        />
+                        {c.label}
+                      </span>
                       <span className="pk-text-muted">
-                        ₹{c.total.toLocaleString('en-IN')} ({pct}%)
+                        ₹{c.total.toLocaleString('en-IN')} · {pct}%
                       </span>
                     </div>
-                    <div className="h-1.5 overflow-hidden rounded-full bg-black/[0.07] dark:bg-white/10">
-                      <div
-                        className="h-full rounded-full bg-black dark:bg-white"
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
           )}
         </section>

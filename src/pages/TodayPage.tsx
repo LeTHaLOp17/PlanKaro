@@ -121,11 +121,15 @@ export function TodayPage({
   onAddWater,
   onDone,
   onQuickMood,
+  onSnooze,
+  onDelete,
 }: TodayPageProps) {
   const [sky, setSky] = useState<SkyMode>(getInitialSky);
   const [clock, setClock] = useState(() => new Date());
   const [focusRunning, setFocusRunning] = useState(false);
   const [focusSeconds, setFocusSeconds] = useState(24 * 60);
+  const [hoveredArcIdx, setHoveredArcIdx] = useState<number | null>(null);
+  const [activeBlockId, setActiveBlockId] = useState<string | null>(null);
   const [selectedMood, setSelectedMood] = useState<JournalMood | null>(
     data.journal[0]?.mood ?? null,
   );
@@ -199,7 +203,13 @@ export function TodayPage({
     ...grouped.upcoming,
   ].slice(0, 6);
   const currentBlock = timelineItems[0];
+  const dialBlock =
+    hoveredArcIdx !== null && timelineItems[hoveredArcIdx]
+      ? timelineItems[hoveredArcIdx]
+      : currentBlock;
   const focusMin = Math.floor(focusSeconds / 60);
+
+  const ARC_COLORS = ['#2fd39a', '#4f6bff', '#9a7dff', '#ff8fa6', '#f5a700', '#5ec8ff'];
 
   const weekBars = [
     { day: 'Mon', pct: 68 },
@@ -318,35 +328,62 @@ export function TodayPage({
               </div>
             </div>
 
-            {/* 24h Focus Dial */}
-            <button
-              type="button"
-              onClick={() => setFocusRunning((r) => !r)}
-              className="relative flex h-[228px] w-[228px] shrink-0 items-center justify-center self-center rounded-full border border-white/25 bg-white/10 text-white backdrop-blur-md transition-transform hover:scale-[1.02] sm:h-[246px] sm:w-[246px]"
-            >
+            {/* Interactive 24h Focus Dial — hover/tap any arc to preview that block */}
+            <div className="relative flex h-[238px] w-[238px] shrink-0 items-center justify-center self-center rounded-full border border-white/25 bg-white/10 text-white backdrop-blur-md sm:h-[256px] sm:w-[256px]">
               <svg viewBox="0 0 240 240" className="absolute inset-0 h-full w-full -rotate-90">
-                <circle cx="120" cy="120" r="98" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="14" />
-                <circle cx="120" cy="120" r="98" fill="none" stroke="rgba(255,255,255,0.55)" strokeWidth="10" strokeLinecap="round" strokeDasharray="65 550" strokeDashoffset="-30" />
-                <circle cx="120" cy="120" r="98" fill="none" stroke="rgba(255,255,255,0.55)" strokeWidth="10" strokeLinecap="round" strokeDasharray="85 530" strokeDashoffset="-125" />
-                <circle cx="120" cy="120" r="98" fill="none" stroke="#f5a700" strokeWidth="12" strokeLinecap="round" strokeDasharray="48 567" strokeDashoffset="-255" />
+                <circle cx="120" cy="120" r="98" fill="none" stroke="rgba(255,255,255,0.16)" strokeWidth="14" />
+                {timelineItems.map((item, idx) => {
+                  const segLen = 74;
+                  const gap = 22;
+                  const offset = -(idx * (segLen + gap) + 12);
+                  const isHovered = hoveredArcIdx === idx;
+                  return (
+                    <circle
+                      key={item.id}
+                      cx="120"
+                      cy="120"
+                      r="98"
+                      fill="none"
+                      stroke={isHovered ? ARC_COLORS[idx % ARC_COLORS.length] : 'rgba(255,255,255,0.62)'}
+                      strokeWidth={isHovered ? '17' : '11'}
+                      strokeLinecap="round"
+                      strokeDasharray={`${segLen} 616`}
+                      strokeDashoffset={offset}
+                      className="cursor-pointer transition-all duration-200"
+                      onMouseEnter={() => setHoveredArcIdx(idx)}
+                      onMouseLeave={() => setHoveredArcIdx(null)}
+                      onClick={() => setHoveredArcIdx(isHovered ? null : idx)}
+                    />
+                  );
+                })}
               </svg>
-              <div className="flex h-[154px] w-[154px] flex-col items-center justify-center rounded-full bg-white/95 p-3 text-center text-[#0e1530] shadow-xl">
+              <button
+                type="button"
+                onClick={() => setFocusRunning((r) => !r)}
+                className="relative z-10 flex h-[156px] w-[156px] flex-col items-center justify-center rounded-full bg-white/95 p-3 text-center text-[#0e1530] shadow-xl transition-transform hover:scale-[1.03]"
+              >
                 <p className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[#e5486a]">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#e5486a]" />
-                  {focusRunning ? 'Focusing' : 'Now'}
+                  {hoveredArcIdx !== null ? 'Preview' : focusRunning ? 'Focusing' : 'Now'}
                 </p>
                 <p className="mt-0.5 line-clamp-1 max-w-[125px] text-[11px] font-semibold">
-                  {currentBlock ? currentBlock.title : 'Focus session'}
+                  {dialBlock ? dialBlock.title : 'Focus session'}
                 </p>
                 <p className="mt-1 font-serif-display text-[32px] leading-none tabular-nums">
-                  {focusMin}m
+                  {hoveredArcIdx !== null && dialBlock
+                    ? new Date(dialBlock.dueAt).toLocaleTimeString('en-IN', {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        hour12: false,
+                      })
+                    : `${focusMin}m`}
                 </p>
                 <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#3451e8] px-2.5 py-0.5 text-[10px] font-semibold text-white">
                   {focusRunning ? <Pause className="h-2.5 w-2.5" /> : <Play className="h-2.5 w-2.5" />}
                   {focusRunning ? 'Pause' : 'Start'}
                 </span>
-              </div>
-            </button>
+              </button>
+            </div>
           </div>
 
           {/* Bottom controls row: Close the day + Sky Switcher */}
@@ -616,26 +653,64 @@ export function TodayPage({
         </div>
 
         <div className="no-scrollbar flex gap-2.5 overflow-x-auto pb-2">
-          {timelineItems.map((item, i) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => onDone(item.id)}
-              style={{ background: BLOCK_GRADIENTS[i % BLOCK_GRADIENTS.length] }}
-              className={`min-w-[175px] shrink-0 rounded-[18px] p-3.5 text-left text-white shadow-md transition-transform hover:-translate-y-0.5 ${
-                i === 0 ? 'ring-2 ring-[#0e1530] ring-offset-2 dark:ring-white dark:ring-offset-[#13192e]' : ''
-              }`}
-            >
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-white/85">
-                {new Date(item.dueAt).toLocaleTimeString('en-IN', {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                })}
-                {i === 0 ? ' · Next' : ''}
-              </p>
-              <p className="mt-1 truncate text-[13px] font-semibold">{item.title}</p>
-            </button>
-          ))}
+          {timelineItems.map((item, i) => {
+            const isOpen = activeBlockId === item.id;
+            return (
+              <div key={item.id} className="shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setActiveBlockId(isOpen ? null : item.id)}
+                  style={{ background: BLOCK_GRADIENTS[i % BLOCK_GRADIENTS.length] }}
+                  className={`min-w-[180px] rounded-[18px] p-3.5 text-left text-white shadow-md transition-transform hover:-translate-y-0.5 ${
+                    i === 0 ? 'ring-2 ring-[#0e1530] ring-offset-2 dark:ring-white dark:ring-offset-[#13192e]' : ''
+                  }`}
+                >
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-white/85">
+                    {new Date(item.dueAt).toLocaleTimeString('en-IN', {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                    {i === 0 ? ' · Next' : ''}
+                  </p>
+                  <p className="mt-1 truncate text-[13px] font-semibold">{item.title}</p>
+                </button>
+                {isOpen && (
+                  <div className="mt-2 flex items-center gap-1.5 rounded-xl bg-[#f7f8fc] p-1.5 dark:bg-white/[0.06]">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onDone(item.id);
+                        setActiveBlockId(null);
+                      }}
+                      className="rounded-lg bg-[#0e9f6e] px-2.5 py-1 text-[11px] font-semibold text-white"
+                    >
+                      Done
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSnooze(item.id, 15);
+                        setActiveBlockId(null);
+                      }}
+                      className="rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0e1530] shadow-sm dark:bg-[#19213c] dark:text-white"
+                    >
+                      +15m
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onDelete(item.id);
+                        setActiveBlockId(null);
+                      }}
+                      className="ml-auto rounded-lg px-2 py-1 text-[11px] font-semibold text-[#e5486a]"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       </section>
     </div>
