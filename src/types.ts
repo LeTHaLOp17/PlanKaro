@@ -28,11 +28,18 @@ export type ExpenseCategory =
 
 export type PackingCategory = 'essentials' | 'clothes' | 'tech' | 'health' | 'toiletries';
 
+export interface PlannerStep {
+  id: string;
+  text: string;
+  done: boolean;
+}
+
 export interface PlannerItem {
   id: string;
   type: ItemType;
   title: string;
   notes?: string;
+  steps?: PlannerStep[];
   dueAt: string;
   repeatRule: RepeatRule;
   priority: Priority;
@@ -208,6 +215,13 @@ export interface AuthState {
   email: string;
 }
 
+export interface BirthdayEntry {
+  id: string;
+  name: string;
+  relation: string;
+  date: string; // MM-DD
+}
+
 export interface PlanKaroData {
   version: number;
   items: PlannerItem[];
@@ -219,6 +233,8 @@ export interface PlanKaroData {
   journalStreak: StreakTracker;
   noSugar: StreakTracker;
   applications: ApplicationEntry[];
+  birthdays: BirthdayEntry[];
+  moodLog: Record<string, JournalMood>;
   money: MoneyState;
   trips: Trip[];
   purchases: PurchaseItem[];
@@ -231,11 +247,12 @@ export type TabKey =
   | 'aaj'
   | 'calendar'
   | 'events'
-  | 'linkedin'
   | 'routine'
   | 'money'
   | 'trips'
+  | 'family'
   | 'milestones'
   | 'journal'
+  | 'heatmap'
   | 'inbox'
   | 'settings';

@@ -1,7 +1,9 @@
 import type {
   ApplicationEntry,
   AuthState,
+  BirthdayEntry,
   FitnessState,
+  JournalMood,
   Milestone,
   MoneyState,
   PlanKaroData,
@@ -17,14 +19,34 @@ const STORAGE_KEY = 'plankaro_data_v1';
 
 function defaultWater(todayKey: string): WaterSettings {
   return {
-    bottleSizeL: 1.0,
-    dailyGoalL: 3.0,
-    intervalMinutes: 120,
+    bottleSizeL: 4.0,
+    dailyGoalL: 4.0,
+    intervalMinutes: 90,
     startHour: 8,
     endHour: 22,
-    todayLiters: 1.0,
+    todayLiters: 1.5,
     lastUpdatedDate: todayKey,
   };
+}
+
+function defaultBirthdays(): BirthdayEntry[] {
+  return [
+    { id: crypto.randomUUID(), name: 'Aarav', relation: 'Friend', date: '12-29' },
+    { id: crypto.randomUUID(), name: 'Diya', relation: 'Sister', date: '01-14' },
+    { id: crypto.randomUUID(), name: 'Mom', relation: 'Family', date: '03-08' },
+  ];
+}
+
+function defaultMoodLog(): Record<string, JournalMood> {
+  const out: Record<string, JournalMood> = {};
+  const moods: JournalMood[] = ['okay', 'good', 'great', 'good', 'low', 'good', 'great'];
+  const now = new Date();
+  for (let i = 1; i <= 18; i++) {
+    const d = new Date(now);
+    d.setDate(now.getDate() - i);
+    out[getLocalDateKey(d)] = moods[i % moods.length];
+  }
+  return out;
 }
 
 function defaultFitness(todayKey: string, isoNow: string): FitnessState {
@@ -337,6 +359,8 @@ function createSeedData(): PlanKaroData {
     journalStreak: defaultJournalStreak(todayKey),
     noSugar: defaultNoSugarStreak(todayKey),
     applications: defaultApplications(),
+    birthdays: defaultBirthdays(),
+    moodLog: defaultMoodLog(),
     money: defaultMoney(todayKey, isoNow),
     trips: defaultTrips(),
     purchases: defaultPurchases(),
@@ -367,9 +391,9 @@ export function loadData(): PlanKaroData {
     const isoNow = new Date().toISOString();
 
     const water: WaterSettings = {
-      bottleSizeL: parsed.water?.bottleSizeL ?? 1.0,
-      dailyGoalL: parsed.water?.dailyGoalL ?? 3.0,
-      intervalMinutes: parsed.water?.intervalMinutes ?? 120,
+      bottleSizeL: 4.0,
+      dailyGoalL: 4.0,
+      intervalMinutes: parsed.water?.intervalMinutes ?? 90,
       startHour: parsed.water?.startHour ?? 8,
       endHour: parsed.water?.endHour ?? 22,
       todayLiters:
@@ -410,6 +434,8 @@ export function loadData(): PlanKaroData {
       applications: Array.isArray(parsed.applications)
         ? parsed.applications
         : defaultApplications(),
+      birthdays: Array.isArray(parsed.birthdays) ? parsed.birthdays : defaultBirthdays(),
+      moodLog: parsed.moodLog ?? defaultMoodLog(),
       money: parsed.money ?? defaultMoney(todayKey, isoNow),
       trips: Array.isArray(parsed.trips) ? parsed.trips : defaultTrips(),
       purchases: Array.isArray(parsed.purchases) ? parsed.purchases : defaultPurchases(),

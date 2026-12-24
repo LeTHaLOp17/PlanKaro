@@ -57,8 +57,6 @@ export function RoutinePage({
   );
 
   const waterPct = Math.min(100, Math.round((water.todayLiters / Math.max(0.5, water.dailyGoalL)) * 100));
-  const bottlesDone = (water.todayLiters / water.bottleSizeL).toFixed(1).replace(/\.0$/, '');
-  const bottlesGoal = (water.dailyGoalL / water.bottleSizeL).toFixed(0);
   const stepsPct = Math.min(100, Math.round((fitness.todaySteps / Math.max(1, fitness.stepGoal)) * 100));
 
   const parsedDist = Number.parseFloat(distInput);
@@ -95,59 +93,74 @@ export function RoutinePage({
         title="Routine & Training"
         subtitle="1L bottles, walking steps, running pace, workouts, and medicines — all in one rhythm."
         milestones={[
-          { label: '1L Bottles', value: `${water.todayLiters.toFixed(1)}/${water.dailyGoalL}L`, pct: waterPct },
+          { label: '4L Bottle', value: `${Math.round(water.todayLiters * 1000)}ml`, pct: waterPct },
           { label: 'Steps', value: `${(fitness.todaySteps / 1000).toFixed(1)}k`, pct: stepsPct },
           { label: 'Runs logged', value: `${fitness.runs.length}`, pct: Math.min(100, fitness.runs.length * 33) },
         ]}
       />
 
       <div className="grid gap-4 lg:grid-cols-2">
-        {/* Interactive Animated 1L Bottle Card */}
+        {/* Interactive Animated 4L Bottle Card with proper markings & +250ml only */}
         <section className="dl-card dl-kpi-sky flex flex-col items-center gap-4 p-5 sm:flex-row sm:gap-5">
-          {/* Animated SVG 1L Water Bottle */}
-          <div className="relative h-32 w-20 shrink-0 sm:h-40 sm:w-24">
-            <svg viewBox="0 0 100 175" className="h-full w-full drop-shadow-sm">
+          {/* Animated SVG 4L Water Bottle with etched liter markings */}
+          <div className="relative h-44 w-28 shrink-0">
+            <svg viewBox="0 0 116 190" className="h-full w-full drop-shadow-sm">
               <defs>
-                <clipPath id="bottleClip">
-                  <rect x="18" y="34" width="64" height="126" rx="18" />
+                <clipPath id="bottleClip4L">
+                  <rect x="20" y="36" width="68" height="140" rx="18" />
                 </clipPath>
               </defs>
               {/* Cap & neck */}
-              <rect x="34" y="6" width="32" height="18" rx="6" fill="#1d8fe1" />
-              <rect x="38" y="22" width="24" height="14" rx="4" fill="#bae6fd" />
+              <rect x="38" y="6" width="32" height="18" rx="6" fill="#1d8fe1" />
+              <rect x="42" y="22" width="24" height="14" rx="4" fill="#bae6fd" />
               {/* Bottle body */}
               <rect
-                x="18"
-                y="34"
-                width="64"
-                height="126"
+                x="20"
+                y="36"
+                width="68"
+                height="140"
                 rx="18"
-                fill="rgba(255,255,255,0.75)"
+                fill="rgba(255,255,255,0.8)"
                 stroke="#1d8fe1"
                 strokeWidth="3"
               />
-              {/* Animated liquid level */}
-              <g clipPath="url(#bottleClip)">
+              {/* Animated liquid level (0 -> 4L) */}
+              <g clipPath="url(#bottleClip4L)">
                 <rect
-                  x="16"
-                  y={34 + (1 - waterPct / 100) * 126}
-                  width="68"
-                  height="130"
+                  x="18"
+                  y={36 + (1 - waterPct / 100) * 140}
+                  width="72"
+                  height="145"
                   fill="#38bdf8"
-                  style={{ transition: 'y 500ms cubic-bezier(0.22, 1, 0.36, 1)' }}
+                  style={{ transition: 'y 480ms cubic-bezier(0.22, 1, 0.36, 1)' }}
                 />
                 <rect
-                  x="16"
-                  y={34 + (1 - waterPct / 100) * 126 + 6}
-                  width="68"
-                  height="130"
+                  x="18"
+                  y={36 + (1 - waterPct / 100) * 140 + 7}
+                  width="72"
+                  height="145"
                   fill="#1d8fe1"
-                  opacity="0.35"
-                  style={{ transition: 'y 600ms cubic-bezier(0.22, 1, 0.36, 1)' }}
+                  opacity="0.32"
+                  style={{ transition: 'y 580ms cubic-bezier(0.22, 1, 0.36, 1)' }}
                 />
               </g>
+              {/* Proper etched liter markings: 4L, 3L, 2L, 1L, 0.5L */}
+              {[
+                { label: '4L', y: 42 },
+                { label: '3L', y: 74 },
+                { label: '2L', y: 106 },
+                { label: '1L', y: 138 },
+                { label: '500', y: 156 },
+              ].map((m) => (
+                <g key={m.label}>
+                  <line x1="72" y1={m.y} x2="88" y2={m.y} stroke="#0e1530" strokeWidth="1.4" opacity="0.45" />
+                  <text x="92" y={m.y + 3} fontSize="8.5" fontWeight="700" fill="#0e1530" opacity="0.65">
+                    {m.label}
+                  </text>
+                </g>
+              ))}
               {/* Specular reflection */}
-              <line x1="29" y1="50" x2="29" y2="142" stroke="#ffffff" strokeWidth="4" strokeLinecap="round" opacity="0.65" />
+              <line x1="31" y1="52" x2="31" y2="156" stroke="#ffffff" strokeWidth="4" strokeLinecap="round" opacity="0.65" />
             </svg>
           </div>
 
@@ -156,16 +169,14 @@ export function RoutinePage({
               <div>
                 <p className="dl-eyebrow flex items-center gap-1.5">
                   <Droplets className="h-3.5 w-3.5 text-[#1d8fe1]" />
-                  1L Bottle Hydration
+                  4L Water Bottle
                 </p>
                 <p className="mt-1 font-serif-display text-4xl leading-none tabular-nums">
-                  {water.todayLiters.toFixed(1)}
-                  <span className="ml-1 font-sans text-sm pk-text-muted">
-                    / {water.dailyGoalL.toFixed(1)} L
-                  </span>
+                  {Math.round(water.todayLiters * 1000)}
+                  <span className="ml-1 font-sans text-sm pk-text-muted">ml / 4000 ml</span>
                 </p>
                 <p className="mt-1 text-xs pk-text-muted tabular-nums">
-                  {bottlesDone} of {bottlesGoal} bottles · {waterPct}%
+                  {water.todayLiters.toFixed(2)} L of {water.dailyGoalL.toFixed(0)} L · {waterPct}%
                 </p>
               </div>
               <button
@@ -181,24 +192,17 @@ export function RoutinePage({
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
-                onClick={() => onAddWater(1)}
-                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#1d8fe1] px-3.5 text-xs font-semibold text-white shadow-sm hover:bg-[#1778bf]"
+                onClick={() => onAddWater(0.25)}
+                className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#1d8fe1] px-4 text-xs font-semibold text-white shadow-sm hover:bg-[#1778bf]"
               >
                 <Plus className="h-4 w-4" />
-                +1 Bottle (1L)
+                +250 ml
               </button>
               <button
                 type="button"
-                onClick={() => onAddWater(0.5)}
-                className="h-10 rounded-xl bg-white/80 px-3 text-xs font-semibold text-[#1d8fe1] shadow-sm"
-              >
-                +0.5L
-              </button>
-              <button
-                type="button"
-                onClick={() => onAddWater(-0.5)}
-                aria-label="Subtract 0.5L"
-                className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/70 text-[#4a5272]"
+                onClick={() => onAddWater(-0.25)}
+                aria-label="Subtract 250 ml"
+                className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/75 text-[#4a5272]"
               >
                 <Minus className="h-4 w-4" />
               </button>

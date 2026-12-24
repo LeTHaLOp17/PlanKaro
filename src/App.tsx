@@ -8,11 +8,13 @@ import { getLocalDateKey, getNextOccurrence, groupItemsByBucket } from './lib/sc
 import { loadData, saveData } from './lib/storage';
 import { CalendarPage } from './pages/CalendarPage';
 import { EventsPage } from './pages/EventsPage';
+import { FamilyPage } from './pages/FamilyPage';
 import { InboxPage } from './pages/InboxPage';
 import { JournalPage } from './pages/JournalPage';
 import { LoginPage } from './pages/LoginPage';
 import { MilestonesPage } from './pages/MilestonesPage';
 import { MoneyPage } from './pages/MoneyPage';
+import { MoodHeatmapPage } from './pages/MoodHeatmapPage';
 import { RoutinePage } from './pages/RoutinePage';
 import { SettingsPage } from './pages/SettingsPage';
 import { TodayPage } from './pages/TodayPage';
@@ -21,6 +23,7 @@ import type {
   AppSettings,
   ApplicationEntry,
   ApplicationStatus,
+  BirthdayEntry,
   CaptureItem,
   Expense,
   ItemType,
@@ -44,8 +47,10 @@ const VALID_TABS: TabKey[] = [
   'routine',
   'money',
   'trips',
+  'family',
   'milestones',
   'journal',
+  'heatmap',
   'inbox',
   'settings',
 ];
@@ -170,21 +175,89 @@ export default function App() {
 
   const handleQuickMood = (mood: JournalMood) => {
     const todayKey = getLocalDateKey();
+    setData((prev) => ({
+      ...prev,
+      moodLog: { ...prev.moodLog, [todayKey]: mood },
+    }));
+  };
+
+  const handleSetMoodForDate = (dateKey: string, mood: JournalMood) => {
+    setData((prev) => ({
+      ...prev,
+      moodLog: { ...prev.moodLog, [dateKey]: mood },
+    }));
+  };
+
+  const handleUpdateItemNote = (id: string, notes: string) => {
     const nowIso = new Date().toISOString();
     setData((prev) => ({
       ...prev,
-      journal: [
-        {
-          id: crypto.randomUUID(),
-          date: todayKey,
-          mood,
-          title: `Mood check-in: ${mood}`,
-          body: '',
-          createdAt: nowIso,
+      items: prev.items.map((item) =>
+        item.id === id ? { ...item, notes, updatedAt: nowIso } : item,
+      ),
+    }));
+  };
+
+  const handleAddItemStep = (id: string, text: string) => {
+    const nowIso = new Date().toISOString();
+    setData((prev) => ({
+      ...prev,
+      items: prev.items.map((item) =>
+        item.id === id
+          ? {
+              ...item,
+              steps: [...(item.steps ?? []), { id: crypto.randomUUID(), text, done: false }],
+              updatedAt: nowIso,
+            }
+          : item,
+      ),
+    }));
+  };
+
+  const handleToggleItemStep = (itemId: string, stepId: string) => {
+    const nowIso = new Date().toISOString();
+    setData((prev) => ({
+      ...prev,
+      items: prev.items.map((item) => {
+        if (item.id !== itemId) return item;
+        const nextSteps = (item.steps ?? []).map((st) =>
+          st.id === stepId ? { ...st, done: !st.done } : st,
+        );
+        const allDone = nextSteps.length > 0 && nextSteps.every((st) => st.done);
+        return {
+          ...item,
+          steps: nextSteps,
+          status: allDone ? 'done' : item.status,
           updatedAt: nowIso,
-        },
-        ...prev.journal,
-      ],
+        };
+      }),
+    }));
+  };
+
+  const handleMoveItemHour = (id: string, hour: number) => {
+    const nowIso = new Date().toISOString();
+    setData((prev) => ({
+      ...prev,
+      items: prev.items.map((item) => {
+        if (item.id !== id) return item;
+        const d = new Date(item.dueAt);
+        d.setHours(hour, 0, 0, 0);
+        return { ...item, dueAt: d.toISOString(), updatedAt: nowIso };
+      }),
+    }));
+  };
+
+  const handleAddBirthday = (b: Omit<BirthdayEntry, 'id'>) => {
+    setData((prev) => ({
+      ...prev,
+      birthdays: [...prev.birthdays, { ...b, id: crypto.randomUUID() }],
+    }));
+  };
+
+  const handleDeleteBirthday = (id: string) => {
+    setData((prev) => ({
+      ...prev,
+      birthdays: prev.birthdays.filter((b) => b.id !== id),
     }));
   };
 
@@ -740,6 +813,10 @@ export default function App() {
                   priority: 'medium',
                 })
               }
+              onUpdateItemNote={handleUpdateItemNote}
+              onAddItemStep={handleAddItemStep}
+              onToggleItemStep={handleToggleItemStep}
+              onMoveItemHour={handleMoveItemHour}
               onAddWater={handleAddWater}
               onDone={handleDone}
               onQuickMood={handleQuickMood}
@@ -825,6 +902,21 @@ export default function App() {
               onToggleStep={handleToggleMilestoneStep}
               onAddStep={handleAddMilestoneStep}
               onDeleteMilestone={handleDeleteMilestone}
+            />
+          )}
+
+          {tab === 'family' && (
+            <FamilyPage
+              birthdays={data.birthdays}
+              onAddBirthday={handleAddBirthday}
+              onDeleteBirthday={handleDeleteBirthday}
+            />
+          )}
+
+          {tab === 'heatmap' && (
+            <MoodHeatmapPage
+              moodLog={data.moodLog}
+              onSetMoodForDate={handleSetMoodForDate}
             />
           )}
 

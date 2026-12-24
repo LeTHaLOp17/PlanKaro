@@ -2,6 +2,7 @@ import {
   BookText,
   Calendar,
   Flag,
+  Grid3X3,
   HeartPulse,
   Home,
   Inbox,
@@ -10,6 +11,7 @@ import {
   Plus,
   Settings,
   Sun,
+  Users,
   Wallet,
 } from 'lucide-react';
 import type { TabKey } from '../types';
@@ -44,7 +46,9 @@ export function Sidebar({
     { key: 'routine', label: 'Health & Fitness', icon: HeartPulse },
     { key: 'money', label: 'Money', icon: Wallet },
     { key: 'trips', label: 'Trips & Packing', icon: Luggage },
-    { key: 'journal', label: 'Journal', icon: BookText },
+    { key: 'family', label: 'Family & Festivals', icon: Users },
+    { key: 'journal', label: 'Streaks', icon: BookText },
+    { key: 'heatmap', label: 'Year Heatmap', icon: Grid3X3 },
     { key: 'inbox', label: 'Reels & Inbox', icon: Inbox, badge: inboxCount },
   ];
 

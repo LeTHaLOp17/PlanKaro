@@ -3,6 +3,8 @@ import {
   BellRing,
   Check,
   CheckSquare,
+  ChevronDown,
+  ChevronUp,
   Pause,
   Plane,
   Play,
@@ -22,15 +24,23 @@ const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 export function TodaysListCard({
   items,
   onAddQuickTask,
+  onUpdateItemNote,
+  onAddItemStep,
+  onToggleItemStep,
   onDone,
   onDelete,
 }: {
   items: PlannerItem[];
   onAddQuickTask: (title: string) => void;
+  onUpdateItemNote: (id: string, note: string) => void;
+  onAddItemStep: (id: string, text: string) => void;
+  onToggleItemStep: (itemId: string, stepId: string) => void;
   onDone: (id: string) => void;
   onDelete: (id: string) => void;
 }) {
   const [text, setText] = useState('');
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [stepDraft, setStepDraft] = useState<Record<string, string>>({});
   const [starred, setStarred] = useState<string[]>(() => items.slice(0, 3).map((i) => i.id));
   const active = items.filter((i) => !i.deletedAt && i.status === 'active');
   const doneCount = items.filter((i) => !i.deletedAt && i.status === 'done').length;
@@ -51,42 +61,122 @@ export function TodaysListCard({
     setText('');
   };
 
-  const renderRow = (item: PlannerItem, isTop: boolean) => (
-    <div
-      key={item.id}
-      className="group flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-[#f7f8fc] dark:hover:bg-white/[0.04]"
-    >
-      <button
-        type="button"
-        onClick={() => onDone(item.id)}
-        aria-label="Complete task"
-        className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] border border-[#cfd5e6] transition-colors hover:border-[#0e9f6e] hover:bg-[#e0f6ec] dark:border-white/25"
-      />
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-[13.5px] font-medium">{item.title}</p>
-        <p className="text-[11px] capitalize pk-text-muted">
-          {item.type}
-          {item.course ? ` · ${item.course}` : ''}
-        </p>
+  const renderRow = (item: PlannerItem, isTop: boolean) => {
+    const isOpen = expandedId === item.id;
+    const steps = item.steps ?? [];
+    const doneSteps = steps.filter((s) => s.done).length;
+    return (
+      <div key={item.id} className="py-1.5">
+        <div className="group flex items-center gap-3 rounded-xl px-2 py-1.5 transition-colors hover:bg-[#f7f8fc] dark:hover:bg-white/[0.04]">
+          <button
+            type="button"
+            onClick={() => onDone(item.id)}
+            aria-label="Complete task"
+            className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] border border-[#cfd5e6] transition-colors hover:border-[#0e9f6e] hover:bg-[#e0f6ec] dark:border-white/25"
+          />
+          <button
+            type="button"
+            onClick={() => setExpandedId(isOpen ? null : item.id)}
+            className="min-w-0 flex-1 text-left"
+          >
+            <p className="truncate text-[13.5px] font-medium">{item.title}</p>
+            <p className="text-[11px] capitalize pk-text-muted">
+              {item.type}
+              {item.course ? ` · ${item.course}` : ''}
+              {steps.length > 0 ? ` · ${doneSteps}/${steps.length} steps` : ''}
+              {item.notes ? ' · note' : ''}
+            </p>
+          </button>
+          <button
+            type="button"
+            onClick={() => toggleStar(item.id)}
+            aria-label="Toggle star"
+            className={isTop ? 'text-[#d48a00]' : 'text-[#cfd5e6] hover:text-[#d48a00]'}
+          >
+            <Star className="h-4 w-4" fill={isTop ? 'currentColor' : 'none'} />
+          </button>
+          <button
+            type="button"
+            onClick={() => setExpandedId(isOpen ? null : item.id)}
+            aria-label="Expand task"
+            className="pk-text-muted hover:text-[#3451e8]"
+          >
+            {isOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+          </button>
+          <button
+            type="button"
+            onClick={() => onDelete(item.id)}
+            aria-label="Delete"
+            className="opacity-0 transition-opacity group-hover:opacity-100 pk-text-muted hover:text-[#e5486a]"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </button>
+        </div>
+
+        {/* Expandable Note + Checklist Drawer (exact match to screenshot) */}
+        {isOpen && (
+          <div className="ml-8 mr-2 mt-1.5 space-y-2.5 rounded-2xl border border-[#e4e7f1] bg-[#f7f8fc] p-3 dark:border-white/10 dark:bg-white/[0.04]">
+            <textarea
+              rows={2}
+              placeholder="Add a note…"
+              value={item.notes ?? ''}
+              onChange={(e) => onUpdateItemNote(item.id, e.target.value)}
+              className="w-full resize-none rounded-xl border border-[#e4e7f1] bg-white px-3 py-2 text-xs outline-none focus:border-[#3451e8] dark:border-white/10 dark:bg-[#13192e]"
+            />
+
+            {steps.length > 0 && (
+              <div className="space-y-1">
+                {steps.map((st) => (
+                  <button
+                    key={st.id}
+                    type="button"
+                    onClick={() => onToggleItemStep(item.id, st.id)}
+                    className="flex w-full items-center gap-2 rounded-lg px-1.5 py-1 text-left text-xs hover:bg-white/70 dark:hover:bg-white/[0.05]"
+                  >
+                    <span
+                      className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
+                        st.done
+                          ? 'border-[#0e9f6e] bg-[#0e9f6e] text-white'
+                          : 'border-[#cfd5e6] bg-white dark:bg-transparent'
+                      }`}
+                    >
+                      {st.done && <Check className="h-3 w-3 stroke-[3]" />}
+                    </span>
+                    <span className={st.done ? 'line-through opacity-60' : ''}>{st.text}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const v = (stepDraft[item.id] ?? '').trim();
+                if (!v) return;
+                onAddItemStep(item.id, v);
+                setStepDraft((p) => ({ ...p, [item.id]: '' }));
+              }}
+              className="flex gap-2"
+            >
+              <input
+                type="text"
+                placeholder="Add a step…"
+                value={stepDraft[item.id] ?? ''}
+                onChange={(e) => setStepDraft((p) => ({ ...p, [item.id]: e.target.value }))}
+                className="h-9 flex-1 rounded-full border border-[#e4e7f1] bg-white px-3.5 text-xs outline-none focus:border-[#3451e8] dark:border-white/10 dark:bg-[#13192e]"
+              />
+              <button
+                type="submit"
+                className="h-9 rounded-full border border-[#e4e7f1] bg-white px-3.5 text-xs font-semibold hover:border-[#3451e8] hover:text-[#3451e8] dark:border-white/15 dark:bg-[#13192e]"
+              >
+                Add
+              </button>
+            </form>
+          </div>
+        )}
       </div>
-      <button
-        type="button"
-        onClick={() => toggleStar(item.id)}
-        aria-label="Toggle star"
-        className={isTop ? 'text-[#d48a00]' : 'text-[#cfd5e6] hover:text-[#d48a00]'}
-      >
-        <Star className="h-4 w-4" fill={isTop ? 'currentColor' : 'none'} />
-      </button>
-      <button
-        type="button"
-        onClick={() => onDelete(item.id)}
-        aria-label="Delete"
-        className="opacity-0 transition-opacity group-hover:opacity-100 pk-text-muted hover:text-[#e5486a]"
-      >
-        <Trash2 className="h-3.5 w-3.5" />
-      </button>
-    </div>
-  );
+    );
+  };
 
   return (
     <section className="dl-card space-y-4 p-5 sm:p-6">

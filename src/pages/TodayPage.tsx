@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, CalendarClock, Cloud, CloudRain, CloudSnow, Droplets, Flag, Footprints, Moon, Plane, Plus, Smile, Sun, Sunrise, Sunset, Wallet } from 'lucide-react';
+import { BookOpen, Cake, CalendarClock, Cloud, CloudRain, CloudSnow, Droplets, Flag, Footprints, Moon, Plane, Plus, Smile, Sun, Sunrise, Sunset, Wallet } from 'lucide-react';
+import { daysUntilMmDd } from './FamilyPage';
 import DayDial from '../components/planner/DayDial';
 import DayScene, {
   PHASE_HOUR,
@@ -33,6 +34,10 @@ interface TodayPageProps {
   onNavigate: (tab: TabKey) => void;
   onQuickAdd: (type?: ItemType) => void;
   onAddQuickTask: (title: string) => void;
+  onUpdateItemNote: (id: string, note: string) => void;
+  onAddItemStep: (id: string, text: string) => void;
+  onToggleItemStep: (itemId: string, stepId: string) => void;
+  onMoveItemHour: (id: string, hour: number) => void;
   onAddWater: (liters: number) => void;
   onDone: (id: string) => void;
   onQuickMood: (mood: JournalMood) => void;
@@ -61,6 +66,10 @@ export function TodayPage({
   onNavigate,
   onQuickAdd,
   onAddQuickTask,
+  onUpdateItemNote,
+  onAddItemStep,
+  onToggleItemStep,
+  onMoveItemHour,
   onAddWater,
   onDone,
   onQuickMood,
@@ -75,8 +84,9 @@ export function TodayPage({
   const [focusRunning, setFocusRunning] = useState(false);
   const [focusSeconds, setFocusSeconds] = useState(24 * 60);
   const [activeBlockId, setActiveBlockId] = useState<string | null>(null);
+  const [selectedWeekDayIdx, setSelectedWeekDayIdx] = useState<number>((new Date().getDay() + 6) % 7);
   const [selectedMood, setSelectedMood] = useState<JournalMood | null>(
-    data.journal[0]?.mood ?? null,
+    data.moodLog[getLocalDateKey()] ?? data.journal[0]?.mood ?? null,
   );
   const realMin = clock.getHours() * 60 + clock.getMinutes();
   const sky = pinnedSky ?? phaseFor(realMin);
@@ -154,15 +164,51 @@ export function TodayPage({
     .slice(0, 6);
   const focusMin = Math.floor(focusSeconds / 60);
 
-  const weekBars = [
-    { day: 'Mon', pct: 68 },
-    { day: 'Tue', pct: 82 },
-    { day: 'Wed', pct: 46 },
-    { day: 'Thu', pct: 32, active: true },
-    { day: 'Fri', pct: 0 },
-    { day: 'Sat', pct: 0 },
-    { day: 'Sun', pct: 0 },
-  ];
+  const nextBirthday = [...data.birthdays]
+    .map((b) => ({ ...b, days: daysUntilMmDd(b.date) }))
+    .sort((a, b) => a.days - b.days)[0];
+
+  const todaySpent = data.money.expenses
+    .filter((e) => e.date === todayKey)
+    .reduce((sum, e) => sum + e.amountInr, 0);
+
+  const lastSevenDays = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - (6 - i));
+    const key = getLocalDateKey(d);
+    const label = i === 6 ? 'Today' : d.toLocaleDateString('en-IN', { weekday: 'short' });
+    return { key, label, mood: i === 6 ? selectedMood ?? data.moodLog[key] : data.moodLog[key], isToday: i === 6 };
+  });
+
+  const weekStart = new Date();
+  const dow = (weekStart.getDay() + 6) % 7;
+  weekStart.setDate(weekStart.getDate() - dow);
+
+  const weekStats = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(weekStart);
+    d.setDate(weekStart.getDate() + i);
+    const key = getLocalDateKey(d);
+    const daySpent = data.money.expenses
+      .filter((e) => e.date === key)
+      .reduce((s, e) => s + e.amountInr, 0);
+    const tasksDone = data.completions.filter(
+      (c) => getLocalDateKey(new Date(c.actedAt)) === key,
+    ).length;
+    const focusHrs = i === dow ? 2.1 : i < dow ? [2.8, 3.4, 2.2, 1.8][i % 4] : 0;
+    const healthPct = i === dow ? Math.round((waterPct + stepsPct) / 2) : i < dow ? [78, 86, 64][i % 3] : 0;
+    return {
+      day: d.toLocaleDateString('en-IN', { weekday: 'short' }),
+      dateNum: d.getDate(),
+      key,
+      isToday: i === dow,
+      focusHrs,
+      tasksDone,
+      spent: daySpent,
+      healthPct,
+      pct: Math.min(100, Math.round((focusHrs / 4) * 100)),
+    };
+  });
+  const activeWeekDay = weekStats[selectedWeekDayIdx] ?? weekStats[dow];
 
   return (
     <div className="animate-page-in space-y-5">
@@ -324,20 +370,19 @@ export function TodayPage({
             </span>
             <button
               type="button"
-              onClick={() => onAddWater(1)}
-              aria-label="Add 1L bottle"
-              className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#1d8fe1] shadow-sm transition-transform hover:scale-105"
+              onClick={() => onAddWater(0.25)}
+              aria-label="Add 250 ml water"
+              className="inline-flex h-7 items-center gap-0.5 rounded-full bg-white px-2 text-[11px] font-bold text-[#1d8fe1] shadow-sm transition-transform hover:scale-105"
             >
-              <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
+              <Plus className="h-3 w-3 stroke-[2.5]" />
+              250ml
             </button>
           </div>
           <p className="mt-3 font-serif-display text-[30px] leading-none tabular-nums">
-            {data.water.todayLiters.toFixed(1)}
-            <span className="ml-1 font-sans text-xs pk-text-muted">
-              / {data.water.dailyGoalL.toFixed(0)}L
-            </span>
+            {Math.round(data.water.todayLiters * 1000)}
+            <span className="ml-1 font-sans text-xs pk-text-muted">/ 4000ml</span>
           </p>
-          <p className="mt-1 text-[11px] pk-text-muted">1L bottles today</p>
+          <p className="mt-1 text-[11px] pk-text-muted">4L bottle today</p>
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/80 dark:bg-white/10">
             <div className="h-full rounded-full bg-[#1d8fe1]" style={{ width: `${waterPct}%` }} />
           </div>
@@ -392,10 +437,10 @@ export function TodayPage({
             <Wallet className="h-4 w-4" />
           </span>
           <p className="mt-3 font-serif-display text-[30px] leading-none tabular-nums">
-            ₹{Math.abs(remainingBudget).toLocaleString('en-IN')}
+            ₹{monthSpent.toLocaleString('en-IN')}
           </p>
           <p className="mt-1 text-[11px] pk-text-muted">
-            {remainingBudget >= 0 ? 'left this month' : 'over budget'}
+            spent this month · ₹{todaySpent} today
           </p>
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/80 dark:bg-white/10">
             <div className="h-full rounded-full bg-[#d48a00]" style={{ width: `${budgetPct}%` }} />
@@ -417,6 +462,12 @@ export function TodayPage({
           <p className="mt-1 truncate text-[11px] pk-text-muted">
             {nextTrip ? `to ${nextTrip.destination}` : 'milestones'}
           </p>
+          {nextBirthday && (
+            <p className="mt-0.5 flex items-center gap-1 truncate text-[10.5px] font-semibold text-[#e5486a]">
+              <Cake className="h-3 w-3 shrink-0" />
+              {nextBirthday.name} in {nextBirthday.days}d
+            </p>
+          )}
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/80 dark:bg-white/10">
             <div className="h-full rounded-full bg-[#e5486a]" style={{ width: `${milestonePct}%` }} />
           </div>
@@ -438,10 +489,10 @@ export function TodayPage({
             </div>
             <button
               type="button"
-              onClick={() => onNavigate('journal')}
+              onClick={() => onNavigate('heatmap')}
               className="rounded-full bg-[#f7f8fc] px-3 py-1 text-[11px] font-semibold pk-text-secondary hover:text-[#3451e8] dark:bg-white/[0.06]"
             >
-              Journal ↗
+              Year heatmap ↗
             </button>
           </div>
 
@@ -487,35 +538,115 @@ export function TodayPage({
               );
             })}
           </div>
+
+          <div className="mt-4">
+            <p className="dl-eyebrow mb-2">Last seven days</p>
+            <div className="grid grid-cols-7 gap-1.5">
+              {lastSevenDays.map((d) => {
+                const moodColor =
+                  d.mood === 'great'
+                    ? '#0e9f6e'
+                    : d.mood === 'good'
+                      ? '#1d8fe1'
+                      : d.mood === 'okay'
+                        ? '#ffc53d'
+                        : d.mood === 'low'
+                          ? '#ff8a65'
+                          : d.mood === 'stressed'
+                            ? '#e5486a'
+                            : undefined;
+                return (
+                  <button
+                    key={d.key}
+                    type="button"
+                    onClick={() => onNavigate('heatmap')}
+                    className="flex flex-col items-center gap-1"
+                  >
+                    <span
+                      className="h-10 w-full rounded-xl transition-transform hover:scale-105"
+                      style={{
+                        backgroundColor: moodColor ?? 'rgba(138, 145, 171, 0.14)',
+                      }}
+                    />
+                    <span
+                      className={`text-[10.5px] font-semibold ${
+                        d.isToday ? 'text-[#3451e8]' : 'pk-text-muted'
+                      }`}
+                    >
+                      {d.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
         <div className="dl-card p-5">
-          <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#e3f1ff] text-[#1d8fe1]">
-              <CalendarClock className="h-4 w-4" />
-            </span>
-            <div>
-              <h2 className="font-serif-display text-[22px] leading-none">This week</h2>
-              <p className="mt-1 text-xs pk-text-muted">Focus rhythm &amp; completed blocks</p>
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#e3f1ff] text-[#1d8fe1]">
+                <CalendarClock className="h-4 w-4" />
+              </span>
+              <div>
+                <h2 className="font-serif-display text-[22px] leading-none">This week</h2>
+                <p className="mt-1 text-xs pk-text-muted">
+                  Tap a day to inspect focus, tasks, spend &amp; health
+                </p>
+              </div>
             </div>
           </div>
 
-          <div className="mt-5 grid h-[92px] grid-cols-7 items-end gap-2.5">
-            {weekBars.map((b) => (
-              <div key={b.day} className="flex h-full flex-col items-center justify-end gap-1.5">
+          <div className="mt-4 grid h-[92px] grid-cols-7 items-end gap-2">
+            {weekStats.map((b, idx) => (
+              <button
+                key={b.key}
+                type="button"
+                onClick={() => setSelectedWeekDayIdx(idx)}
+                className="flex h-full flex-col items-center justify-end gap-1"
+              >
                 <div className="flex h-full w-full items-end overflow-hidden rounded-xl bg-[#f2f4fa] dark:bg-white/[0.05]">
                   {b.pct > 0 && (
                     <div
-                      className={`w-full rounded-xl ${b.active ? 'bg-[#3451e8]' : 'bg-[#7dc4ff]'}`}
+                      className={`w-full rounded-xl transition-all ${
+                        b.isToday ? 'bg-[#3451e8]' : 'bg-[#7dc4ff]'
+                      }`}
                       style={{ height: `${b.pct}%` }}
                     />
                   )}
                 </div>
-                <span className={`text-[11px] font-semibold ${b.active ? 'text-[#3451e8]' : 'pk-text-muted'}`}>
+                <span className={`text-[10px] font-semibold ${b.isToday ? 'text-[#3451e8]' : 'pk-text-muted'}`}>
                   {b.day}
                 </span>
-              </div>
+                <span
+                  className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold tabular-nums ${
+                    b.isToday ? 'bg-[#3451e8] text-white' : 'pk-text-muted'
+                  }`}
+                >
+                  {b.dateNum}
+                </span>
+              </button>
             ))}
+          </div>
+
+          {/* Selected Day Breakdown */}
+          <div className="mt-3 grid grid-cols-4 gap-2 rounded-2xl bg-[#f7f8fc] p-2.5 text-center dark:bg-white/[0.04]">
+            <div>
+              <p className="text-[9.5px] font-bold uppercase pk-text-muted">Focus</p>
+              <p className="text-xs font-bold tabular-nums">{activeWeekDay.focusHrs.toFixed(1)}h</p>
+            </div>
+            <div>
+              <p className="text-[9.5px] font-bold uppercase pk-text-muted">Tasks</p>
+              <p className="text-xs font-bold tabular-nums">{activeWeekDay.tasksDone}</p>
+            </div>
+            <div>
+              <p className="text-[9.5px] font-bold uppercase pk-text-muted">Spent</p>
+              <p className="text-xs font-bold tabular-nums">₹{activeWeekDay.spent}</p>
+            </div>
+            <div>
+              <p className="text-[9.5px] font-bold uppercase pk-text-muted">Health</p>
+              <p className="text-xs font-bold tabular-nums">{activeWeekDay.healthPct}%</p>
+            </div>
           </div>
         </div>
       </section>
@@ -555,65 +686,140 @@ export function TodayPage({
           </div>
         </div>
 
-        <div className="no-scrollbar flex gap-2.5 overflow-x-auto pb-2">
-          {timelineItems.map((item, i) => {
-            const isOpen = activeBlockId === item.id;
-            return (
-              <div key={item.id} className="shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setActiveBlockId(isOpen ? null : item.id)}
-                  style={{ background: BLOCK_GRADIENTS[i % BLOCK_GRADIENTS.length] }}
-                  className={`min-w-[180px] rounded-[18px] p-3.5 text-left text-white shadow-md transition-transform hover:-translate-y-0.5 ${
-                    i === 0 ? 'ring-2 ring-[#0e1530] ring-offset-2 dark:ring-white dark:ring-offset-[#13192e]' : ''
-                  }`}
+        {/* Responsive Drag-and-Drop Hourly Timeline (06:00 -> 23:00) */}
+        <div className="no-scrollbar overflow-x-auto pb-2">
+          <div className="grid min-w-[780px] grid-cols-9 gap-2">
+            {[6, 8, 10, 12, 14, 16, 18, 20, 22].map((hr) => {
+              const slotItems = timelineItems.filter((it) => {
+                const h = new Date(it.dueAt).getHours();
+                return h >= hr && h < hr + 2;
+              });
+              return (
+                <div
+                  key={hr}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    const id = e.dataTransfer.getData('text/plain');
+                    if (id) onMoveItemHour(id, hr);
+                  }}
+                  className="min-h-[96px] rounded-2xl border border-dashed border-[#e4e7f1] bg-[#f7f8fc]/70 p-1.5 dark:border-white/10 dark:bg-white/[0.03]"
                 >
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-white/85">
-                    {new Date(item.dueAt).toLocaleTimeString('en-IN', {
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
-                    {i === 0 ? ' · Next' : ''}
+                  <p className="mb-1.5 px-1 text-[10px] font-semibold tabular-nums pk-text-muted">
+                    {String(hr).padStart(2, '0')}:00
                   </p>
-                  <p className="mt-1 truncate text-[13px] font-semibold">{item.title}</p>
-                </button>
-                {isOpen && (
-                  <div className="mt-2 flex items-center gap-1.5 rounded-xl bg-[#f7f8fc] p-1.5 dark:bg-white/[0.06]">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onDone(item.id);
-                        setActiveBlockId(null);
-                      }}
-                      className="rounded-lg bg-[#0e9f6e] px-2.5 py-1 text-[11px] font-semibold text-white"
-                    >
-                      Done
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onSnooze(item.id, 15);
-                        setActiveBlockId(null);
-                      }}
-                      className="rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0e1530] shadow-sm dark:bg-[#19213c] dark:text-white"
-                    >
-                      +15m
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onDelete(item.id);
-                        setActiveBlockId(null);
-                      }}
-                      className="ml-auto rounded-lg px-2 py-1 text-[11px] font-semibold text-[#e5486a]"
-                    >
-                      Delete
-                    </button>
+                  <div className="space-y-1.5">
+                    {slotItems.map((item, i) => {
+                      const isOpen = activeBlockId === item.id;
+                      return (
+                        <div key={item.id}>
+                          <button
+                            type="button"
+                            draggable
+                            onDragStart={(e) => e.dataTransfer.setData('text/plain', item.id)}
+                            onClick={() => setActiveBlockId(isOpen ? null : item.id)}
+                            style={{ background: BLOCK_GRADIENTS[(hr + i) % BLOCK_GRADIENTS.length] }}
+                            className="w-full cursor-grab rounded-[14px] p-2 text-left text-white shadow-sm active:cursor-grabbing"
+                          >
+                            <p className="truncate text-[11px] font-semibold">{item.title}</p>
+                            <p className="text-[9.5px] opacity-85">
+                              {new Date(item.dueAt).toLocaleTimeString('en-IN', {
+                                hour: '2-digit',
+                                minute: '2-digit',
+                                hour12: false,
+                              })}
+                            </p>
+                          </button>
+                          {isOpen && (
+                            <div className="mt-1 flex gap-1">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  onDone(item.id);
+                                  setActiveBlockId(null);
+                                }}
+                                className="flex-1 rounded-md bg-[#0e9f6e] py-0.5 text-[9.5px] font-bold text-white"
+                              >
+                                Done
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  onDelete(item.id);
+                                  setActiveBlockId(null);
+                                }}
+                                className="rounded-md bg-[#ffe8ee] px-1.5 py-0.5 text-[9.5px] font-bold text-[#e5486a]"
+                              >
+                                Del
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
-                )}
-              </div>
-            );
-          })}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* BUSY HOURS bar strip + 4 pastel summary pills (exact match to screenshot) */}
+        <div className="mt-4">
+          <div className="mb-1.5 flex items-center justify-between">
+            <span className="dl-eyebrow">Busy hours</span>
+            <span className="text-[10.5px] pk-text-muted">Drag any block to reschedule</span>
+          </div>
+          <div className="grid grid-cols-9 gap-1.5">
+            {[6, 8, 10, 12, 14, 16, 18, 20, 22].map((hr) => {
+              const count = timelineItems.filter((it) => {
+                const h = new Date(it.dueAt).getHours();
+                return h >= hr && h < hr + 2;
+              }).length;
+              return (
+                <div key={hr} className="flex flex-col items-center gap-1">
+                  <div className="flex h-10 w-full items-end overflow-hidden rounded-lg bg-[#f2f4fa] dark:bg-white/[0.05]">
+                    {count > 0 && (
+                      <div
+                        className="w-full rounded-lg"
+                        style={{
+                          height: `${Math.min(100, count * 50)}%`,
+                          background: BLOCK_GRADIENTS[hr % BLOCK_GRADIENTS.length],
+                        }}
+                      />
+                    )}
+                  </div>
+                  <span className="text-[9.5px] tabular-nums pk-text-muted">{hr}</span>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            <div className="rounded-2xl bg-[#e8ecff] px-3.5 py-2.5 dark:bg-[#3451e8]/20">
+              <p className="text-[10.5px] font-semibold text-[#3451e8]">Planned</p>
+              <p className="font-serif-display text-2xl leading-tight tabular-nums">
+                {timelineItems.length} blocks
+              </p>
+            </div>
+            <div className="rounded-2xl bg-[#e0f6ec] px-3.5 py-2.5 dark:bg-[#0e9f6e]/20">
+              <p className="text-[10.5px] font-semibold text-[#0e9f6e]">Free time</p>
+              <p className="font-serif-display text-2xl leading-tight tabular-nums">
+                {Math.max(1, 16 - timelineItems.length)}h free
+              </p>
+            </div>
+            <div className="rounded-2xl bg-[#efeaff] px-3.5 py-2.5 dark:bg-[#7c5cff]/20">
+              <p className="text-[10.5px] font-semibold text-[#7c5cff]">Done so far</p>
+              <p className="font-serif-display text-2xl leading-tight tabular-nums">
+                {data.items.filter((i) => !i.deletedAt && i.status === 'done').length} done
+              </p>
+            </div>
+            <div className="rounded-2xl bg-[#ffe8ee] px-3.5 py-2.5 dark:bg-[#e5486a]/20">
+              <p className="text-[10.5px] font-semibold text-[#e5486a]">Left today</p>
+              <p className="font-serif-display text-2xl leading-tight tabular-nums">
+                {timelineItems.length} blocks
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -621,6 +827,9 @@ export function TodayPage({
       <TodaysListCard
         items={data.items}
         onAddQuickTask={onAddQuickTask}
+        onUpdateItemNote={onUpdateItemNote}
+        onAddItemStep={onAddItemStep}
+        onToggleItemStep={onToggleItemStep}
         onDone={onDone}
         onDelete={onDelete}
       />
