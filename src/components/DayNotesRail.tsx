@@ -127,7 +127,7 @@ export function DayNotesRail({
                 { label: 'Water', val: `${data.water.todayLiters.toFixed(1)}L`, pct: waterPct, color: '#1d8fe1' },
                 { label: 'Steps', val: `${(data.fitness.todaySteps / 1000).toFixed(1)}k`, pct: stepsPct, color: '#0e9f6e' },
                 { label: 'Goals', val: `${milestonePct}%`, pct: milestonePct, color: '#7c5cff' },
-                { label: 'Budget', val: `${budgetPct}%`, pct: budgetPct, color: '#e5486a' },
+                { label: 'Budget', val: `${budgetPct}%`, pct: budgetPct, color: budgetPct < 15 ? '#e5486a' : budgetPct < 30 ? '#d48a00' : '#0e9f6e' },
               ].map((tile) => (
                 <div
                   key={tile.label}

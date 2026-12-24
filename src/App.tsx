@@ -837,7 +837,7 @@ export default function App() {
           )
         }
         aria-label="Quick Add"
-        className="fixed bottom-20 right-4 z-30 flex h-[54px] w-[54px] items-center justify-center rounded-full bg-[#5C7C6D] text-white shadow-lg transition-transform active:scale-95 hover:bg-[#496658] dark:bg-[#8AB09D] dark:text-[#141917] lg:hidden"
+        className="fixed bottom-[86px] right-4 z-30 flex h-[54px] w-[54px] items-center justify-center rounded-full bg-[#3451e8] text-white shadow-lg transition-transform active:scale-95 hover:bg-[#2238c2] lg:hidden"
       >
         <Plus className="h-6 w-6 stroke-[2.5]" />
       </button>

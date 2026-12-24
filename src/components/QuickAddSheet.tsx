@@ -18,7 +18,6 @@ const SELECTABLE_TYPES: ItemType[] = [
   'task',
   'event',
   'registration',
-  'linkedin',
   'workout',
   'medicine',
   'assignment',

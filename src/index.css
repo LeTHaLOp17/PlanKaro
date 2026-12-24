@@ -84,7 +84,7 @@
   .dl-display {
     font-family: 'Instrument Serif', Georgia, serif;
     font-weight: 400;
-    letter-spacing: -0.015em;
+    letter-spacing: 0em;
   }
 
   h2,
@@ -92,7 +92,7 @@
   .font-display {
     font-family: 'Instrument Serif', Georgia, serif;
     font-weight: 400;
-    letter-spacing: -0.015em;
+    letter-spacing: 0em;
   }
 }
 

@@ -49,7 +49,7 @@ export function Sidebar({
   ];
 
   return (
-    <aside className="sticky top-0 hidden h-screen w-[84px] shrink-0 py-4 pl-4 lg:flex">
+    <aside className="sticky top-0 z-40 hidden h-screen w-[84px] shrink-0 py-4 pl-4 lg:flex">
       <div className="dl-card flex h-full w-[68px] flex-col items-center justify-between rounded-[26px] py-4">
         <div className="flex flex-col items-center gap-2">
           {/* Primary circular + button */}

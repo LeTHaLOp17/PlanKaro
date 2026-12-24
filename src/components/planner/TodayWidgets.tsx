@@ -441,14 +441,20 @@ export function NeedsAttentionCard({
 }
 
 export function HabitsBoardCard({ data }: { data: PlanKaroData }) {
-  const [habits, setHabits] = useState([
-    { id: 'h1', name: 'Water 3L', streak: 12, color: '#1d8fe1', soft: '#e3f1ff', done: data.water.todayLiters >= data.water.dailyGoalL, week: [true, true, true, false, false, false, false] },
-    { id: 'h2', name: 'Walk 10k', streak: 4, color: '#0e9f6e', soft: '#e0f6ec', done: data.fitness.todaySteps >= data.fitness.stepGoal, week: [true, true, false, true, false, false, false] },
-    { id: 'h3', name: 'Run / Lift', streak: 3, color: '#3451e8', soft: '#e8ecff', done: data.fitness.runs.length > 0, week: [true, false, true, true, false, false, false] },
-    { id: 'h4', name: 'Study', streak: 2, color: '#7c5cff', soft: '#efeaff', done: false, week: [true, false, true, false, false, false, false] },
-    { id: 'h5', name: 'Journal', streak: 5, color: '#e5486a', soft: '#ffe8ee', done: data.journal.length > 0, week: [true, true, true, true, false, false, false] },
-    { id: 'h6', name: 'Sleep by 11', streak: 1, color: '#d48a00', soft: '#fff3d1', done: false, week: [false, true, false, true, false, false, false] },
-  ]);
+  const [habits, setHabits] = useState(() => {
+    const waterDone = data.water.todayLiters >= data.water.dailyGoalL;
+    const stepsDone = data.fitness.todaySteps >= data.fitness.stepGoal;
+    const runDone = data.fitness.runs.length > 0;
+    const journalDone = data.journal.length > 0;
+    return [
+      { id: 'h1', name: 'Water 3L', streak: 12, color: '#1d8fe1', soft: '#e3f1ff', done: waterDone, week: [true, true, true, waterDone, false, false, false] },
+      { id: 'h2', name: 'Walk 10k', streak: 4, color: '#0e9f6e', soft: '#e0f6ec', done: stepsDone, week: [true, true, false, stepsDone, false, false, false] },
+      { id: 'h3', name: 'Run / Lift', streak: 3, color: '#3451e8', soft: '#e8ecff', done: runDone, week: [true, false, true, runDone, false, false, false] },
+      { id: 'h4', name: 'Study', streak: 2, color: '#7c5cff', soft: '#efeaff', done: false, week: [true, false, true, false, false, false, false] },
+      { id: 'h5', name: 'Journal', streak: 5, color: '#e5486a', soft: '#ffe8ee', done: journalDone, week: [true, true, true, journalDone, false, false, false] },
+      { id: 'h6', name: 'Sleep by 11', streak: 1, color: '#d48a00', soft: '#fff3d1', done: false, week: [false, true, false, false, false, false, false] },
+    ];
+  });
 
   const toggleHabit = (id: string) => {
     setHabits((prev) =>

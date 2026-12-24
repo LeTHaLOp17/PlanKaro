@@ -149,7 +149,9 @@ export function TodayPage({
     ...grouped.overdue,
     ...grouped.today,
     ...grouped.upcoming,
-  ].slice(0, 6);
+  ]
+    .sort((a, b) => new Date(a.dueAt).getTime() - new Date(b.dueAt).getTime())
+    .slice(0, 6);
   const focusMin = Math.floor(focusSeconds / 60);
 
   const weekBars = [
@@ -208,9 +210,16 @@ export function TodayPage({
                   {[
                     {
                       label: 'Left',
-                      num: grouped.today.length + grouped.overdue.length,
-                      den: `/ ${Math.max(1, data.items.length)}`,
-                      pct: Math.min(100, (grouped.today.length / Math.max(1, data.items.length)) * 100),
+                      num: grouped.overdue.length + grouped.today.length + grouped.upcoming.length,
+                      den: `/ ${Math.max(1, data.items.filter((i) => !i.deletedAt).length)}`,
+                      pct: Math.min(
+                        100,
+                        Math.round(
+                          ((grouped.overdue.length + grouped.today.length + grouped.upcoming.length) /
+                            Math.max(1, data.items.filter((i) => !i.deletedAt).length)) *
+                            100,
+                        ),
+                      ),
                     },
                     {
                       label: 'Events',
