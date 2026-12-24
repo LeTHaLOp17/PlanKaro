@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
-  AlertTriangle,
+  AlertCircle,
   CheckCircle2,
   IndianRupee,
   PiggyBank,
@@ -20,15 +20,15 @@ interface MoneyPageProps {
   onAddSavings: (amountInr: number) => void;
 }
 
-const CATEGORIES: { key: ExpenseCategory; label: string; bar: string }[] = [
-  { key: 'food', label: 'Food', bar: 'bg-purple-500' },
-  { key: 'travel', label: 'Travel', bar: 'bg-fuchsia-500' },
-  { key: 'shopping', label: 'Shopping', bar: 'bg-violet-500' },
-  { key: 'bills', label: 'Bills', bar: 'bg-indigo-500' },
-  { key: 'health', label: 'Health', bar: 'bg-rose-500' },
-  { key: 'fun', label: 'Fun', bar: 'bg-amber-500' },
-  { key: 'study', label: 'Study', bar: 'bg-sky-500' },
-  { key: 'other', label: 'Other', bar: 'bg-slate-400' },
+const CATEGORIES: { key: ExpenseCategory; label: string }[] = [
+  { key: 'food', label: 'Food' },
+  { key: 'travel', label: 'Travel' },
+  { key: 'shopping', label: 'Shopping' },
+  { key: 'bills', label: 'Bills' },
+  { key: 'health', label: 'Health' },
+  { key: 'fun', label: 'Fun' },
+  { key: 'study', label: 'Study' },
+  { key: 'other', label: 'Other' },
 ];
 
 export function MoneyPage({
@@ -46,7 +46,7 @@ export function MoneyPage({
 
   const now = new Date();
   const todayKey = getLocalDateKey(now);
-  const monthPrefix = todayKey.slice(0, 7); // YYYY-MM
+  const monthPrefix = todayKey.slice(0, 7);
   const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
   const daysLeft = Math.max(1, daysInMonth - now.getDate() + 1);
 
@@ -107,74 +107,69 @@ export function MoneyPage({
   const handleSaveBudget = (e: React.FormEvent) => {
     e.preventDefault();
     const val = Number.parseInt(budgetDraft, 10);
-    if (!Number.isNaN(val) && val > 0) {
-      onUpdateBudget(val);
-    }
+    if (!Number.isNaN(val) && val > 0) onUpdateBudget(val);
     setEditingBudget(false);
   };
 
   return (
     <div className="animate-page-in space-y-6">
       <PageHeader
-        eyebrow="Finance OS"
-        title="Money & Safe-to-Spend"
-        subtitle="Track today's spend and instantly know if you can spend more this month."
+        eyebrow="Finance"
+        title="Money"
+        subtitle="Today's spend and whether you can safely spend more this month."
       />
 
-      {/* Safe-to-Spend Verdict Hero */}
-      <section
-        className={`relative overflow-hidden rounded-[28px] p-6 text-white shadow-xl ${
-          isOver
-            ? 'bg-gradient-to-br from-rose-600 via-rose-700 to-purple-900 shadow-rose-950/30'
-            : isTight
-              ? 'bg-gradient-to-br from-amber-500 via-orange-600 to-purple-800 shadow-amber-950/25'
-              : 'bg-gradient-to-br from-purple-600 via-violet-700 to-fuchsia-700 shadow-purple-950/30'
-        }`}
-      >
-        <div className="pk-hero-grid pointer-events-none absolute inset-0 opacity-30" />
-        <div className="relative z-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+      {/* Clean Monochrome Verdict Card */}
+      <section className="pk-card space-y-4 p-5 sm:p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <p className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/15 px-3 py-1 text-xs font-bold backdrop-blur-md">
+            <p
+              className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
+                isOver
+                  ? 'text-[#FF3B30] dark:text-[#FF453A]'
+                  : isTight
+                    ? 'text-[#FF9500]'
+                    : 'text-[#34C759]'
+              }`}
+            >
               {isOver || isTight ? (
-                <AlertTriangle className="h-3.5 w-3.5" />
+                <AlertCircle className="h-4 w-4" />
               ) : (
-                <CheckCircle2 className="h-3.5 w-3.5" />
+                <CheckCircle2 className="h-4 w-4" />
               )}
               {isOver
-                ? 'Over budget — stop non-essential spend'
+                ? 'Over monthly budget'
                 : isTight
-                  ? 'Careful — nearing monthly limit'
-                  : 'Yes, you can spend safely'}
+                  ? 'Approaching monthly limit'
+                  : 'Safe to spend'}
             </p>
-            <p className="mt-3 font-display text-4xl font-extrabold">
+            <p className="mt-2 font-serif-display text-5xl leading-none tabular-nums">
               ₹{Math.abs(remaining).toLocaleString('en-IN')}
-              <span className="ml-2 text-lg font-semibold text-white/80">
-                {isOver ? 'over budget' : 'left this month'}
-              </span>
             </p>
-            <p className="mt-1 text-sm text-white/90">
+            <p className="mt-1.5 text-sm pk-text-muted tabular-nums">
               {isOver
-                ? `Reduce spending or adjust your ₹${money.monthlyBudgetInr.toLocaleString('en-IN')} cap.`
-                : `Safe daily spend: ₹${safePerDay.toLocaleString('en-IN')}/day for the next ${daysLeft} days.`}
+                ? `Over your ₹${money.monthlyBudgetInr.toLocaleString('en-IN')} monthly cap.`
+                : `Left this month · Safe daily spend ₹${safePerDay.toLocaleString('en-IN')}/day (${daysLeft} days left)`}
             </p>
           </div>
 
-          <div className="flex flex-col gap-2 rounded-2xl border border-white/20 bg-white/10 p-4 text-right backdrop-blur-md">
-            <span className="text-xs font-semibold text-white/80">Today&apos;s Spend</span>
-            <span className="font-display text-3xl font-extrabold">
+          <div className="text-left sm:text-right">
+            <p className="text-xs font-medium pk-text-muted">Today&apos;s spend</p>
+            <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">
               ₹{todaySpent.toLocaleString('en-IN')}
-            </span>
+            </p>
             {editingBudget ? (
-              <form onSubmit={handleSaveBudget} className="mt-1 flex gap-1.5">
+              <form onSubmit={handleSaveBudget} className="mt-2 flex gap-1.5 sm:justify-end">
                 <input
                   type="number"
                   value={budgetDraft}
                   onChange={(e) => setBudgetDraft(e.target.value)}
-                  className="h-8 w-24 rounded-lg bg-white/90 px-2 text-xs font-bold text-slate-900 outline-none"
+                  className="h-8 w-24 rounded-[8px] border px-2 text-xs tabular-nums outline-none"
+                  style={{ borderColor: 'var(--border-default)', backgroundColor: 'var(--surface-canvas)' }}
                 />
                 <button
                   type="submit"
-                  className="h-8 rounded-lg bg-slate-900 px-2.5 text-xs font-bold text-white"
+                  className="h-8 rounded-[8px] bg-[#007AFF] px-2.5 text-xs font-semibold text-white"
                 >
                   Save
                 </button>
@@ -186,36 +181,41 @@ export function MoneyPage({
                   setBudgetDraft(String(money.monthlyBudgetInr));
                   setEditingBudget(true);
                 }}
-                className="text-xs font-semibold text-white/85 underline-offset-2 hover:underline"
+                className="mt-1 text-xs font-medium text-[#007AFF] hover:underline dark:text-[#0A84FF]"
               >
-                Budget: ₹{money.monthlyBudgetInr.toLocaleString('en-IN')} (Edit)
+                Edit cap (₹{money.monthlyBudgetInr.toLocaleString('en-IN')})
               </button>
             )}
           </div>
         </div>
 
-        <div className="relative z-10 mt-5 h-2.5 overflow-hidden rounded-full bg-white/25">
+        <div className="h-1.5 overflow-hidden rounded-full bg-black/[0.07] dark:bg-white/10">
           <div
-            className="h-full rounded-full bg-white transition-all duration-300"
+            className={`h-full rounded-full transition-all duration-300 ${
+              isOver
+                ? 'bg-[#FF3B30]'
+                : isTight
+                  ? 'bg-[#FF9500]'
+                  : 'bg-[#007AFF] dark:bg-[#0A84FF]'
+            }`}
             style={{ width: `${spentPct}%` }}
           />
         </div>
-        <div className="relative z-10 mt-1.5 flex justify-between text-[11px] font-semibold text-white/80">
-          <span>Spent: ₹{monthSpent.toLocaleString('en-IN')} ({spentPct}%)</span>
-          <span>Cap: ₹{money.monthlyBudgetInr.toLocaleString('en-IN')}</span>
+        <div className="flex justify-between text-xs pk-text-muted tabular-nums">
+          <span>Spent ₹{monthSpent.toLocaleString('en-IN')} ({spentPct}%)</span>
+          <span>Cap ₹{money.monthlyBudgetInr.toLocaleString('en-IN')}</span>
         </div>
       </section>
 
-      {/* Add Spend + Savings Goal */}
       <div className="grid gap-5 lg:grid-cols-3">
         <form onSubmit={handleAdd} className="pk-card space-y-3 p-5 lg:col-span-2">
-          <div className="flex items-center gap-2">
-            <Wallet className="h-4 w-4 text-purple-600 dark:text-purple-400" />
-            <h2 className="font-display text-base font-bold">Log Today&apos;s Spend</h2>
-          </div>
+          <h2 className="flex items-center gap-2 text-sm font-semibold">
+            <Wallet className="h-4 w-4 text-[#007AFF] dark:text-[#0A84FF]" />
+            Log Expense
+          </h2>
           <div className="grid gap-2.5 sm:grid-cols-3">
             <div className="relative">
-              <IndianRupee className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <IndianRupee className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8E8E93]" />
               <input
                 type="number"
                 min="1"
@@ -223,13 +223,15 @@ export function MoneyPage({
                 placeholder="Amount"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="h-11 w-full rounded-xl border border-purple-200/70 bg-white/60 pl-9 pr-3 text-sm font-bold outline-none focus:border-purple-500 dark:border-purple-800/60 dark:bg-slate-900/60"
+                className="h-10 w-full rounded-[10px] border pl-9 pr-3 text-sm tabular-nums outline-none"
+                style={{ borderColor: 'var(--border-default)', backgroundColor: 'var(--surface-canvas)' }}
               />
             </div>
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value as ExpenseCategory)}
-              className="h-11 rounded-xl border border-purple-200/70 bg-white/60 px-3 text-sm outline-none dark:border-purple-800/60 dark:bg-slate-900/60"
+              className="h-10 rounded-[10px] border px-3 text-sm outline-none"
+              style={{ borderColor: 'var(--border-default)', backgroundColor: 'var(--surface-canvas)' }}
             >
               {CATEGORIES.map((c) => (
                 <option key={c.key} value={c.key}>
@@ -239,16 +241,17 @@ export function MoneyPage({
             </select>
             <input
               type="text"
-              placeholder="What for? (e.g. Lunch)"
+              placeholder="Note (e.g. Lunch)"
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              className="h-11 rounded-xl border border-purple-200/70 bg-white/60 px-3 text-sm outline-none focus:border-purple-500 dark:border-purple-800/60 dark:bg-slate-900/60"
+              className="h-10 rounded-[10px] border px-3 text-sm outline-none"
+              style={{ borderColor: 'var(--border-default)', backgroundColor: 'var(--surface-canvas)' }}
             />
           </div>
           <div className="flex justify-end">
             <button
               type="submit"
-              className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-purple-600 px-5 text-xs font-bold text-white shadow-md shadow-purple-600/20 hover:bg-purple-700"
+              className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-[#007AFF] px-4 text-xs font-semibold text-white hover:bg-[#0066D6] dark:bg-[#0A84FF]"
             >
               <Plus className="h-4 w-4" />
               Add Expense
@@ -256,23 +259,21 @@ export function MoneyPage({
           </div>
         </form>
 
-        {/* Savings Goal */}
         <section className="pk-card flex flex-col justify-between p-5">
           <div>
-            <div className="flex items-center gap-2 text-purple-600 dark:text-purple-400">
-              <PiggyBank className="h-5 w-5" />
-              <span className="text-xs font-bold uppercase tracking-wider">Savings Goal</span>
-            </div>
-            <p className="mt-2 font-display text-base font-bold">{money.savingsGoalName}</p>
-            <p className="mt-1 font-display text-2xl font-extrabold">
-              ₹{money.savingsCurrentInr.toLocaleString('en-IN')}{' '}
-              <span className="text-sm font-semibold pk-text-muted">
+            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider pk-text-muted">
+              <PiggyBank className="h-3.5 w-3.5 text-[#007AFF] dark:text-[#0A84FF]" />
+              {money.savingsGoalName}
+            </p>
+            <p className="mt-2 text-2xl font-semibold tracking-tight tabular-nums">
+              ₹{money.savingsCurrentInr.toLocaleString('en-IN')}
+              <span className="ml-1 text-sm font-normal pk-text-muted">
                 / ₹{money.savingsGoalInr.toLocaleString('en-IN')}
               </span>
             </p>
-            <div className="mt-3 h-2 overflow-hidden rounded-full bg-purple-100 dark:bg-purple-950/70">
+            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-black/[0.07] dark:bg-white/10">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-purple-600 to-fuchsia-500"
+                className="h-full rounded-full bg-[#007AFF] dark:bg-[#0A84FF]"
                 style={{ width: `${savingsPct}%` }}
               />
             </div>
@@ -281,14 +282,14 @@ export function MoneyPage({
             <button
               type="button"
               onClick={() => onAddSavings(500)}
-              className="pk-subtle h-9 flex-1 text-xs font-bold text-purple-700 dark:text-purple-300"
+              className="pk-subtle h-9 flex-1 text-xs font-semibold"
             >
               +₹500
             </button>
             <button
               type="button"
               onClick={() => onAddSavings(1000)}
-              className="h-9 flex-1 rounded-xl bg-purple-600 text-xs font-bold text-white"
+              className="h-9 flex-1 rounded-[10px] bg-black text-xs font-semibold text-white dark:bg-white dark:text-black"
             >
               +₹1,000
             </button>
@@ -296,26 +297,28 @@ export function MoneyPage({
         </section>
       </div>
 
-      {/* Category breakdown + recent list */}
       <div className="grid gap-5 lg:grid-cols-2">
         <section className="pk-card space-y-3 p-5">
-          <h2 className="font-display text-base font-bold">This Month by Category</h2>
+          <h2 className="text-sm font-semibold">By Category</h2>
           {categoryTotals.length === 0 ? (
-            <p className="text-xs pk-text-muted">No expenses logged this month.</p>
+            <p className="text-xs pk-text-muted">No expenses this month.</p>
           ) : (
             <div className="space-y-3">
               {categoryTotals.map((c) => {
                 const pct = Math.round((c.total / Math.max(1, monthSpent)) * 100);
                 return (
                   <div key={c.key}>
-                    <div className="mb-1 flex justify-between text-xs font-semibold">
+                    <div className="mb-1 flex justify-between text-xs font-medium tabular-nums">
                       <span>{c.label}</span>
-                      <span>
+                      <span className="pk-text-muted">
                         ₹{c.total.toLocaleString('en-IN')} ({pct}%)
                       </span>
                     </div>
-                    <div className="h-2 overflow-hidden rounded-full bg-purple-100 dark:bg-purple-950/60">
-                      <div className={`h-full rounded-full ${c.bar}`} style={{ width: `${pct}%` }} />
+                    <div className="h-1.5 overflow-hidden rounded-full bg-black/[0.07] dark:bg-white/10">
+                      <div
+                        className="h-full rounded-full bg-black dark:bg-white"
+                        style={{ width: `${pct}%` }}
+                      />
                     </div>
                   </div>
                 );
@@ -324,32 +327,31 @@ export function MoneyPage({
           )}
         </section>
 
-        <section className="pk-card space-y-3 p-5">
-          <h2 className="font-display text-base font-bold">Recent Expenses</h2>
+        <section className="pk-card overflow-hidden">
+          <h2 className="border-b px-5 py-3.5 text-sm font-semibold" style={{ borderColor: 'var(--border-default)' }}>
+            Recent Expenses
+          </h2>
           {money.expenses.length === 0 ? (
-            <p className="text-xs pk-text-muted">Nothing logged yet.</p>
+            <p className="p-5 text-xs pk-text-muted">Nothing logged yet.</p>
           ) : (
-            <div className="space-y-2">
+            <div className="divide-y" style={{ borderColor: 'var(--border-default)' }}>
               {money.expenses.slice(0, 8).map((exp) => (
-                <div
-                  key={exp.id}
-                  className="flex items-center justify-between rounded-xl bg-white/50 px-3.5 py-2.5 dark:bg-purple-950/25"
-                >
+                <div key={exp.id} className="flex items-center justify-between px-5 py-3">
                   <div>
-                    <p className="text-sm font-semibold">{exp.note}</p>
+                    <p className="text-sm font-medium">{exp.note}</p>
                     <p className="text-[11px] capitalize pk-text-muted">
                       {exp.category} · {exp.date}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="font-display text-sm font-extrabold">
+                    <span className="text-sm font-semibold tabular-nums">
                       ₹{exp.amountInr.toLocaleString('en-IN')}
                     </span>
                     <button
                       type="button"
                       onClick={() => onDeleteExpense(exp.id)}
                       aria-label="Delete expense"
-                      className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-500 dark:hover:bg-rose-950/40"
+                      className="rounded-lg p-1 text-[#8E8E93] hover:text-[#FF3B30]"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>

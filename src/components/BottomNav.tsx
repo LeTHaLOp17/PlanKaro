@@ -1,4 +1,4 @@
-import { Dumbbell, Luggage, Sun, Wallet, BookText } from 'lucide-react';
+import { BookText, Dumbbell, Luggage, Sun, Wallet } from 'lucide-react';
 import type { TabKey } from '../types';
 
 interface BottomNavProps {
@@ -21,7 +21,7 @@ export function BottomNav({ active, onChange }: BottomNavProps) {
       aria-label="Primary navigation"
       className="pk-glass-bar safe-bottom fixed bottom-0 left-0 right-0 z-30 border-t lg:hidden"
     >
-      <div className="mx-auto grid max-w-lg grid-cols-5 px-1.5 pt-1.5">
+      <div className="mx-auto grid max-w-lg grid-cols-5 px-1 pt-1.5">
         {MOBILE_TABS.map(({ key, label, icon: Icon }) => {
           const isActive = active === key;
           return (
@@ -30,13 +30,13 @@ export function BottomNav({ active, onChange }: BottomNavProps) {
               type="button"
               onClick={() => onChange(key)}
               aria-current={isActive ? 'page' : undefined}
-              className={`relative flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-2xl text-[11px] font-semibold transition-colors ${
+              className={`flex min-h-[46px] flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
                 isActive
-                  ? 'text-purple-600 dark:text-purple-300'
-                  : 'text-slate-500 hover:text-purple-700 dark:text-slate-400 dark:hover:text-purple-200'
+                  ? 'font-semibold text-[#007AFF] dark:text-[#0A84FF]'
+                  : 'text-[#8E8E93]'
               }`}
             >
-              <Icon className={`h-5 w-5 ${isActive ? 'stroke-[2.3]' : 'stroke-[1.9]'}`} />
+              <Icon className={`h-5 w-5 ${isActive ? 'stroke-[2.2]' : 'stroke-[1.7]'}`} />
               <span>{label}</span>
             </button>
           );

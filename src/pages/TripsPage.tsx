@@ -86,7 +86,7 @@ export function TripsPage({
       {/* Add Trip */}
       <form onSubmit={handleCreateTrip} className="pk-card space-y-3 p-5">
         <div className="flex items-center gap-2">
-          <Luggage className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+          <Luggage className="h-4 w-4 text-[#007AFF] dark:text-[#0A84FF]" />
           <h2 className="font-display text-base font-bold">New Trip</h2>
         </div>
         <div className="grid gap-2.5 sm:grid-cols-4">
@@ -96,7 +96,7 @@ export function TripsPage({
             placeholder="Trip name (e.g. Goa Trip)"
             value={tripName}
             onChange={(e) => setTripName(e.target.value)}
-            className="h-11 rounded-xl border border-purple-200/70 bg-white/60 px-3 text-sm outline-none focus:border-purple-500 dark:border-purple-800/60 dark:bg-slate-900/60"
+            className="h-11 rounded-[10px] border px-3 text-sm outline-none" style={{ borderColor: 'var(--border-default)', backgroundColor: 'var(--surface-canvas)' }}
           />
           <input
             type="text"
@@ -104,7 +104,7 @@ export function TripsPage({
             placeholder="Destination"
             value={dest}
             onChange={(e) => setDest(e.target.value)}
-            className="h-11 rounded-xl border border-purple-200/70 bg-white/60 px-3 text-sm outline-none focus:border-purple-500 dark:border-purple-800/60 dark:bg-slate-900/60"
+            className="h-11 rounded-[10px] border px-3 text-sm outline-none" style={{ borderColor: 'var(--border-default)', backgroundColor: 'var(--surface-canvas)' }}
           />
           <input
             type="date"
@@ -123,7 +123,7 @@ export function TripsPage({
             />
             <button
               type="submit"
-              className="h-11 shrink-0 rounded-xl bg-purple-600 px-4 text-xs font-bold text-white hover:bg-purple-700"
+              className="h-11 shrink-0 rounded-[10px] bg-[#007AFF] px-4 text-xs font-semibold text-white hover:bg-[#0066D6] dark:bg-[#0A84FF]"
             >
               Add
             </button>
@@ -152,14 +152,14 @@ export function TripsPage({
                     )}
                   </p>
                 </div>
-                <span className="rounded-full bg-purple-100 px-2.5 py-0.5 text-xs font-bold text-purple-700 dark:bg-purple-950/70 dark:text-purple-300">
+                <span className="rounded-full bg-black/[0.06] px-2.5 py-0.5 text-xs font-semibold tabular-nums text-[#3C3C43] dark:bg-white/10 dark:text-[#EBEBF5]">
                   {packedCount}/{trip.packing.length} packed
                 </span>
               </div>
 
-              <div className="h-2 overflow-hidden rounded-full bg-purple-100 dark:bg-purple-950/60">
+              <div className="h-2 overflow-hidden rounded-full bg-black/[0.07] dark:bg-white/10">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-purple-600 to-fuchsia-500 transition-all"
+                  className="h-full rounded-full bg-[#007AFF] transition-all dark:bg-[#0A84FF]"
                   style={{ width: `${pct}%` }}
                 />
               </div>
@@ -176,7 +176,7 @@ export function TripsPage({
                       <span
                         className={`flex h-5 w-5 items-center justify-center rounded-md border ${
                           item.packed
-                            ? 'border-purple-600 bg-purple-600 text-white'
+                            ? 'border-[#007AFF] bg-[#007AFF] text-white dark:border-[#0A84FF] dark:bg-[#0A84FF]'
                             : 'border-slate-300 dark:border-slate-600'
                         }`}
                       >
@@ -226,7 +226,7 @@ export function TripsPage({
       <section className="pk-card space-y-4 p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <ShoppingBag className="h-5 w-5 text-fuchsia-600 dark:text-fuchsia-400" />
+            <ShoppingBag className="h-5 w-5 text-[#007AFF] dark:text-[#0A84FF]" />
             <div>
               <h2 className="font-display text-base font-bold">Purchases &amp; Shopping List</h2>
               <p className="text-xs pk-text-muted">
@@ -234,7 +234,7 @@ export function TripsPage({
               </p>
             </div>
           </div>
-          <span className="rounded-full bg-fuchsia-100 px-3 py-1 text-xs font-bold text-fuchsia-800 dark:bg-fuchsia-950/60 dark:text-fuchsia-300">
+          <span className="rounded-full bg-black/[0.06] px-3 py-1 text-xs font-semibold tabular-nums text-[#3C3C43] dark:bg-white/10 dark:text-[#EBEBF5]">
             Est. pending: ₹{pendingBuyTotal.toLocaleString('en-IN')}
           </span>
         </div>
@@ -267,7 +267,7 @@ export function TripsPage({
             </select>
             <button
               type="submit"
-              className="h-11 flex-1 rounded-xl bg-purple-600 text-xs font-bold text-white hover:bg-purple-700"
+              className="h-11 flex-1 rounded-[10px] bg-[#007AFF] text-xs font-semibold text-white hover:bg-[#0066D6] dark:bg-[#0A84FF]"
             >
               Add
             </button>
@@ -308,7 +308,7 @@ export function TripsPage({
                   <button
                     type="button"
                     onClick={() => onTogglePurchaseBought(item.id, true)}
-                    className="inline-flex h-8 items-center gap-1 rounded-lg bg-purple-600 px-2.5 text-[11px] font-bold text-white hover:bg-purple-700"
+                    className="inline-flex h-8 items-center gap-1 rounded-[8px] bg-[#007AFF] px-2.5 text-[11px] font-semibold text-white hover:bg-[#0066D6] dark:bg-[#0A84FF]"
                     title="Mark bought & log expense"
                   >
                     <Wallet className="h-3 w-3" />

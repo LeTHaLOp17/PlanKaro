@@ -39,10 +39,10 @@ export function ItemCard({
 
   return (
     <article
-      className={`group rounded-[20px] border transition-colors ${compact ? 'p-3' : 'p-4'} ${
+      className={`group rounded-[16px] border transition-colors ${compact ? 'p-3' : 'p-4'} ${
         isOverdue && !isDone
-          ? 'border-rose-300/80 bg-rose-50/75 dark:border-rose-900/70 dark:bg-rose-950/20'
-          : 'pk-card hover:border-indigo-300/70 dark:hover:border-indigo-500/40'
+          ? 'border-[#FF3B30]/40 bg-[#FF3B30]/[0.05] dark:border-[#FF453A]/40 dark:bg-[#FF453A]/[0.09]'
+          : 'pk-card hover:border-black/20 dark:hover:border-white/20'
       }`}
     >
       <div className="flex items-start gap-3">
@@ -119,7 +119,7 @@ export function ItemCard({
 
           <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
             {item.course && (
-              <span className="rounded-md bg-purple-100/90 px-2 py-0.5 text-[11px] font-semibold text-purple-800 dark:bg-purple-950/60 dark:text-purple-300">
+              <span className="rounded-md bg-black/[0.06] px-2 py-0.5 text-[11px] font-semibold text-[#3C3C43] dark:bg-white/10 dark:text-[#EBEBF5]">
                 {item.course}
               </span>
             )}
@@ -177,7 +177,7 @@ export function ItemCard({
               <button
                 type="button"
                 onClick={() => onDone(item.id)}
-                className="inline-flex h-9 items-center justify-center rounded-xl bg-purple-600 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-purple-700"
+                className="inline-flex h-8 items-center justify-center rounded-[10px] bg-[#007AFF] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#0066D6] dark:bg-[#0A84FF]"
               >
                 Mark done
               </button>

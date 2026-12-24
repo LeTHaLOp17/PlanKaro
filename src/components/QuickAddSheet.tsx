@@ -169,10 +169,10 @@ export function QuickAddSheet({
                     key={t}
                     type="button"
                     onClick={() => setType(t)}
-                    className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold transition-colors ${
+                    className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] px-3 text-xs font-semibold transition-colors ${
                       selected
-                        ? 'bg-indigo-600 text-white shadow-sm'
-                        : 'pk-subtle text-slate-700 hover:bg-slate-200 dark:text-slate-300 dark:hover:bg-slate-700/70'
+                        ? 'bg-[#007AFF] text-white dark:bg-[#0A84FF]'
+                        : 'pk-subtle text-[#3C3C43] dark:text-[#EBEBF5]/80'
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -200,7 +200,7 @@ export function QuickAddSheet({
                   key={chip}
                   type="button"
                   onClick={() => applyChip(chip)}
-                  className="h-9 rounded-xl bg-indigo-50 px-3 text-xs font-semibold text-indigo-700 transition-colors hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:bg-indigo-900/60"
+                  className="h-8 rounded-[9px] bg-[#007AFF]/10 px-2.5 text-xs font-semibold text-[#007AFF] transition-colors hover:bg-[#007AFF]/15 dark:bg-[#0A84FF]/20 dark:text-[#0A84FF]"
                 >
                   {label}
                 </button>
@@ -335,7 +335,7 @@ export function QuickAddSheet({
 
           <button
             type="submit"
-            className="h-12 w-full rounded-2xl bg-indigo-600 text-sm font-bold text-white shadow-lg shadow-indigo-600/25 transition-colors hover:bg-indigo-700"
+            className="h-11 w-full rounded-[12px] bg-[#007AFF] text-sm font-semibold text-white transition-colors hover:bg-[#0066D6] dark:bg-[#0A84FF]"
           >
             Save to PlanKaro
           </button>

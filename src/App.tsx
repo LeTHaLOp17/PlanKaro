@@ -509,40 +509,42 @@ export default function App() {
           <button
             type="button"
             onClick={() => navigate('aaj')}
-            className="flex items-center gap-2.5 text-left"
+            className="flex items-center gap-2 text-left"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-purple-600 to-fuchsia-600 text-white shadow-sm">
-              <Clock className="h-4 w-4 stroke-[2.4]" />
+            <span className="flex h-8 w-8 items-center justify-center rounded-[9px] bg-black text-white dark:bg-white dark:text-black">
+              <Clock className="h-4 w-4 stroke-[2.2]" />
             </span>
-            <span className="font-display text-lg font-extrabold tracking-tight">PlanKaro</span>
+            <span className="font-serif-display text-[22px] leading-none text-black dark:text-white">
+              PlanKaro
+            </span>
           </button>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={() => navigate('calendar')}
               aria-label="Open Calendar"
-              className={`flex h-10 w-10 items-center justify-center rounded-xl ${
+              className={`flex h-9 w-9 items-center justify-center rounded-[10px] ${
                 tab === 'calendar'
-                  ? 'bg-purple-600/20 text-purple-700 dark:text-purple-200'
-                  : 'pk-subtle text-slate-600 dark:text-slate-300'
+                  ? 'bg-[#007AFF]/12 text-[#007AFF] dark:bg-[#0A84FF]/20 dark:text-[#0A84FF]'
+                  : 'text-[#6E6E73] dark:text-[#8E8E93]'
               }`}
             >
-              <Calendar className="h-5 w-5" />
+              <Calendar className="h-[18px] w-[18px]" />
             </button>
             <button
               type="button"
               onClick={() => navigate('inbox')}
               aria-label="Open Inbox"
-              className={`relative flex h-10 w-10 items-center justify-center rounded-xl ${
+              className={`relative flex h-9 w-9 items-center justify-center rounded-[10px] ${
                 tab === 'inbox'
-                  ? 'bg-purple-600/20 text-purple-700 dark:text-purple-200'
-                  : 'pk-subtle text-slate-600 dark:text-slate-300'
+                  ? 'bg-[#007AFF]/12 text-[#007AFF] dark:bg-[#0A84FF]/20 dark:text-[#0A84FF]'
+                  : 'text-[#6E6E73] dark:text-[#8E8E93]'
               }`}
             >
-              <Inbox className="h-5 w-5" />
+              <Inbox className="h-[18px] w-[18px]" />
               {inboxCount > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">
+                <span className="absolute right-0.5 top-0.5 flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-[#007AFF] px-1 text-[9px] font-bold text-white dark:bg-[#0A84FF]">
                   {inboxCount}
                 </span>
               )}
@@ -551,13 +553,13 @@ export default function App() {
               type="button"
               onClick={() => navigate('settings')}
               aria-label="Open Settings"
-              className={`flex h-10 w-10 items-center justify-center rounded-xl ${
+              className={`flex h-9 w-9 items-center justify-center rounded-[10px] ${
                 tab === 'settings'
-                  ? 'bg-purple-600/20 text-purple-700 dark:text-purple-200'
-                  : 'pk-subtle text-slate-600 dark:text-slate-300'
+                  ? 'bg-[#007AFF]/12 text-[#007AFF] dark:bg-[#0A84FF]/20 dark:text-[#0A84FF]'
+                  : 'text-[#6E6E73] dark:text-[#8E8E93]'
               }`}
             >
-              <Settings className="h-5 w-5" />
+              <Settings className="h-[18px] w-[18px]" />
             </button>
           </div>
         </header>
@@ -683,12 +685,12 @@ export default function App() {
       </div>
 
       {undoState && (
-        <div className="fixed bottom-24 left-1/2 z-40 flex w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 items-center justify-between rounded-2xl bg-slate-900/95 px-4 py-3 text-xs font-medium text-white shadow-2xl backdrop-blur-md dark:bg-purple-100 dark:text-slate-900 lg:bottom-6">
+        <div className="fixed bottom-24 left-1/2 z-40 flex w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 items-center justify-between rounded-[14px] bg-[#1C1C1E] px-4 py-3 text-xs font-medium text-white shadow-xl dark:bg-white dark:text-black lg:bottom-6">
           <span className="truncate pr-3">{undoState.label}</span>
           <button
             type="button"
             onClick={handleUndo}
-            className="inline-flex shrink-0 items-center gap-1 font-bold text-purple-300 dark:text-purple-700"
+            className="inline-flex shrink-0 items-center gap-1 font-semibold text-[#0A84FF] dark:text-[#007AFF]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Undo
@@ -710,7 +712,7 @@ export default function App() {
           )
         }
         aria-label="Quick Add"
-        className="fixed bottom-20 right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-purple-600 to-fuchsia-600 text-white shadow-xl shadow-purple-700/40 transition-transform active:scale-95 hover:opacity-95 lg:hidden"
+        className="fixed bottom-20 right-4 z-30 flex h-13 w-13 h-[52px] w-[52px] items-center justify-center rounded-full bg-[#007AFF] text-white shadow-lg transition-transform active:scale-95 hover:bg-[#0066D6] dark:bg-[#0A84FF] lg:hidden"
       >
         <Plus className="h-6 w-6 stroke-[2.5]" />
       </button>

@@ -82,8 +82,8 @@ export function JournalPage({ entries, onAddEntry, onDeleteEntry }: JournalPageP
                 onClick={() => setMood(key)}
                 className={`inline-flex h-10 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-colors ${
                   mood === key
-                    ? 'bg-purple-600 text-white shadow-sm'
-                    : 'pk-subtle text-slate-700 hover:bg-purple-100 dark:text-slate-300 dark:hover:bg-purple-900/40'
+                    ? 'bg-[#007AFF] text-white dark:bg-[#0A84FF]'
+                    : 'pk-subtle text-[#3C3C43] dark:text-[#EBEBF5]/80'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -98,7 +98,7 @@ export function JournalPage({ entries, onAddEntry, onDeleteEntry }: JournalPageP
           placeholder="Title (e.g. Solid run + finished DSA assignment)"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          className="h-11 w-full rounded-2xl border border-purple-200/70 bg-white/60 px-4 text-sm font-semibold outline-none focus:border-purple-500 dark:border-purple-800/60 dark:bg-slate-900/60"
+          className="h-11 w-full rounded-[10px] border px-4 text-sm font-medium outline-none" style={{ borderColor: 'var(--border-default)', backgroundColor: 'var(--surface-canvas)' }}
         />
 
         <textarea
@@ -106,13 +106,13 @@ export function JournalPage({ entries, onAddEntry, onDeleteEntry }: JournalPageP
           placeholder="Aaj kya achha hua? What went wrong? Kal kya improve karna hai?"
           value={body}
           onChange={(e) => setBody(e.target.value)}
-          className="w-full rounded-2xl border border-purple-200/70 bg-white/60 px-4 py-3 text-sm leading-relaxed outline-none focus:border-purple-500 dark:border-purple-800/60 dark:bg-slate-900/60"
+          className="w-full rounded-[10px] border px-4 py-3 text-sm leading-relaxed outline-none" style={{ borderColor: 'var(--border-default)', backgroundColor: 'var(--surface-canvas)' }}
         />
 
         <div className="flex justify-end">
           <button
             type="submit"
-            className="inline-flex h-11 items-center gap-2 rounded-2xl bg-purple-600 px-5 text-xs font-bold text-white shadow-md shadow-purple-600/25 hover:bg-purple-700"
+            className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-[#007AFF] px-4 text-xs font-semibold text-white hover:bg-[#0066D6] dark:bg-[#0A84FF]"
           >
             <Plus className="h-4 w-4" />
             Save Entry
