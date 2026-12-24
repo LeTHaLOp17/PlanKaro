@@ -3,164 +3,183 @@
 @tailwind utilities;
 
 /* ============================================================================
- * PlanKaro — Day Planner Pro Style
- * Airy icy-blue canvas, white rounded cards, pastel KPI tints,
- * sunrise illustrated hero & colorful pill timeline blocks
+ * PlanKaro — Exact Day Planner Pro Token System
+ * Canvas: #f2f4fa | Surface: #ffffff | Primary: #3451e8
+ * Display: Instrument Serif | UI: Geist
  * ============================================================================ */
 
 :root {
-  --surface-canvas: #f2f5fc;
-  --surface-card: #ffffff;
-  --surface-elevated: #ffffff;
-  --surface-subtle: #edf2fa;
-  --surface-sidebar: #f8faff;
-  --surface-bar: rgba(248, 250, 255, 0.88);
+  --dl-bg: #f2f4fa;
+  --dl-surface: #ffffff;
+  --dl-surface-2: #f7f8fc;
+  --dl-line: #e4e7f1;
+  --dl-ink: #0e1530;
+  --dl-ink-2: #4a5272;
+  --dl-ink-3: #8a91ab;
+  --dl-primary: #3451e8;
+  --dl-primary-soft: #e8ecff;
+  --dl-shadow: 0 1px 2px rgba(14, 21, 48, 0.04), 0 16px 36px -22px rgba(14, 21, 48, 0.22);
+  --dl-shadow-hover: 0 1px 2px rgba(14, 21, 48, 0.04), 0 22px 44px -24px rgba(52, 81, 232, 0.28);
 
-  --text-primary: #111827;
-  --text-secondary: #374151;
-  --text-muted: #6b7280;
+  --dl-soft-sky: #e3f1ff;
+  --dl-tone-sky: #1d8fe1;
+  --dl-soft-green: #e0f6ec;
+  --dl-tone-green: #0e9f6e;
+  --dl-soft-violet: #efeaff;
+  --dl-tone-violet: #7c5cff;
+  --dl-soft-sun: #fff3d1;
+  --dl-tone-sun: #d48a00;
+  --dl-soft-coral: #ffe8ee;
+  --dl-tone-coral: #e5486a;
 
-  --border-default: rgba(15, 23, 42, 0.07);
-  --border-strong: rgba(15, 23, 42, 0.14);
-
-  --accent-primary: #3b5bfd;
-  --accent-primary-hover: #2d4ae0;
-  --accent-primary-soft: rgba(59, 91, 253, 0.1);
-
-  --radius-card: 22px;
-  --radius-control: 12px;
-  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.03), 0 10px 28px -16px rgba(30, 64, 175, 0.14);
-  --shadow-elevated: 0 20px 48px -18px rgba(30, 64, 175, 0.22);
+  /* Compatibility aliases for existing pages */
+  --surface-canvas: var(--dl-bg);
+  --surface-card: var(--dl-surface);
+  --surface-elevated: var(--dl-surface);
+  --surface-subtle: var(--dl-surface-2);
+  --surface-sidebar: var(--dl-surface);
+  --text-primary: var(--dl-ink);
+  --text-secondary: var(--dl-ink-2);
+  --text-muted: var(--dl-ink-3);
+  --border-default: var(--dl-line);
+  --accent-primary: var(--dl-primary);
 }
 
 .dark {
-  --surface-canvas: #0c1220;
-  --surface-card: #131c31;
-  --surface-elevated: #1a2540;
-  --surface-subtle: #1d2946;
-  --surface-sidebar: #0e1526;
-  --surface-bar: rgba(14, 21, 38, 0.88);
+  --dl-bg: #0b0f1e;
+  --dl-surface: #13192e;
+  --dl-surface-2: #19213c;
+  --dl-line: rgba(255, 255, 255, 0.09);
+  --dl-ink: #f4f6fc;
+  --dl-ink-2: #b8c0dc;
+  --dl-ink-3: #7f89ab;
+  --dl-primary: #5e78ff;
+  --dl-primary-soft: rgba(94, 120, 255, 0.18);
+  --dl-shadow: 0 12px 32px -18px rgba(0, 0, 0, 0.72);
+  --dl-shadow-hover: 0 22px 44px -22px rgba(94, 120, 255, 0.35);
 
-  --text-primary: #f8fafc;
-  --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
-
-  --border-default: rgba(148, 163, 184, 0.14);
-  --border-strong: rgba(148, 163, 184, 0.26);
-
-  --accent-primary: #6382ff;
-  --accent-primary-hover: #819bff;
-  --accent-primary-soft: rgba(99, 130, 255, 0.18);
-
-  --shadow-card: 0 12px 32px -18px rgba(0, 0, 0, 0.65);
+  --dl-soft-sky: rgba(29, 143, 225, 0.16);
+  --dl-soft-green: rgba(14, 159, 110, 0.16);
+  --dl-soft-violet: rgba(124, 92, 255, 0.18);
+  --dl-soft-sun: rgba(212, 138, 0, 0.16);
+  --dl-soft-coral: rgba(229, 72, 106, 0.16);
 }
 
 @layer base {
   html,
   body {
     height: 100%;
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-    color: var(--text-primary);
-    background-color: var(--surface-canvas);
-    background-image:
-      radial-gradient(at 0% 0%, rgba(186, 210, 255, 0.45) 0px, transparent 50%),
-      radial-gradient(at 100% 0%, rgba(221, 214, 254, 0.42) 0px, transparent 48%);
-    background-attachment: fixed;
+    font-family: 'Geist', system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    letter-spacing: -0.005em;
+    color: var(--dl-ink);
+    background-color: var(--dl-bg);
     overscroll-behavior-y: contain;
     -webkit-tap-highlight-color: transparent;
   }
 
-  .dark body,
-  html.dark body {
-    background-image:
-      radial-gradient(at 0% 0%, rgba(59, 91, 253, 0.2) 0px, transparent 50%),
-      radial-gradient(at 100% 0%, rgba(139, 92, 246, 0.16) 0px, transparent 48%);
-  }
-
   h1,
-  .font-serif-display {
+  .font-serif-display,
+  .dl-display {
     font-family: 'Instrument Serif', Georgia, serif;
-    letter-spacing: -0.015em;
     font-weight: 400;
+    letter-spacing: -0.015em;
   }
 
   h2,
   h3,
   .font-display {
-    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-    letter-spacing: -0.02em;
-  }
-
-  button:focus-visible,
-  a:focus-visible,
-  input:focus-visible,
-  select:focus-visible,
-  textarea:focus-visible {
-    outline: 2px solid var(--accent-primary);
-    outline-offset: 2px;
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-weight: 400;
+    letter-spacing: -0.015em;
   }
 }
 
-.pk-card {
-  background-color: rgba(255, 255, 255, 0.88);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  backdrop-filter: blur(18px) saturate(150%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  transition: transform 180ms ease, box-shadow 180ms ease;
+.pk-card,
+.dl-card {
+  background-color: var(--dl-surface);
+  border: 1px solid var(--dl-line);
+  border-radius: 22px;
+  box-shadow: var(--dl-shadow);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 
-.dark .pk-card {
-  background-color: rgba(19, 28, 49, 0.82);
+.pk-card:hover {
+  border-color: #d9def0;
+  box-shadow: var(--dl-shadow-hover);
+}
+
+.dark .pk-card:hover {
+  border-color: rgba(255, 255, 255, 0.16);
 }
 
 .pk-glass-bar {
-  background-color: var(--surface-bar);
-  border-color: var(--border-default);
+  background-color: rgba(255, 255, 255, 0.88);
+  border-color: var(--dl-line);
   backdrop-filter: blur(20px) saturate(160%);
   -webkit-backdrop-filter: blur(20px) saturate(160%);
 }
 
+.dark .pk-glass-bar {
+  background-color: rgba(19, 25, 46, 0.88);
+}
+
 .pk-subtle {
-  background-color: var(--surface-subtle);
-  border-radius: var(--radius-control);
+  background-color: var(--dl-surface-2);
+  border-radius: 12px;
 }
 
 .pk-text-secondary {
-  color: var(--text-secondary);
+  color: var(--dl-ink-2);
 }
 
 .pk-text-muted {
-  color: var(--text-muted);
+  color: var(--dl-ink-3);
 }
 
-.pk-orb-a {
-  background: radial-gradient(circle, rgba(147, 197, 253, 0.45) 0%, transparent 70%);
-  animation: pk-drift 20s ease-in-out infinite alternate;
+.dl-eyebrow {
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--dl-ink-3);
 }
 
-.pk-orb-b {
-  background: radial-gradient(circle, rgba(196, 181, 253, 0.4) 0%, transparent 70%);
-  animation: pk-drift 24s ease-in-out infinite alternate-reverse;
+.dl-kpi-sky {
+  background: linear-gradient(150deg, var(--dl-soft-sky) 0%, var(--dl-soft-sky) 55%, var(--dl-surface) 130%);
+  border-color: rgba(29, 143, 225, 0.18);
+}
+.dl-kpi-green {
+  background: linear-gradient(150deg, var(--dl-soft-green) 0%, var(--dl-soft-green) 55%, var(--dl-surface) 130%);
+  border-color: rgba(14, 159, 110, 0.18);
+}
+.dl-kpi-violet {
+  background: linear-gradient(150deg, var(--dl-soft-violet) 0%, var(--dl-soft-violet) 55%, var(--dl-surface) 130%);
+  border-color: rgba(124, 92, 255, 0.18);
+}
+.dl-kpi-sun {
+  background: linear-gradient(150deg, var(--dl-soft-sun) 0%, var(--dl-soft-sun) 55%, var(--dl-surface) 130%);
+  border-color: rgba(212, 138, 0, 0.18);
+}
+.dl-kpi-coral {
+  background: linear-gradient(150deg, var(--dl-soft-coral) 0%, var(--dl-soft-coral) 55%, var(--dl-surface) 130%);
+  border-color: rgba(229, 72, 106, 0.18);
 }
 
-.pk-orb-c {
-  background: radial-gradient(circle, rgba(167, 243, 208, 0.35) 0%, transparent 70%);
-  animation: pk-drift 26s ease-in-out infinite alternate;
-}
-
-.pk-orb-pointer {
-  background: radial-gradient(circle, rgba(59, 91, 253, 0.16) 0%, transparent 65%);
-}
-
-@keyframes pk-drift {
-  0% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
+/* Twinkling stars in Night Hero mode */
+@keyframes dl-twinkle {
+  0%,
   100% {
-    transform: translate3d(36px, -24px, 0) scale(1.06);
+    opacity: 0.35;
   }
+  50% {
+    opacity: 1;
+  }
+}
+
+.dl-star {
+  animation: dl-twinkle 3.2s ease-in-out infinite;
 }
 
 .safe-top {
@@ -202,7 +221,7 @@
 }
 
 .animate-page-in {
-  animation: pk-page-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pk-page-in 210ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-pop-in {
@@ -212,9 +231,7 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-page-in,
   .animate-pop-in,
-  .pk-orb-a,
-  .pk-orb-b,
-  .pk-orb-c {
+  .dl-star {
     animation: none !important;
   }
 }

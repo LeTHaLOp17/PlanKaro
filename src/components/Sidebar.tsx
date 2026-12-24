@@ -1,13 +1,13 @@
 import {
   BookText,
   Calendar,
-  CalendarHeart,
-  Clock,
-  Dumbbell,
   Flag,
+  HeartPulse,
+  Home,
   Inbox,
   Linkedin,
   Luggage,
+  Moon,
   Plus,
   Settings,
   Sun,
@@ -20,109 +20,126 @@ interface SidebarProps {
   inboxCount: number;
   eventsCount: number;
   linkedinCount: number;
+  dailyScorePct: number;
+  isDark: boolean;
+  onToggleDark: () => void;
   onChange: (tab: TabKey) => void;
   onQuickAdd: () => void;
 }
 
+/**
+ * Exact floating 68px icon rail pill matching Day Planner Pro.
+ */
 export function Sidebar({
   active,
   inboxCount,
-  eventsCount,
-  linkedinCount,
+  dailyScorePct,
+  isDark,
+  onToggleDark,
   onChange,
   onQuickAdd,
 }: SidebarProps) {
-  const navItems: {
-    key: TabKey;
-    label: string;
-    icon: typeof Sun;
-    badge?: number;
-  }[] = [
-    { key: 'aaj', label: 'Aaj', icon: Sun },
+  const navItems: { key: TabKey; label: string; icon: typeof Home; badge?: number }[] = [
+    { key: 'aaj', label: 'Today', icon: Home },
     { key: 'calendar', label: 'Calendar', icon: Calendar },
-    { key: 'events', label: 'Events & Regs', icon: CalendarHeart, badge: eventsCount },
-    { key: 'linkedin', label: 'LinkedIn Studio', icon: Linkedin, badge: linkedinCount },
-    { key: 'routine', label: 'Fitness & Routine', icon: Dumbbell },
-    { key: 'money', label: 'Money & Budget', icon: Wallet },
-    { key: 'trips', label: 'Trips & Purchases', icon: Luggage },
-    { key: 'milestones', label: 'Milestones', icon: Flag },
+    { key: 'milestones', label: 'Plans & Goals', icon: Flag },
+    { key: 'routine', label: 'Health & Fitness', icon: HeartPulse },
+    { key: 'money', label: 'Money', icon: Wallet },
+    { key: 'trips', label: 'Trips & Packing', icon: Luggage },
+    { key: 'linkedin', label: 'LinkedIn Studio', icon: Linkedin },
     { key: 'journal', label: 'Journal', icon: BookText },
     { key: 'inbox', label: 'Reels & Inbox', icon: Inbox, badge: inboxCount },
   ];
 
   return (
-    <aside
-      style={{ backgroundColor: 'var(--surface-sidebar)', borderColor: 'var(--border-default)' }}
-      className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r p-4 lg:flex"
-    >
-      <div className="mb-6 flex items-center gap-2.5 px-2 pt-1">
-        <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#5C7C6D] text-white dark:bg-[#8AB09D] dark:text-[#141917]">
-          <Clock className="h-4 w-4 stroke-[2.1]" aria-hidden="true" />
-        </div>
-        <div>
-          <p className="font-serif-display text-xl leading-none">PlanKaro</p>
-          <p className="mt-0.5 text-[11px] pk-text-muted">Calm daily planner</p>
-        </div>
-      </div>
+    <aside className="sticky top-0 hidden h-screen w-[84px] shrink-0 py-4 pl-4 lg:flex">
+      <div className="dl-card flex h-full w-[68px] flex-col items-center justify-between rounded-[26px] py-4">
+        <div className="flex flex-col items-center gap-2">
+          {/* Primary circular + button */}
+          <button
+            type="button"
+            onClick={onQuickAdd}
+            title="Quick Add (⌘K)"
+            aria-label="Quick Add"
+            className="mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-[#3451e8] text-white shadow-md shadow-[#3451e8]/30 transition-transform hover:scale-105"
+          >
+            <Plus className="h-5 w-5 stroke-[2.4]" />
+          </button>
 
-      <button
-        type="button"
-        onClick={onQuickAdd}
-        className="mb-5 flex h-10 w-full items-center justify-center gap-2 rounded-2xl bg-[#3B5BFD] text-[13px] font-semibold text-white shadow-md shadow-blue-600/20 transition-colors hover:bg-[#2D4AE0]"
-      >
-        <Plus className="h-4 w-4 stroke-[2.2]" />
-        Quick Add
-      </button>
-
-      <nav aria-label="Sidebar navigation" className="no-scrollbar flex-1 space-y-0.5 overflow-y-auto">
-        {navItems.map(({ key, label, icon: Icon, badge }) => {
-          const isActive = active === key;
-          return (
-            <button
-              key={key}
-              type="button"
-              onClick={() => onChange(key)}
-              aria-current={isActive ? 'page' : undefined}
-              className={`flex h-10 w-full items-center justify-between rounded-xl px-3 text-[13px] font-medium transition-colors ${
-                isActive
-                  ? 'bg-[#3B5BFD]/12 font-semibold text-[#3B5BFD] dark:bg-[#6382FF]/20 dark:text-[#819BFF]'
-                  : 'text-[#515953] hover:bg-black/[0.03] dark:text-[#C5CEC8] dark:hover:bg-white/[0.04]'
-              }`}
-            >
-              <span className="flex items-center gap-2.5">
-                <Icon className="h-4 w-4 stroke-[1.8]" aria-hidden="true" />
-                {label}
-              </span>
-              {typeof badge === 'number' && badge > 0 && (
-                <span
-                  className={`rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
+          <nav aria-label="Sidebar navigation" className="flex flex-col items-center gap-1">
+            {navItems.map(({ key, label, icon: Icon, badge }) => {
+              const isActive = active === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => onChange(key)}
+                  title={label}
+                  aria-label={label}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`group relative flex h-11 w-11 items-center justify-center rounded-2xl transition-colors ${
                     isActive
-                      ? 'bg-[#5C7C6D] text-white dark:bg-[#8AB09D] dark:text-[#141917]'
-                      : 'bg-black/[0.06] pk-text-muted dark:bg-white/10'
+                      ? 'bg-[#e8ecff] text-[#3451e8] dark:bg-[#5e78ff]/20 dark:text-[#819bff]'
+                      : 'text-[#8a91ab] hover:bg-[#f7f8fc] hover:text-[#3451e8] dark:hover:bg-white/[0.06]'
                   }`}
                 >
-                  {badge}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </nav>
+                  <Icon className="h-[19px] w-[19px] stroke-[1.9]" />
+                  {typeof badge === 'number' && badge > 0 && (
+                    <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#e5486a]" />
+                  )}
+                  {/* Tooltip pill */}
+                  <span className="pointer-events-none absolute left-[54px] z-50 whitespace-nowrap rounded-xl bg-[#0e1530] px-2.5 py-1 text-[11px] font-semibold text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 dark:bg-white dark:text-[#0e1530]">
+                    {label}
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
 
-      <div className="border-t pt-3" style={{ borderColor: 'var(--border-default)' }}>
-        <button
-          type="button"
-          onClick={() => onChange('settings')}
-          aria-current={active === 'settings' ? 'page' : undefined}
-          className={`flex h-10 w-full items-center gap-2.5 rounded-xl px-3 text-[13px] font-medium transition-colors ${
-            active === 'settings'
-              ? 'bg-[#E6EFE9] font-semibold text-[#3C564A] dark:bg-[#8AB09D]/15 dark:text-[#A2C4B3]'
-              : 'text-[#515953] hover:bg-black/[0.03] dark:text-[#C5CEC8]'
-          }`}
-        >
-          <Settings className="h-4 w-4 stroke-[1.8]" />
-          Settings &amp; Backup
-        </button>
+        <div className="flex flex-col items-center gap-2">
+          <button
+            type="button"
+            onClick={onToggleDark}
+            title={isDark ? 'Light mode' : 'Dark mode'}
+            aria-label="Toggle theme"
+            className="flex h-10 w-10 items-center justify-center rounded-2xl text-[#8a91ab] transition-colors hover:bg-[#f7f8fc] hover:text-[#3451e8] dark:hover:bg-white/[0.06]"
+          >
+            {isDark ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onChange('settings')}
+            title="Settings"
+            aria-label="Settings"
+            className={`flex h-10 w-10 items-center justify-center rounded-2xl transition-colors ${
+              active === 'settings'
+                ? 'bg-[#e8ecff] text-[#3451e8]'
+                : 'text-[#8a91ab] hover:bg-[#f7f8fc] hover:text-[#3451e8] dark:hover:bg-white/[0.06]'
+            }`}
+          >
+            <Settings className="h-[18px] w-[18px]" />
+          </button>
+
+          {/* Mini circular daily score ring */}
+          <div className="relative mt-1 flex h-10 w-10 items-center justify-center" title={`Daily score: ${dailyScorePct}%`}>
+            <svg viewBox="0 0 36 36" className="h-10 w-10 -rotate-90">
+              <circle cx="18" cy="18" r="14.5" fill="none" stroke="rgba(138,145,171,0.22)" strokeWidth="3" />
+              <circle
+                cx="18"
+                cy="18"
+                r="14.5"
+                fill="none"
+                stroke="#0e9f6e"
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeDasharray={`${(dailyScorePct / 100) * 91.1} 91.1`}
+              />
+            </svg>
+            <span className="absolute text-[10px] font-bold tabular-nums">{dailyScorePct}</span>
+          </div>
+        </div>
       </div>
     </aside>
   );

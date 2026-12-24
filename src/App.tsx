@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Calendar, Clock, Inbox, Plus, RotateCcw, Settings } from 'lucide-react';
 import { BottomNav } from './components/BottomNav';
-import { InteractiveBackground } from './components/InteractiveBackground';
+import { DayNotesRail } from './components/DayNotesRail';
 import { QuickAddSheet } from './components/QuickAddSheet';
 import { Sidebar } from './components/Sidebar';
 import { getLocalDateKey, getNextOccurrence, groupItemsByBucket } from './lib/schedule';
@@ -23,6 +23,7 @@ import type {
   Expense,
   ItemType,
   JournalEntry,
+  JournalMood,
   LinkedInStage,
   Milestone,
   PackingCategory,
@@ -129,6 +130,62 @@ export default function App() {
   ).length;
   const linkedinActiveCount = activeItems.filter((i) => i.type === 'linkedin').length;
   const inboxCount = data.captures.filter((c) => c.status === 'inbox').length;
+
+  const waterPct = Math.min(
+    100,
+    Math.round((data.water.todayLiters / Math.max(0.5, data.water.dailyGoalL)) * 100),
+  );
+  const stepsPct = Math.min(
+    100,
+    Math.round((data.fitness.todaySteps / Math.max(1, data.fitness.stepGoal)) * 100),
+  );
+  const totalMSteps = data.milestones.reduce((s, m) => s + m.steps.length, 0);
+  const doneMSteps = data.milestones.reduce((s, m) => s + m.steps.filter((x) => x.done).length, 0);
+  const milestonePct = totalMSteps > 0 ? Math.round((doneMSteps / totalMSteps) * 100) : 0;
+  const monthPrefix = getLocalDateKey().slice(0, 7);
+  const monthSpent = data.money.expenses
+    .filter((e) => e.date.startsWith(monthPrefix))
+    .reduce((sum, e) => sum + e.amountInr, 0);
+  const budgetPct = Math.min(
+    100,
+    Math.max(
+      0,
+      Math.round(
+        ((data.money.monthlyBudgetInr - monthSpent) / Math.max(1, data.money.monthlyBudgetInr)) *
+          100,
+      ),
+    ),
+  );
+  const dailyScorePct = Math.round((waterPct + stepsPct + milestonePct + budgetPct) / 4);
+  const isDark =
+    data.settings.theme === 'dark' ||
+    (data.settings.theme === 'system' &&
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+  const handleToggleDark = () => {
+    handleUpdateSettings({ theme: isDark ? 'light' : 'dark' });
+  };
+
+  const handleQuickMood = (mood: JournalMood) => {
+    const todayKey = getLocalDateKey();
+    const nowIso = new Date().toISOString();
+    setData((prev) => ({
+      ...prev,
+      journal: [
+        {
+          id: crypto.randomUUID(),
+          date: todayKey,
+          mood,
+          title: `Mood check-in: ${mood}`,
+          body: '',
+          createdAt: nowIso,
+          updatedAt: nowIso,
+        },
+        ...prev.journal,
+      ],
+    }));
+  };
 
   const openQuickAdd = (type: ItemType = 'task', title = '', notes = '', dueAt?: string) => {
     setQuickAddType(type);
@@ -543,13 +600,15 @@ export default function App() {
 
   return (
     <div className="relative flex min-h-screen w-full">
-      <InteractiveBackground />
       <div className="relative z-10 flex min-h-screen w-full">
       <Sidebar
         active={tab}
         inboxCount={inboxCount}
         eventsCount={eventsCount}
         linkedinCount={linkedinActiveCount}
+        dailyScorePct={dailyScorePct}
+        isDark={isDark}
+        onToggleDark={handleToggleDark}
         onChange={navigate}
         onQuickAdd={() => openQuickAdd('task')}
       />
@@ -624,6 +683,7 @@ export default function App() {
               onQuickAdd={(t) => openQuickAdd(t)}
               onAddWater={handleAddWater}
               onDone={handleDone}
+              onQuickMood={handleQuickMood}
               onSnooze={handleSnooze}
               onDelete={handleDelete}
               onToggleRegistration={handleToggleRegistration}
@@ -742,6 +802,19 @@ export default function App() {
           )}
         </main>
       </div>
+
+      {/* Exact floating Day notes right panel */}
+      <DayNotesRail
+        data={data}
+        nextItem={grouped.today[0] ?? grouped.upcoming[0]}
+        tomorrowItems={grouped.upcoming}
+        waterPct={waterPct}
+        stepsPct={stepsPct}
+        milestonePct={milestonePct}
+        budgetPct={budgetPct}
+        onAddNote={(text) => handleAddCapture(text)}
+        onDeleteNote={handleDiscardCapture}
+      />
 
       {undoState && (
         <div className="fixed bottom-24 left-1/2 z-40 flex w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 items-center justify-between rounded-[14px] bg-[#1C1C1E] px-4 py-3 text-xs font-medium text-white shadow-xl dark:bg-white dark:text-black lg:bottom-6">

@@ -32,7 +32,7 @@ export function BottomNav({ active, onChange }: BottomNavProps) {
               aria-current={isActive ? 'page' : undefined}
               className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-2xl text-[10px] font-medium transition-colors ${
                 isActive
-                  ? 'bg-[#3B5BFD]/12 font-semibold text-[#3B5BFD] dark:bg-[#6382FF]/20 dark:text-[#819BFF]'
+                  ? 'bg-[#e8ecff] font-semibold text-[#3451e8] dark:bg-[#5e78ff]/20 dark:text-[#819bff]'
                   : 'text-[#79827B] dark:text-[#8A968F]'
               }`}
             >
