@@ -1,4 +1,12 @@
-import type { FitnessState, PlanKaroData, PlannerItem, WaterSettings } from '../types';
+import type {
+  FitnessState,
+  MoneyState,
+  PlanKaroData,
+  PlannerItem,
+  PurchaseItem,
+  Trip,
+  WaterSettings,
+} from '../types';
 import { getLocalDateKey, quickChipDate } from './schedule';
 
 const STORAGE_KEY = 'plankaro_data_v1';
@@ -30,6 +38,79 @@ function defaultFitness(todayKey: string, isoNow: string): FitnessState {
       },
     ],
   };
+}
+
+function defaultMoney(todayKey: string, isoNow: string): MoneyState {
+  return {
+    monthlyBudgetInr: 15000,
+    savingsGoalName: 'Goa / Manali Trip Fund',
+    savingsGoalInr: 20000,
+    savingsCurrentInr: 6500,
+    expenses: [
+      {
+        id: crypto.randomUUID(),
+        date: todayKey,
+        amountInr: 240,
+        category: 'food',
+        note: 'Lunch + Cold coffee',
+        createdAt: isoNow,
+      },
+      {
+        id: crypto.randomUUID(),
+        date: todayKey,
+        amountInr: 120,
+        category: 'travel',
+        note: 'Auto / Metro',
+        createdAt: isoNow,
+      },
+    ],
+  };
+}
+
+function defaultTrips(): Trip[] {
+  const start = new Date();
+  start.setDate(start.getDate() + 18);
+  const end = new Date(start);
+  end.setDate(end.getDate() + 3);
+  return [
+    {
+      id: crypto.randomUUID(),
+      name: 'Weekend Getaway',
+      destination: 'Jaipur',
+      startDate: getLocalDateKey(start),
+      endDate: getLocalDateKey(end),
+      budgetInr: 8000,
+      packing: [
+        { id: crypto.randomUUID(), label: 'ID Proof / Aadhar', category: 'essentials', packed: true },
+        { id: crypto.randomUUID(), label: '1L Water Bottle', category: 'essentials', packed: false },
+        { id: crypto.randomUUID(), label: 'Charger + Power Bank', category: 'tech', packed: false },
+        { id: crypto.randomUUID(), label: 'Running Shoes', category: 'clothes', packed: false },
+        { id: crypto.randomUUID(), label: 'Medicines / First Aid', category: 'health', packed: false },
+        { id: crypto.randomUUID(), label: 'Sunscreen & Facewash', category: 'toiletries', packed: false },
+      ],
+    },
+  ];
+}
+
+function defaultPurchases(): PurchaseItem[] {
+  return [
+    {
+      id: crypto.randomUUID(),
+      title: 'Running Socks (3-pack)',
+      category: 'Fitness',
+      estimatedPriceInr: 499,
+      priority: 'need',
+      bought: false,
+    },
+    {
+      id: crypto.randomUUID(),
+      title: 'USB-C Fast Charging Cable',
+      category: 'Tech',
+      estimatedPriceInr: 599,
+      priority: 'need',
+      bought: false,
+    },
+  ];
 }
 
 function createSeedData(): PlanKaroData {
@@ -112,7 +193,7 @@ function createSeedData(): PlanKaroData {
   ];
 
   return {
-    version: 2,
+    version: 3,
     items,
     completions: [],
     captures: [
@@ -135,11 +216,14 @@ function createSeedData(): PlanKaroData {
         date: todayKey,
         mood: 'good',
         title: 'Started building PlanKaro',
-        body: 'Decided to track 1L bottles, walking steps, running pace, assignments, and LinkedIn posts all in one place.',
+        body: 'Tracking 1L bottles, walking steps, running pace, money budget, trips, packing lists & LinkedIn posts in one Life OS.',
         createdAt: isoNow,
         updatedAt: isoNow,
       },
     ],
+    money: defaultMoney(todayKey, isoNow),
+    trips: defaultTrips(),
+    purchases: defaultPurchases(),
     settings: {
       sleepStartHour: 23,
       sleepEndHour: 7,
@@ -160,13 +244,10 @@ export function loadData(): PlanKaroData {
       saveData(seeded);
       return seeded;
     }
-    const parsed = JSON.parse(raw) as Partial<PlanKaroData> & {
-      water?: Partial<WaterSettings> & { todayCount?: number; dailyGoal?: number };
-    };
+    const parsed = JSON.parse(raw) as Partial<PlanKaroData>;
     const todayKey = getLocalDateKey();
     const isoNow = new Date().toISOString();
 
-    // Migrate v1 glass-based water state cleanly to 1L bottles
     const water: WaterSettings = {
       bottleSizeL: parsed.water?.bottleSizeL ?? 1.0,
       dailyGoalL: parsed.water?.dailyGoalL ?? 3.0,
@@ -174,9 +255,7 @@ export function loadData(): PlanKaroData {
       startHour: parsed.water?.startHour ?? 8,
       endHour: parsed.water?.endHour ?? 22,
       todayLiters:
-        parsed.water?.lastUpdatedDate === todayKey
-          ? (parsed.water?.todayLiters ?? 0)
-          : 0,
+        parsed.water?.lastUpdatedDate === todayKey ? (parsed.water?.todayLiters ?? 0) : 0,
       lastUpdatedDate: todayKey,
     };
 
@@ -191,13 +270,16 @@ export function loadData(): PlanKaroData {
       : defaultFitness(todayKey, isoNow);
 
     return {
-      version: 2,
+      version: 3,
       items: Array.isArray(parsed.items) ? parsed.items : [],
       completions: Array.isArray(parsed.completions) ? parsed.completions : [],
       captures: Array.isArray(parsed.captures) ? parsed.captures : [],
       water,
       fitness,
       journal: Array.isArray(parsed.journal) ? parsed.journal : [],
+      money: parsed.money ?? defaultMoney(todayKey, isoNow),
+      trips: Array.isArray(parsed.trips) ? parsed.trips : defaultTrips(),
+      purchases: Array.isArray(parsed.purchases) ? parsed.purchases : defaultPurchases(),
       settings: parsed.settings ?? {
         sleepStartHour: 23,
         sleepEndHour: 7,

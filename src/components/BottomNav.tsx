@@ -1,4 +1,4 @@
-import { BookText, CalendarHeart, Dumbbell, Linkedin, Sun } from 'lucide-react';
+import { Dumbbell, Luggage, Sun, Wallet, BookText } from 'lucide-react';
 import type { TabKey } from '../types';
 
 interface BottomNavProps {
@@ -9,9 +9,9 @@ interface BottomNavProps {
 
 const MOBILE_TABS: { key: TabKey; label: string; icon: typeof Sun }[] = [
   { key: 'aaj', label: 'Aaj', icon: Sun },
-  { key: 'events', label: 'Events', icon: CalendarHeart },
-  { key: 'linkedin', label: 'LinkedIn', icon: Linkedin },
   { key: 'routine', label: 'Fitness', icon: Dumbbell },
+  { key: 'money', label: 'Money', icon: Wallet },
+  { key: 'trips', label: 'Trips', icon: Luggage },
   { key: 'journal', label: 'Journal', icon: BookText },
 ];
 

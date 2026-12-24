@@ -16,25 +16,36 @@ export type CompletionAction = 'done' | 'skipped' | 'snoozed';
 export type LinkedInStage = 'idea' | 'draft' | 'scheduled' | 'posted';
 export type JournalMood = 'great' | 'good' | 'okay' | 'low' | 'stressed';
 
+export type ExpenseCategory =
+  | 'food'
+  | 'travel'
+  | 'shopping'
+  | 'bills'
+  | 'health'
+  | 'fun'
+  | 'study'
+  | 'other';
+
+export type PackingCategory = 'essentials' | 'clothes' | 'tech' | 'health' | 'toiletries';
+
 export interface PlannerItem {
   id: string;
   type: ItemType;
   title: string;
   notes?: string;
-  dueAt: string; // ISO string
+  dueAt: string;
   repeatRule: RepeatRule;
   priority: Priority;
   status: ItemStatus;
   important?: boolean;
-  // Type-specific optional metadata
-  location?: string; // events & functions
-  registrationUrl?: string; // upcoming event registrations
+  location?: string;
+  registrationUrl?: string;
   registrationFeeInr?: number;
   registrationDone?: boolean;
-  linkedinStage?: LinkedInStage; // LinkedIn posting pipeline
-  course?: string; // assignments
-  dose?: string; // medicine
-  daysOfWeek?: number[]; // 0 (Sun) .. 6 (Sat)
+  linkedinStage?: LinkedInStage;
+  course?: string;
+  dose?: string;
+  daysOfWeek?: number[];
   createdAt: string;
   updatedAt: string;
   deletedAt?: string | null;
@@ -61,25 +72,25 @@ export interface CaptureItem {
 }
 
 export interface WaterSettings {
-  bottleSizeL: number; // default 1.0 L bottle
-  dailyGoalL: number; // e.g. 3.0 L (3 bottles)
+  bottleSizeL: number;
+  dailyGoalL: number;
   intervalMinutes: number;
   startHour: number;
   endHour: number;
-  todayLiters: number; // tracked in liters (0.5 increments)
-  lastUpdatedDate: string; // YYYY-MM-DD
+  todayLiters: number;
+  lastUpdatedDate: string;
 }
 
 export interface FitnessState {
   todaySteps: number;
   stepGoal: number;
-  lastStepsDate: string; // YYYY-MM-DD
+  lastStepsDate: string;
   runs: RunLog[];
 }
 
 export interface RunLog {
   id: string;
-  date: string; // ISO string
+  date: string;
   distanceKm: number;
   durationMinutes: number;
   notes?: string;
@@ -87,12 +98,56 @@ export interface RunLog {
 
 export interface JournalEntry {
   id: string;
-  date: string; // YYYY-MM-DD
+  date: string;
   mood: JournalMood;
   title: string;
   body: string;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface Expense {
+  id: string;
+  date: string; // YYYY-MM-DD
+  amountInr: number; // stored cleanly as INR number; SQL uses integer paise
+  category: ExpenseCategory;
+  note: string;
+  createdAt: string;
+}
+
+export interface MoneyState {
+  monthlyBudgetInr: number;
+  savingsGoalName: string;
+  savingsGoalInr: number;
+  savingsCurrentInr: number;
+  expenses: Expense[];
+}
+
+export interface PackingItem {
+  id: string;
+  label: string;
+  category: PackingCategory;
+  packed: boolean;
+}
+
+export interface Trip {
+  id: string;
+  name: string;
+  destination: string;
+  startDate: string; // YYYY-MM-DD
+  endDate: string;
+  budgetInr: number;
+  packing: PackingItem[];
+}
+
+export interface PurchaseItem {
+  id: string;
+  title: string;
+  category: string;
+  estimatedPriceInr: number;
+  priority: 'need' | 'want';
+  bought: boolean;
+  note?: string;
 }
 
 export interface AppSettings {
@@ -113,6 +168,9 @@ export interface PlanKaroData {
   water: WaterSettings;
   fitness: FitnessState;
   journal: JournalEntry[];
+  money: MoneyState;
+  trips: Trip[];
+  purchases: PurchaseItem[];
   settings: AppSettings;
 }
 
@@ -122,6 +180,8 @@ export type TabKey =
   | 'events'
   | 'linkedin'
   | 'routine'
+  | 'money'
+  | 'trips'
   | 'journal'
   | 'inbox'
   | 'settings';

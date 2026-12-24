@@ -10,19 +10,25 @@ import { EventsPage } from './pages/EventsPage';
 import { InboxPage } from './pages/InboxPage';
 import { JournalPage } from './pages/JournalPage';
 import { LinkedInPage } from './pages/LinkedInPage';
+import { MoneyPage } from './pages/MoneyPage';
 import { RoutinePage } from './pages/RoutinePage';
 import { SettingsPage } from './pages/SettingsPage';
 import { TodayPage } from './pages/TodayPage';
+import { TripsPage } from './pages/TripsPage';
 import type {
   AppSettings,
   CaptureItem,
+  Expense,
   ItemType,
   JournalEntry,
   LinkedInStage,
+  PackingCategory,
   PlanKaroData,
   PlannerItem,
+  PurchaseItem,
   RunLog,
   TabKey,
+  Trip,
 } from './types';
 
 const VALID_TABS: TabKey[] = [
@@ -31,6 +37,8 @@ const VALID_TABS: TabKey[] = [
   'events',
   'linkedin',
   'routine',
+  'money',
+  'trips',
   'journal',
   'inbox',
   'settings',
@@ -319,6 +327,133 @@ export default function App() {
     setData((prev) => ({ ...prev, journal: prev.journal.filter((j) => j.id !== id) }));
   };
 
+  // Money & Safe-to-Spend handlers
+  const handleAddExpense = (exp: Omit<Expense, 'id' | 'createdAt'>) => {
+    setData((prev) => ({
+      ...prev,
+      money: {
+        ...prev.money,
+        expenses: [
+          { ...exp, id: crypto.randomUUID(), createdAt: new Date().toISOString() },
+          ...prev.money.expenses,
+        ],
+      },
+    }));
+  };
+
+  const handleDeleteExpense = (id: string) => {
+    setData((prev) => ({
+      ...prev,
+      money: {
+        ...prev.money,
+        expenses: prev.money.expenses.filter((e) => e.id !== id),
+      },
+    }));
+  };
+
+  const handleUpdateBudget = (monthlyBudgetInr: number) => {
+    setData((prev) => ({
+      ...prev,
+      money: { ...prev.money, monthlyBudgetInr },
+    }));
+  };
+
+  const handleAddSavings = (amountInr: number) => {
+    setData((prev) => ({
+      ...prev,
+      money: {
+        ...prev.money,
+        savingsCurrentInr: prev.money.savingsCurrentInr + amountInr,
+      },
+    }));
+  };
+
+  // Trips, Packing & Purchases handlers
+  const handleAddTrip = (trip: Omit<Trip, 'id' | 'packing'>) => {
+    const newTrip: Trip = {
+      ...trip,
+      id: crypto.randomUUID(),
+      packing: [
+        { id: crypto.randomUUID(), label: 'ID Proof', category: 'essentials', packed: false },
+        { id: crypto.randomUUID(), label: '1L Water Bottle', category: 'essentials', packed: false },
+        { id: crypto.randomUUID(), label: 'Charger & Power Bank', category: 'tech', packed: false },
+        { id: crypto.randomUUID(), label: 'Medicines', category: 'health', packed: false },
+      ],
+    };
+    setData((prev) => ({ ...prev, trips: [newTrip, ...prev.trips] }));
+  };
+
+  const handleTogglePacking = (tripId: string, itemId: string) => {
+    setData((prev) => ({
+      ...prev,
+      trips: prev.trips.map((t) =>
+        t.id === tripId
+          ? {
+              ...t,
+              packing: t.packing.map((p) => (p.id === itemId ? { ...p, packed: !p.packed } : p)),
+            }
+          : t,
+      ),
+    }));
+  };
+
+  const handleAddPackingItem = (tripId: string, label: string, category: PackingCategory) => {
+    setData((prev) => ({
+      ...prev,
+      trips: prev.trips.map((t) =>
+        t.id === tripId
+          ? {
+              ...t,
+              packing: [...t.packing, { id: crypto.randomUUID(), label, category, packed: false }],
+            }
+          : t,
+      ),
+    }));
+  };
+
+  const handleAddPurchase = (item: Omit<PurchaseItem, 'id' | 'bought'>) => {
+    setData((prev) => ({
+      ...prev,
+      purchases: [{ ...item, id: crypto.randomUUID(), bought: false }, ...prev.purchases],
+    }));
+  };
+
+  const handleTogglePurchaseBought = (id: string, logAsSpend: boolean) => {
+    const target = data.purchases.find((p) => p.id === id);
+    if (!target) return;
+    setData((prev) => {
+      const nextPurchases = prev.purchases.map((p) =>
+        p.id === id ? { ...p, bought: true } : p,
+      );
+      const nextExpenses =
+        logAsSpend && target.estimatedPriceInr > 0
+          ? [
+              {
+                id: crypto.randomUUID(),
+                date: getLocalDateKey(),
+                amountInr: target.estimatedPriceInr,
+                category: 'shopping' as const,
+                note: target.title,
+                createdAt: new Date().toISOString(),
+              },
+              ...prev.money.expenses,
+            ]
+          : prev.money.expenses;
+      return {
+        ...prev,
+        purchases: nextPurchases,
+        money: { ...prev.money, expenses: nextExpenses },
+      };
+    });
+  };
+
+  const handleDeletePurchase = (id: string) => {
+    setData((prev) => ({
+      ...prev,
+      purchases: prev.purchases.filter((p) => p.id !== id),
+    }));
+  };
+
   // Inbox captures
   const handleAddCapture = (text: string, url?: string) => {
     const isReel = Boolean(url?.includes('instagram.com') || text.toLowerCase().includes('reel'));
@@ -494,6 +629,29 @@ export default function App() {
               onDone={handleDone}
               onSnooze={handleSnooze}
               onDelete={handleDelete}
+            />
+          )}
+
+          {tab === 'money' && (
+            <MoneyPage
+              money={data.money}
+              onAddExpense={handleAddExpense}
+              onDeleteExpense={handleDeleteExpense}
+              onUpdateBudget={handleUpdateBudget}
+              onAddSavings={handleAddSavings}
+            />
+          )}
+
+          {tab === 'trips' && (
+            <TripsPage
+              trips={data.trips}
+              purchases={data.purchases}
+              onAddTrip={handleAddTrip}
+              onTogglePacking={handleTogglePacking}
+              onAddPackingItem={handleAddPackingItem}
+              onAddPurchase={handleAddPurchase}
+              onTogglePurchaseBought={handleTogglePurchaseBought}
+              onDeletePurchase={handleDeletePurchase}
             />
           )}
 
