@@ -1,4 +1,12 @@
-import { BellRing, Check, Clock, ExternalLink, MapPin, Trash2 } from 'lucide-react';
+import {
+  ArrowRight,
+  BellRing,
+  Check,
+  Clock,
+  ExternalLink,
+  MapPin,
+  Trash2,
+} from 'lucide-react';
 import { ITEM_TYPE_META, LINKEDIN_STAGE_META } from '../lib/meta';
 import { formatShortDue } from '../lib/schedule';
 import type { PlannerItem } from '../types';
@@ -6,6 +14,7 @@ import type { PlannerItem } from '../types';
 interface ItemCardProps {
   item: PlannerItem;
   isOverdue?: boolean;
+  compact?: boolean;
   onDone: (id: string) => void;
   onSnooze: (id: string, minutes?: number) => void;
   onDelete: (id: string) => void;
@@ -16,6 +25,7 @@ interface ItemCardProps {
 export function ItemCard({
   item,
   isOverdue,
+  compact = false,
   onDone,
   onSnooze,
   onDelete,
@@ -23,38 +33,49 @@ export function ItemCard({
   onAdvanceLinkedIn,
 }: ItemCardProps) {
   const meta = ITEM_TYPE_META[item.type];
+  const TypeIcon = meta.icon;
   const stageMeta = item.linkedinStage ? LINKEDIN_STAGE_META[item.linkedinStage] : null;
+  const isDone = item.status === 'done';
 
   return (
-    <div
-      className={`rounded-2xl border p-3.5 transition-all active:scale-[0.99] ${
-        isOverdue
-          ? 'border-rose-300/80 bg-rose-50/70 dark:border-rose-900/70 dark:bg-rose-950/25'
-          : 'border-slate-200/80 bg-white dark:border-slate-800 dark:bg-slate-900'
+    <article
+      className={`group rounded-[20px] border transition-colors ${compact ? 'p-3' : 'p-4'} ${
+        isOverdue && !isDone
+          ? 'border-rose-300/80 bg-rose-50/75 dark:border-rose-900/70 dark:bg-rose-950/20'
+          : 'pk-card hover:border-indigo-300/70 dark:hover:border-indigo-500/40'
       }`}
     >
       <div className="flex items-start gap-3">
+        {/* Min 44px effective tap area via padding wrapper */}
         <button
           type="button"
           onClick={() => onDone(item.id)}
-          aria-label="Mark done"
-          className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-slate-300 text-transparent transition-colors hover:border-emerald-500 hover:bg-emerald-50 hover:text-emerald-600 dark:border-slate-600 dark:hover:border-emerald-400 dark:hover:bg-emerald-950/50 dark:hover:text-emerald-400"
+          aria-label={isDone ? 'Completed' : 'Mark as done'}
+          className="-m-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors"
         >
-          <Check className="h-4 w-4 stroke-[2.5]" />
+          <span
+            className={`flex h-6 w-6 items-center justify-center rounded-full border-2 transition-colors ${
+              isDone
+                ? 'border-emerald-500 bg-emerald-500 text-white'
+                : 'border-slate-300 text-transparent group-hover:border-indigo-500 dark:border-slate-600 dark:group-hover:border-indigo-400'
+            }`}
+          >
+            <Check className="h-3.5 w-3.5 stroke-[2.8]" aria-hidden="true" />
+          </span>
         </button>
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
             <span
-              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${meta.badgeClass}`}
+              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap ${meta.badgeClass}`}
             >
-              <span>{meta.emoji}</span>
-              <span>{meta.label}</span>
+              <TypeIcon className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <span>{meta.shortLabel}</span>
             </span>
 
-            {item.important && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-medium text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
-                <BellRing className="h-3 w-3" />
+            {item.important && !isDone && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-rose-700 ring-1 ring-inset ring-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:ring-rose-800/60">
+                <BellRing className="h-3 w-3" aria-hidden="true" />
                 Follow-up
               </span>
             )}
@@ -63,10 +84,11 @@ export function ItemCard({
               <button
                 type="button"
                 onClick={() => onAdvanceLinkedIn?.(item.id)}
-                className={`rounded-full px-2 py-0.5 text-[11px] font-semibold transition-opacity hover:opacity-80 ${stageMeta.colorClass}`}
-                title="Tap to move to next stage"
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-opacity hover:opacity-80 ${stageMeta.colorClass}`}
+                title="Advance stage"
               >
-                {stageMeta.label} →
+                {stageMeta.label}
+                <ArrowRight className="h-3 w-3" aria-hidden="true" />
               </button>
             )}
 
@@ -74,52 +96,58 @@ export function ItemCard({
               <button
                 type="button"
                 onClick={() => onToggleRegistration?.(item.id)}
-                className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                   item.registrationDone
-                    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-                    : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                    ? 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-800/60'
+                    : 'bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-800/60'
                 }`}
               >
-                {item.registrationDone ? 'Registered ✓' : 'Pending Reg'}
+                {item.registrationDone ? 'Registered' : 'Pending Reg'}
               </button>
             )}
           </div>
 
-          <h3 className="mt-1.5 text-[15px] font-semibold leading-snug text-slate-900 dark:text-slate-100">
+          <h3
+            className={`mt-2 text-[15px] font-semibold leading-snug ${
+              isDone
+                ? 'text-slate-400 line-through dark:text-slate-500'
+                : 'text-slate-900 dark:text-slate-100'
+            }`}
+          >
             {item.title}
           </h3>
 
           {item.dose && (
-            <p className="mt-0.5 text-xs font-medium text-rose-600 dark:text-rose-400">
+            <p className="mt-0.5 text-xs font-semibold text-rose-600 dark:text-rose-400">
               Dose: {item.dose}
             </p>
           )}
 
-          {item.notes && (
-            <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+          {item.notes && !compact && (
+            <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed pk-text-secondary">
               {item.notes}
             </p>
           )}
 
-          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+          <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs pk-text-muted">
             <span
               className={`inline-flex items-center gap-1 font-medium ${
-                isOverdue ? 'text-rose-600 dark:text-rose-400' : ''
+                isOverdue && !isDone ? 'text-rose-600 dark:text-rose-400' : ''
               }`}
             >
-              <Clock className="h-3.5 w-3.5" />
+              <Clock className="h-3.5 w-3.5" aria-hidden="true" />
               {formatShortDue(item.dueAt)}
             </span>
 
             {item.location && (
               <span className="inline-flex items-center gap-1">
-                <MapPin className="h-3.5 w-3.5" />
+                <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
                 {item.location}
               </span>
             )}
 
             {item.type === 'registration' && typeof item.registrationFeeInr === 'number' && (
-              <span className="font-medium text-slate-600 dark:text-slate-300">
+              <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                 {item.registrationFeeInr === 0 ? 'Free' : `₹${item.registrationFeeInr}`}
               </span>
             )}
@@ -129,40 +157,42 @@ export function ItemCard({
                 href={item.registrationUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 font-medium text-blue-600 hover:underline dark:text-blue-400"
+                className="inline-flex items-center gap-1 font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
               >
-                <ExternalLink className="h-3.5 w-3.5" />
-                Link
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                Register
               </a>
             )}
           </div>
 
-          <div className="mt-2.5 flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onDone(item.id)}
-              className="rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
-            >
-              Done
-            </button>
-            <button
-              type="button"
-              onClick={() => onSnooze(item.id, 10)}
-              className="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-            >
-              Snooze 10m
-            </button>
-            <button
-              type="button"
-              onClick={() => onDelete(item.id)}
-              aria-label="Delete item"
-              className="ml-auto rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/50 dark:hover:text-rose-400"
-            >
-              <Trash2 className="h-4 w-4" />
-            </button>
-          </div>
+          {!isDone && (
+            <div className="mt-3 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => onDone(item.id)}
+                className="inline-flex h-9 items-center justify-center rounded-xl bg-slate-900 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
+              >
+                Mark done
+              </button>
+              <button
+                type="button"
+                onClick={() => onSnooze(item.id, 10)}
+                className="pk-subtle inline-flex h-9 items-center justify-center px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-200 dark:text-slate-200 dark:hover:bg-slate-700/70"
+              >
+                +10m snooze
+              </button>
+              <button
+                type="button"
+                onClick={() => onDelete(item.id)}
+                aria-label="Delete item"
+                className="ml-auto inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/50 dark:hover:text-rose-400"
+              >
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          )}
         </div>
       </div>
-    </div>
+    </article>
   );
 }

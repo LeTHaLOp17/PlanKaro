@@ -86,4 +86,11 @@ export interface PlanKaroData {
   settings: AppSettings;
 }
 
-export type TabKey = 'aaj' | 'events' | 'content' | 'routine' | 'inbox';
+export type TabKey =
+  | 'aaj'
+  | 'calendar'
+  | 'events'
+  | 'linkedin'
+  | 'routine'
+  | 'inbox'
+  | 'settings';
