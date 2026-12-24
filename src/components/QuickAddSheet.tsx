@@ -46,6 +46,7 @@ export function QuickAddSheet({
   const [registrationUrl, setRegistrationUrl] = useState('');
   const [registrationFee, setRegistrationFee] = useState('0');
   const [linkedinStage, setLinkedinStage] = useState<LinkedInStage>('idea');
+  const [course, setCourse] = useState('');
   const [dose, setDose] = useState('');
 
   useEffect(() => {
@@ -61,6 +62,7 @@ export function QuickAddSheet({
       setRegistrationUrl('');
       setRegistrationFee('0');
       setLinkedinStage('idea');
+      setCourse('');
       setDose('');
       setRepeatRule(defaultType === 'workout' || defaultType === 'medicine' ? 'daily' : 'none');
     }
@@ -102,6 +104,7 @@ export function QuickAddSheet({
         type === 'registration' && !Number.isNaN(feeNumber) ? Math.max(0, feeNumber) : undefined,
       registrationDone: type === 'registration' ? false : undefined,
       linkedinStage: type === 'linkedin' ? linkedinStage : undefined,
+      course: type === 'assignment' ? course.trim() || undefined : undefined,
       dose: type === 'medicine' ? dose.trim() || undefined : undefined,
     });
     onClose();
@@ -258,6 +261,16 @@ export function QuickAddSheet({
                 </button>
               ))}
             </div>
+          )}
+
+          {type === 'assignment' && (
+            <input
+              type="text"
+              placeholder="Subject / Course (e.g. DSA, OS, DBMS)"
+              value={course}
+              onChange={(e) => setCourse(e.target.value)}
+              className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:border-purple-500 dark:border-slate-700 dark:bg-slate-900/70 dark:text-white"
+            />
           )}
 
           {type === 'medicine' && (

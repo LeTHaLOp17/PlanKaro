@@ -117,11 +117,18 @@ export function ItemCard({
             {item.title}
           </h3>
 
-          {item.dose && (
-            <p className="mt-0.5 text-xs font-semibold text-rose-600 dark:text-rose-400">
-              Dose: {item.dose}
-            </p>
-          )}
+          <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
+            {item.course && (
+              <span className="rounded-md bg-purple-100/90 px-2 py-0.5 text-[11px] font-semibold text-purple-800 dark:bg-purple-950/60 dark:text-purple-300">
+                {item.course}
+              </span>
+            )}
+            {item.dose && (
+              <span className="text-xs font-semibold text-rose-600 dark:text-rose-400">
+                Dose: {item.dose}
+              </span>
+            )}
+          </div>
 
           {item.notes && !compact && (
             <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed pk-text-secondary">
@@ -170,7 +177,7 @@ export function ItemCard({
               <button
                 type="button"
                 onClick={() => onDone(item.id)}
-                className="inline-flex h-9 items-center justify-center rounded-xl bg-slate-900 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white"
+                className="inline-flex h-9 items-center justify-center rounded-xl bg-purple-600 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-purple-700"
               >
                 Mark done
               </button>

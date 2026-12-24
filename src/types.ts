@@ -14,6 +14,7 @@ export type RepeatRule = 'none' | 'daily' | 'weekdays' | 'weekends' | 'weekly';
 export type CompletionAction = 'done' | 'skipped' | 'snoozed';
 
 export type LinkedInStage = 'idea' | 'draft' | 'scheduled' | 'posted';
+export type JournalMood = 'great' | 'good' | 'okay' | 'low' | 'stressed';
 
 export interface PlannerItem {
   id: string;
@@ -24,14 +25,15 @@ export interface PlannerItem {
   repeatRule: RepeatRule;
   priority: Priority;
   status: ItemStatus;
-  important?: boolean; // triggers follow-up nudges until reply/done
+  important?: boolean;
   // Type-specific optional metadata
-  location?: string; // for events & functions
-  registrationUrl?: string; // for upcoming event registrations
-  registrationFeeInr?: number; // 0 for free
+  location?: string; // events & functions
+  registrationUrl?: string; // upcoming event registrations
+  registrationFeeInr?: number;
   registrationDone?: boolean;
-  linkedinStage?: LinkedInStage; // for LinkedIn posting pipeline
-  dose?: string; // for medicine
+  linkedinStage?: LinkedInStage; // LinkedIn posting pipeline
+  course?: string; // assignments
+  dose?: string; // medicine
   daysOfWeek?: number[]; // 0 (Sun) .. 6 (Sat)
   createdAt: string;
   updatedAt: string;
@@ -41,7 +43,7 @@ export interface PlannerItem {
 export interface CompletionRecord {
   id: string;
   itemId: string;
-  scheduledFor: string; // ISO date or timestamp key
+  scheduledFor: string;
   action: CompletionAction;
   actedAt: string;
 }
@@ -59,17 +61,43 @@ export interface CaptureItem {
 }
 
 export interface WaterSettings {
-  dailyGoal: number;
+  bottleSizeL: number; // default 1.0 L bottle
+  dailyGoalL: number; // e.g. 3.0 L (3 bottles)
   intervalMinutes: number;
-  startHour: number; // 0-23
-  endHour: number; // 0-23
-  todayCount: number;
-  lastUpdatedDate: string; // YYYY-MM-DD in device timezone
+  startHour: number;
+  endHour: number;
+  todayLiters: number; // tracked in liters (0.5 increments)
+  lastUpdatedDate: string; // YYYY-MM-DD
+}
+
+export interface FitnessState {
+  todaySteps: number;
+  stepGoal: number;
+  lastStepsDate: string; // YYYY-MM-DD
+  runs: RunLog[];
+}
+
+export interface RunLog {
+  id: string;
+  date: string; // ISO string
+  distanceKm: number;
+  durationMinutes: number;
+  notes?: string;
+}
+
+export interface JournalEntry {
+  id: string;
+  date: string; // YYYY-MM-DD
+  mood: JournalMood;
+  title: string;
+  body: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface AppSettings {
-  sleepStartHour: number; // e.g. 23
-  sleepEndHour: number; // e.g. 7
+  sleepStartHour: number;
+  sleepEndHour: number;
   telegramConnected: boolean;
   telegramHandle: string;
   followUpIntervalMinutes: number;
@@ -83,6 +111,8 @@ export interface PlanKaroData {
   completions: CompletionRecord[];
   captures: CaptureItem[];
   water: WaterSettings;
+  fitness: FitnessState;
+  journal: JournalEntry[];
   settings: AppSettings;
 }
 
@@ -92,5 +122,6 @@ export type TabKey =
   | 'events'
   | 'linkedin'
   | 'routine'
+  | 'journal'
   | 'inbox'
   | 'settings';

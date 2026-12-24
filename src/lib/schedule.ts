@@ -145,3 +145,26 @@ export function toDateTimeLocalValue(iso: string): string {
     d.getHours(),
   )}:${pad(d.getMinutes())}`;
 }
+
+/**
+ * Formats running pace as M:SS /km from distance (km) and duration (minutes).
+ */
+export function formatPace(distanceKm: number, durationMinutes: number): string {
+  if (!Number.isFinite(distanceKm) || !Number.isFinite(durationMinutes) || distanceKm <= 0 || durationMinutes <= 0) {
+    return '--:-- /km';
+  }
+  const paceMin = durationMinutes / distanceKm;
+  const mins = Math.floor(paceMin);
+  const secs = Math.round((paceMin - mins) * 60);
+  if (secs === 60) {
+    return `${mins + 1}:00 /km`;
+  }
+  return `${mins}:${String(secs).padStart(2, '0')} /km`;
+}
+
+export function formatSpeedKmh(distanceKm: number, durationMinutes: number): string {
+  if (distanceKm <= 0 || durationMinutes <= 0) return '0.0 km/h';
+  const speed = distanceKm / (durationMinutes / 60);
+  return `${speed.toFixed(1)} km/h`;
+}
+

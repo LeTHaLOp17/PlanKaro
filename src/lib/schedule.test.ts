@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  formatPace,
+  formatSpeedKmh,
   getLocalDateKey,
   getNextOccurrence,
   groupItemsByBucket,
@@ -100,5 +102,18 @@ describe('groupItemsByBucket', () => {
     expect(grouped.overdue.map((i) => i.id)).toEqual(['past']);
     expect(grouped.today.map((i) => i.id)).toEqual(['today']);
     expect(grouped.upcoming.map((i) => i.id)).toEqual(['upcoming']);
+  });
+});
+
+describe('formatPace and formatSpeedKmh', () => {
+  it('computes running pace in M:SS /km', () => {
+    expect(formatPace(5, 25)).toBe('5:00 /km');
+    expect(formatPace(5, 28.5)).toBe('5:42 /km');
+    expect(formatPace(0, 20)).toBe('--:-- /km');
+  });
+
+  it('computes average speed in km/h', () => {
+    expect(formatSpeedKmh(5, 30)).toBe('10.0 km/h');
+    expect(formatSpeedKmh(0, 10)).toBe('0.0 km/h');
   });
 });

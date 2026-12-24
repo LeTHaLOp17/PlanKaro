@@ -3,84 +3,77 @@
 @tailwind utilities;
 
 /* ============================================================================
- * PlanKaro 3-Layer Design Token Architecture
+ * PlanKaro Purple iOS Glass Design System (3-Layer Tokens)
  * Primitive -> Semantic -> Component
  * ============================================================================ */
 
 :root {
-  /* Layer 1: Primitive palette */
-  --pk-slate-0: #ffffff;
-  --pk-slate-50: #f5f7fb;
-  --pk-slate-100: #eef2f8;
-  --pk-slate-200: #dde4ef;
-  --pk-slate-300: #c5d0e1;
-  --pk-slate-400: #8796ad;
-  --pk-slate-500: #5d6c84;
-  --pk-slate-600: #445269;
-  --pk-slate-700: #2e3b52;
-  --pk-slate-800: #1b2538;
-  --pk-slate-900: #111827;
-  --pk-slate-950: #0b1120;
-
-  --pk-indigo-50: #eef2ff;
-  --pk-indigo-500: #4f46e5;
-  --pk-indigo-600: #4338ca;
-  --pk-indigo-700: #3730a3;
-
-  --pk-sky-500: #0284c7;
-  --pk-emerald-500: #059669;
-  --pk-amber-500: #d97706;
-  --pk-rose-500: #e11d48;
-  --pk-violet-500: #7c3aed;
-  --pk-cyan-500: #0891b2;
+  /* Layer 1: Primitive Purple & Neutral Palette */
+  --pk-purple-50: #f5f3ff;
+  --pk-purple-100: #ede9fe;
+  --pk-purple-200: #ddd6fe;
+  --pk-purple-400: #a78bfa;
+  --pk-purple-500: #8b5cf6;
+  --pk-purple-600: #7c3aed;
+  --pk-purple-700: #6d28d9;
+  --pk-fuchsia-500: #c026d3;
 
   /* Layer 2: Semantic tokens (Light mode) */
-  --surface-canvas: var(--pk-slate-50);
-  --surface-card: var(--pk-slate-0);
-  --surface-elevated: var(--pk-slate-0);
-  --surface-subtle: var(--pk-slate-100);
-  --surface-sidebar: #ffffff;
+  --surface-canvas: #f4f1fb;
+  --surface-card: rgba(255, 255, 255, 0.72);
+  --surface-elevated: rgba(255, 255, 255, 0.86);
+  --surface-subtle: rgba(124, 58, 237, 0.08);
+  --surface-sidebar: rgba(255, 255, 255, 0.68);
 
-  --text-primary: var(--pk-slate-900);
-  --text-secondary: var(--pk-slate-600);
-  --text-muted: var(--pk-slate-500);
+  --text-primary: #18102a;
+  --text-secondary: #4a3f66;
+  --text-muted: #6e638a;
 
-  --border-default: var(--pk-slate-200);
-  --border-strong: var(--pk-slate-300);
+  --border-default: rgba(124, 58, 237, 0.14);
+  --border-specular: rgba(255, 255, 255, 0.75);
+  --border-strong: rgba(124, 58, 237, 0.28);
 
-  --accent-primary: var(--pk-indigo-500);
-  --accent-primary-hover: var(--pk-indigo-600);
-  --accent-primary-soft: var(--pk-indigo-50);
+  --accent-primary: var(--pk-purple-600);
+  --accent-primary-hover: var(--pk-purple-700);
+  --accent-primary-soft: rgba(124, 58, 237, 0.12);
 
   /* Layer 3: Component tokens */
-  --radius-card: 20px;
-  --radius-control: 12px;
-  --radius-pill: 9999px;
-  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.08);
-  --shadow-elevated: 0 16px 40px -12px rgba(15, 23, 42, 0.16);
+  --radius-card: 24px;
+  --radius-control: 14px;
+  --shadow-card:
+    0 1px 0 var(--border-specular) inset,
+    0 12px 32px -12px rgba(88, 28, 135, 0.16);
+  --shadow-elevated:
+    0 1px 0 var(--border-specular) inset,
+    0 24px 56px -16px rgba(88, 28, 135, 0.26);
 }
 
 .dark {
   /* Layer 2: Semantic tokens (Dark mode) */
-  --surface-canvas: var(--pk-slate-950);
-  --surface-card: #121a2d;
-  --surface-elevated: #172138;
-  --surface-subtle: #1a2640;
-  --surface-sidebar: #0e1526;
+  --surface-canvas: #0b0716;
+  --surface-card: rgba(28, 18, 48, 0.66);
+  --surface-elevated: rgba(34, 22, 58, 0.84);
+  --surface-subtle: rgba(167, 139, 250, 0.12);
+  --surface-sidebar: rgba(17, 11, 31, 0.76);
 
-  --text-primary: #f1f5f9;
-  --text-secondary: #b6c2d6;
-  --text-muted: #8a9ab5;
+  --text-primary: #f5f3ff;
+  --text-secondary: #cfc5ec;
+  --text-muted: #9a8dbe;
 
-  --border-default: rgba(148, 163, 184, 0.16);
-  --border-strong: rgba(148, 163, 184, 0.28);
+  --border-default: rgba(167, 139, 250, 0.2);
+  --border-specular: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(167, 139, 250, 0.36);
 
-  --accent-primary: #6366f1;
-  --accent-primary-hover: #818cf8;
-  --accent-primary-soft: rgba(99, 102, 241, 0.16);
+  --accent-primary: #8b5cf6;
+  --accent-primary-hover: #a78bfa;
+  --accent-primary-soft: rgba(139, 92, 246, 0.2);
 
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 10px 28px -14px rgba(0, 0, 0, 0.6);
-  --shadow-elevated: 0 20px 50px -12px rgba(0, 0, 0, 0.75);
+  --shadow-card:
+    0 1px 0 var(--border-specular) inset,
+    0 16px 36px -14px rgba(0, 0, 0, 0.65);
+  --shadow-elevated:
+    0 1px 0 var(--border-specular) inset,
+    0 28px 64px -16px rgba(0, 0, 0, 0.8);
 }
 
 @layer base {
@@ -88,10 +81,25 @@
   body {
     height: 100%;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
-    background-color: var(--surface-canvas);
     color: var(--text-primary);
+    background-color: var(--surface-canvas);
+    background-image:
+      radial-gradient(at 8% 6%, rgba(139, 92, 246, 0.22) 0px, transparent 48%),
+      radial-gradient(at 92% 10%, rgba(192, 38, 211, 0.16) 0px, transparent 44%),
+      radial-gradient(at 78% 88%, rgba(124, 58, 237, 0.18) 0px, transparent 50%),
+      radial-gradient(at 15% 86%, rgba(99, 102, 241, 0.14) 0px, transparent 48%);
+    background-attachment: fixed;
     overscroll-behavior-y: contain;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  .dark body,
+  html.dark body {
+    background-image:
+      radial-gradient(at 8% 6%, rgba(124, 58, 237, 0.34) 0px, transparent 48%),
+      radial-gradient(at 92% 10%, rgba(192, 38, 211, 0.22) 0px, transparent 44%),
+      radial-gradient(at 80% 90%, rgba(109, 40, 217, 0.28) 0px, transparent 50%),
+      radial-gradient(at 14% 85%, rgba(67, 56, 202, 0.2) 0px, transparent 46%);
   }
 
   h1,
@@ -102,23 +110,31 @@
     letter-spacing: -0.02em;
   }
 
-  button,
-  a,
-  input,
-  select,
-  textarea {
-    &:focus-visible {
-      outline: 2px solid var(--accent-primary);
-      outline-offset: 2px;
-    }
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
   }
 }
 
+/* iOS Frosted Glass Surface */
 .pk-card {
   background-color: var(--surface-card);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+}
+
+.pk-glass-bar {
+  background-color: var(--surface-sidebar);
+  border-color: var(--border-default);
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
 }
 
 .pk-subtle {
@@ -150,7 +166,6 @@
   scrollbar-width: none;
 }
 
-/* Intentional page & card transitions (disabled cleanly when reduced-motion is preferred) */
 @keyframes pk-page-in {
   from {
     opacity: 0;
@@ -188,8 +203,7 @@
   }
 }
 
-/* Subtle dot-grid backdrop for hero banners (React Bits style) */
 .pk-hero-grid {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.18) 1px, transparent 1px);
   background-size: 18px 18px;
 }

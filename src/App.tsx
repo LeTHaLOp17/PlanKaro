@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Clock, Inbox, Plus, RotateCcw, Settings } from 'lucide-react';
+import { Calendar, Clock, Inbox, Plus, RotateCcw, Settings } from 'lucide-react';
 import { BottomNav } from './components/BottomNav';
 import { QuickAddSheet } from './components/QuickAddSheet';
 import { Sidebar } from './components/Sidebar';
@@ -8,6 +8,7 @@ import { loadData, saveData } from './lib/storage';
 import { CalendarPage } from './pages/CalendarPage';
 import { EventsPage } from './pages/EventsPage';
 import { InboxPage } from './pages/InboxPage';
+import { JournalPage } from './pages/JournalPage';
 import { LinkedInPage } from './pages/LinkedInPage';
 import { RoutinePage } from './pages/RoutinePage';
 import { SettingsPage } from './pages/SettingsPage';
@@ -16,9 +17,11 @@ import type {
   AppSettings,
   CaptureItem,
   ItemType,
+  JournalEntry,
   LinkedInStage,
   PlanKaroData,
   PlannerItem,
+  RunLog,
   TabKey,
 } from './types';
 
@@ -28,6 +31,7 @@ const VALID_TABS: TabKey[] = [
   'events',
   'linkedin',
   'routine',
+  'journal',
   'inbox',
   'settings',
 ];
@@ -64,7 +68,6 @@ export default function App() {
     saveData(data);
   }, [data]);
 
-  // Apply light/dark/system theme
   useEffect(() => {
     const root = document.documentElement;
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
@@ -80,7 +83,6 @@ export default function App() {
     return () => mq.removeEventListener('change', apply);
   }, [data.settings.theme]);
 
-  // Cmd/Ctrl+K shortcut for Quick Add
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -116,12 +118,7 @@ export default function App() {
   const linkedinActiveCount = activeItems.filter((i) => i.type === 'linkedin').length;
   const inboxCount = data.captures.filter((c) => c.status === 'inbox').length;
 
-  const openQuickAdd = (
-    type: ItemType = 'task',
-    title = '',
-    notes = '',
-    dueAt?: string,
-  ) => {
+  const openQuickAdd = (type: ItemType = 'task', title = '', notes = '', dueAt?: string) => {
     setQuickAddType(type);
     setQuickAddTitle(title);
     setQuickAddNotes(notes);
@@ -178,7 +175,7 @@ export default function App() {
       ].slice(0, 200),
     }));
 
-    showUndo(nextDate ? `Done. Next occurrence scheduled.` : `"${target.title}" done.`, prevSnapshot);
+    showUndo(nextDate ? 'Done. Next occurrence scheduled.' : `"${target.title}" done.`, prevSnapshot);
   };
 
   const handleSnooze = (id: string, minutes = 10) => {
@@ -242,38 +239,87 @@ export default function App() {
     }));
   };
 
-  const handleWaterAdd = () => {
+  // 1L Bottle water tracking
+  const handleAddWater = (liters: number) => {
+    const todayKey = getLocalDateKey();
+    setData((prev) => {
+      const current = prev.water.lastUpdatedDate === todayKey ? prev.water.todayLiters : 0;
+      const next = Math.max(0, Math.round((current + liters) * 10) / 10);
+      return {
+        ...prev,
+        water: { ...prev.water, todayLiters: next, lastUpdatedDate: todayKey },
+      };
+    });
+  };
+
+  const handleResetWater = () => {
+    setData((prev) => ({
+      ...prev,
+      water: { ...prev.water, todayLiters: 0, lastUpdatedDate: getLocalDateKey() },
+    }));
+  };
+
+  // Walking steps & Running logs
+  const handleAddSteps = (steps: number) => {
     const todayKey = getLocalDateKey();
     setData((prev) => ({
       ...prev,
-      water: {
-        ...prev.water,
-        todayCount: prev.water.lastUpdatedDate === todayKey ? prev.water.todayCount + 1 : 1,
-        lastUpdatedDate: todayKey,
+      fitness: {
+        ...prev.fitness,
+        todaySteps:
+          (prev.fitness.lastStepsDate === todayKey ? prev.fitness.todaySteps : 0) + steps,
+        lastStepsDate: todayKey,
       },
     }));
   };
 
-  const handleWaterRemove = () => {
-    const todayKey = getLocalDateKey();
+  const handleSetSteps = (steps: number) => {
     setData((prev) => ({
       ...prev,
-      water: {
-        ...prev.water,
-        todayCount:
-          prev.water.lastUpdatedDate === todayKey ? Math.max(0, prev.water.todayCount - 1) : 0,
-        lastUpdatedDate: todayKey,
+      fitness: {
+        ...prev.fitness,
+        todaySteps: Math.max(0, steps),
+        lastStepsDate: getLocalDateKey(),
       },
     }));
   };
 
-  const handleWaterReset = () => {
+  const handleAddRun = (run: Omit<RunLog, 'id'>) => {
     setData((prev) => ({
       ...prev,
-      water: { ...prev.water, todayCount: 0, lastUpdatedDate: getLocalDateKey() },
+      fitness: {
+        ...prev.fitness,
+        runs: [{ ...run, id: crypto.randomUUID() }, ...prev.fitness.runs],
+      },
     }));
   };
 
+  const handleDeleteRun = (id: string) => {
+    setData((prev) => ({
+      ...prev,
+      fitness: { ...prev.fitness, runs: prev.fitness.runs.filter((r) => r.id !== id) },
+    }));
+  };
+
+  // Journal entries
+  const handleAddJournalEntry = (
+    entry: Omit<JournalEntry, 'id' | 'createdAt' | 'updatedAt'>,
+  ) => {
+    const nowIso = new Date().toISOString();
+    setData((prev) => ({
+      ...prev,
+      journal: [
+        { ...entry, id: crypto.randomUUID(), createdAt: nowIso, updatedAt: nowIso },
+        ...prev.journal,
+      ],
+    }));
+  };
+
+  const handleDeleteJournalEntry = (id: string) => {
+    setData((prev) => ({ ...prev, journal: prev.journal.filter((j) => j.id !== id) }));
+  };
+
+  // Inbox captures
   const handleAddCapture = (text: string, url?: string) => {
     const isReel = Boolean(url?.includes('instagram.com') || text.toLowerCase().includes('reel'));
     const newCapture: CaptureItem = {
@@ -313,7 +359,6 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen w-full">
-      {/* Desktop persistent sidebar */}
       <Sidebar
         active={tab}
         inboxCount={inboxCount}
@@ -323,16 +368,15 @@ export default function App() {
         onQuickAdd={() => openQuickAdd('task')}
       />
 
-      {/* Main area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Mobile top header */}
-        <header className="safe-top sticky top-0 z-20 flex items-center justify-between border-b border-slate-200/70 bg-white/85 px-4 pb-3 backdrop-blur-xl dark:border-slate-800/80 dark:bg-[#0b1120]/85 lg:hidden">
+        {/* Mobile iOS glass top header */}
+        <header className="pk-glass-bar safe-top sticky top-0 z-20 flex items-center justify-between border-b px-4 pb-3 lg:hidden">
           <button
             type="button"
             onClick={() => navigate('aaj')}
             className="flex items-center gap-2.5 text-left"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-purple-600 to-fuchsia-600 text-white shadow-sm">
               <Clock className="h-4 w-4 stroke-[2.4]" />
             </span>
             <span className="font-display text-lg font-extrabold tracking-tight">PlanKaro</span>
@@ -341,11 +385,23 @@ export default function App() {
           <div className="flex items-center gap-1.5">
             <button
               type="button"
+              onClick={() => navigate('calendar')}
+              aria-label="Open Calendar"
+              className={`flex h-10 w-10 items-center justify-center rounded-xl ${
+                tab === 'calendar'
+                  ? 'bg-purple-600/20 text-purple-700 dark:text-purple-200'
+                  : 'pk-subtle text-slate-600 dark:text-slate-300'
+              }`}
+            >
+              <Calendar className="h-5 w-5" />
+            </button>
+            <button
+              type="button"
               onClick={() => navigate('inbox')}
               aria-label="Open Inbox"
-              className={`relative flex h-10 w-10 items-center justify-center rounded-xl transition-colors ${
+              className={`relative flex h-10 w-10 items-center justify-center rounded-xl ${
                 tab === 'inbox'
-                  ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                  ? 'bg-purple-600/20 text-purple-700 dark:text-purple-200'
                   : 'pk-subtle text-slate-600 dark:text-slate-300'
               }`}
             >
@@ -360,9 +416,9 @@ export default function App() {
               type="button"
               onClick={() => navigate('settings')}
               aria-label="Open Settings"
-              className={`flex h-10 w-10 items-center justify-center rounded-xl transition-colors ${
+              className={`flex h-10 w-10 items-center justify-center rounded-xl ${
                 tab === 'settings'
-                  ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                  ? 'bg-purple-600/20 text-purple-700 dark:text-purple-200'
                   : 'pk-subtle text-slate-600 dark:text-slate-300'
               }`}
             >
@@ -371,7 +427,6 @@ export default function App() {
           </div>
         </header>
 
-        {/* Page container */}
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8">
           {tab === 'aaj' && (
             <TodayPage
@@ -381,7 +436,7 @@ export default function App() {
               linkedinActiveCount={linkedinActiveCount}
               onNavigate={navigate}
               onQuickAdd={(t) => openQuickAdd(t)}
-              onWaterAdd={handleWaterAdd}
+              onAddWater={handleAddWater}
               onDone={handleDone}
               onSnooze={handleSnooze}
               onDelete={handleDelete}
@@ -428,13 +483,25 @@ export default function App() {
             <RoutinePage
               items={data.items}
               water={data.water}
-              onWaterAdd={handleWaterAdd}
-              onWaterRemove={handleWaterRemove}
-              onWaterReset={handleWaterReset}
+              fitness={data.fitness}
+              onAddWater={handleAddWater}
+              onResetWater={handleResetWater}
+              onAddSteps={handleAddSteps}
+              onSetSteps={handleSetSteps}
+              onAddRun={handleAddRun}
+              onDeleteRun={handleDeleteRun}
               onQuickAdd={(t) => openQuickAdd(t)}
               onDone={handleDone}
               onSnooze={handleSnooze}
               onDelete={handleDelete}
+            />
+          )}
+
+          {tab === 'journal' && (
+            <JournalPage
+              entries={data.journal}
+              onAddEntry={handleAddJournalEntry}
+              onDeleteEntry={handleDeleteJournalEntry}
             />
           )}
 
@@ -457,14 +524,13 @@ export default function App() {
         </main>
       </div>
 
-      {/* Undo toast */}
       {undoState && (
-        <div className="fixed bottom-24 left-1/2 z-40 flex w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 items-center justify-between rounded-2xl bg-slate-900 px-4 py-3 text-xs font-medium text-white shadow-2xl dark:bg-slate-100 dark:text-slate-900 lg:bottom-6">
+        <div className="fixed bottom-24 left-1/2 z-40 flex w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 items-center justify-between rounded-2xl bg-slate-900/95 px-4 py-3 text-xs font-medium text-white shadow-2xl backdrop-blur-md dark:bg-purple-100 dark:text-slate-900 lg:bottom-6">
           <span className="truncate pr-3">{undoState.label}</span>
           <button
             type="button"
             onClick={handleUndo}
-            className="inline-flex shrink-0 items-center gap-1 font-bold text-indigo-400 dark:text-indigo-600"
+            className="inline-flex shrink-0 items-center gap-1 font-bold text-purple-300 dark:text-purple-700"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Undo
@@ -472,7 +538,6 @@ export default function App() {
         </div>
       )}
 
-      {/* Mobile Floating Quick Add button */}
       <button
         type="button"
         onClick={() =>
@@ -487,7 +552,7 @@ export default function App() {
           )
         }
         aria-label="Quick Add"
-        className="fixed bottom-20 right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-indigo-600 text-white shadow-xl shadow-indigo-600/35 transition-transform active:scale-95 hover:bg-indigo-700 lg:hidden"
+        className="fixed bottom-20 right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-purple-600 to-fuchsia-600 text-white shadow-xl shadow-purple-700/40 transition-transform active:scale-95 hover:opacity-95 lg:hidden"
       >
         <Plus className="h-6 w-6 stroke-[2.5]" />
       </button>

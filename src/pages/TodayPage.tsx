@@ -1,16 +1,17 @@
 import {
+  Activity,
   ArrowUpRight,
+  BookText,
   CalendarDays,
   CheckCircle2,
   Droplets,
-  Linkedin,
+  Footprints,
   Plus,
-  Send,
   Sparkles,
 } from 'lucide-react';
 import { ItemCard } from '../components/ItemCard';
 import { SpotlightCard } from '../components/SpotlightCard';
-import type { GroupedItems } from '../lib/schedule';
+import { formatPace, type GroupedItems } from '../lib/schedule';
 import type { ItemType, PlanKaroData, PlannerItem, TabKey } from '../types';
 
 interface TodayPageProps {
@@ -20,7 +21,7 @@ interface TodayPageProps {
   linkedinActiveCount: number;
   onNavigate: (tab: TabKey) => void;
   onQuickAdd: (type?: ItemType) => void;
-  onWaterAdd: () => void;
+  onAddWater: (liters: number) => void;
   onDone: (id: string) => void;
   onSnooze: (id: string, minutes?: number) => void;
   onDelete: (id: string) => void;
@@ -35,7 +36,7 @@ export function TodayPage({
   linkedinActiveCount,
   onNavigate,
   onQuickAdd,
-  onWaterAdd,
+  onAddWater,
   onDone,
   onSnooze,
   onDelete,
@@ -57,8 +58,13 @@ export function TodayPage({
   const progressPct = totalToday > 0 ? Math.round((completedToday / totalToday) * 100) : 100;
   const waterPct = Math.min(
     100,
-    Math.round((data.water.todayCount / Math.max(1, data.water.dailyGoal)) * 100),
+    Math.round((data.water.todayLiters / Math.max(0.5, data.water.dailyGoalL)) * 100),
   );
+  const stepsPct = Math.min(
+    100,
+    Math.round((data.fitness.todaySteps / Math.max(1, data.fitness.stepGoal)) * 100),
+  );
+  const latestRun = data.fitness.runs[0];
 
   const renderList = (items: PlannerItem[], isOverdue = false) =>
     items.map((item) => (
@@ -76,47 +82,46 @@ export function TodayPage({
 
   return (
     <div className="animate-page-in space-y-6">
-      {/* Hero Banner with React Bits dot-grid texture */}
-      <section className="relative overflow-hidden rounded-[26px] bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-900 p-6 text-white shadow-xl shadow-indigo-950/20">
-        <div className="pk-hero-grid pointer-events-none absolute inset-0 opacity-40" />
+      {/* Purple iOS Glass Hero Banner */}
+      <section className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-purple-600 via-violet-700 to-fuchsia-700 p-6 text-white shadow-2xl shadow-purple-950/30">
+        <div className="pk-hero-grid pointer-events-none absolute inset-0 opacity-35" />
         <div className="relative z-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-indigo-100 backdrop-blur">
+            <p className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-purple-100 backdrop-blur-md">
               <Sparkles className="h-3 w-3" aria-hidden="true" />
               {dateLabel}
             </p>
             <h1 className="mt-3 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
               {greeting}, PlanKaro
             </h1>
-            <p className="mt-1 max-w-md text-sm text-indigo-100/90">
+            <p className="mt-1 max-w-md text-sm text-purple-100/90">
               {grouped.overdue.length > 0
                 ? `${grouped.overdue.length} overdue and ${grouped.today.length} planned for today.`
                 : grouped.today.length > 0
-                  ? `${grouped.today.length} focused items scheduled for today.`
-                  : 'Clear schedule — great time to plan events or draft a LinkedIn post.'}
+                  ? `${grouped.today.length} focused items scheduled · ${eventsCount} events · ${linkedinActiveCount} posts.`
+                  : 'All clear — great time to run, write your journal, or plan a post.'}
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => onQuickAdd('task')}
-                className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-white px-4 text-xs font-bold text-indigo-700 shadow-sm transition-colors hover:bg-indigo-50"
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-white px-4 text-xs font-bold text-purple-700 shadow-sm hover:bg-purple-50"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 Quick Add
               </button>
               <button
                 type="button"
-                onClick={onWaterAdd}
-                className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-white/15 px-4 text-xs font-semibold text-white backdrop-blur transition-colors hover:bg-white/25"
+                onClick={() => onAddWater(1)}
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-white/25 bg-white/15 px-4 text-xs font-semibold text-white backdrop-blur-md hover:bg-white/25"
               >
                 <Droplets className="h-4 w-4" aria-hidden="true" />
-                +1 Glass ({data.water.todayCount}/{data.water.dailyGoal})
+                +1L Bottle ({data.water.todayLiters.toFixed(1)}/{data.water.dailyGoalL.toFixed(1)}L)
               </button>
             </div>
           </div>
 
-          {/* Crisp SVG progress ring */}
-          <div className="flex items-center gap-4 self-start rounded-2xl bg-white/10 p-4 backdrop-blur sm:self-center">
+          <div className="flex items-center gap-4 self-start rounded-2xl border border-white/20 bg-white/10 p-4 backdrop-blur-md sm:self-center">
             <div className="relative h-16 w-16 shrink-0">
               <svg viewBox="0 0 36 36" className="h-16 w-16 -rotate-90">
                 <circle
@@ -132,7 +137,7 @@ export function TodayPage({
                   cy="18"
                   r="15.5"
                   fill="none"
-                  stroke="#34d399"
+                  stroke="#e9d5ff"
                   strokeWidth="3.2"
                   strokeLinecap="round"
                   strokeDasharray={`${(progressPct / 100) * 97.4} 97.4`}
@@ -143,7 +148,7 @@ export function TodayPage({
               </span>
             </div>
             <div>
-              <p className="text-xs font-semibold text-indigo-100">Today</p>
+              <p className="text-xs font-semibold text-purple-100">Today</p>
               <p className="text-sm font-bold">
                 {completedToday} of {totalToday || 0} done
               </p>
@@ -154,84 +159,90 @@ export function TodayPage({
 
       {/* Bento KPI grid */}
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <SpotlightCard className="p-4">
-          <button
-            type="button"
-            onClick={() => onNavigate('events')}
-            className="flex w-full flex-col text-left"
-          >
-            <div className="flex items-center justify-between">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-100 text-violet-600 dark:bg-violet-950/60 dark:text-violet-400">
-                <CalendarDays className="h-4 w-4" />
-              </span>
-              <ArrowUpRight className="h-4 w-4 text-slate-400" />
-            </div>
-            <p className="mt-3 font-display text-2xl font-extrabold">{eventsCount}</p>
-            <p className="text-xs font-medium pk-text-muted">Events &amp; Regs</p>
-          </button>
-        </SpotlightCard>
-
-        <SpotlightCard className="p-4">
-          <button
-            type="button"
-            onClick={() => onNavigate('linkedin')}
-            className="flex w-full flex-col text-left"
-          >
-            <div className="flex items-center justify-between">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-100 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400">
-                <Linkedin className="h-4 w-4" />
-              </span>
-              <ArrowUpRight className="h-4 w-4 text-slate-400" />
-            </div>
-            <p className="mt-3 font-display text-2xl font-extrabold">{linkedinActiveCount}</p>
-            <p className="text-xs font-medium pk-text-muted">LinkedIn Queue</p>
-          </button>
-        </SpotlightCard>
-
-        <SpotlightCard className="p-4">
+        <SpotlightCard className="p-4" spotlightColor="rgba(139, 92, 246, 0.2)">
           <button
             type="button"
             onClick={() => onNavigate('routine')}
             className="flex w-full flex-col text-left"
           >
             <div className="flex items-center justify-between">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-100 text-cyan-600 dark:bg-cyan-950/60 dark:text-cyan-400">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-100 text-purple-600 dark:bg-purple-950/60 dark:text-purple-300">
                 <Droplets className="h-4 w-4" />
               </span>
-              <span className="text-xs font-bold text-cyan-600 dark:text-cyan-400">{waterPct}%</span>
+              <span className="text-xs font-bold text-purple-600 dark:text-purple-300">
+                {waterPct}%
+              </span>
             </div>
             <p className="mt-3 font-display text-2xl font-extrabold">
-              {data.water.todayCount}/{data.water.dailyGoal}
+              {data.water.todayLiters.toFixed(1)}L
             </p>
-            <p className="text-xs font-medium pk-text-muted">Water Glasses</p>
+            <p className="text-xs font-medium pk-text-muted">
+              of {data.water.dailyGoalL.toFixed(1)}L (1L bottles)
+            </p>
           </button>
         </SpotlightCard>
 
-        <SpotlightCard className="p-4">
+        <SpotlightCard className="p-4" spotlightColor="rgba(192, 38, 211, 0.18)">
           <button
             type="button"
-            onClick={() => onNavigate('settings')}
+            onClick={() => onNavigate('routine')}
             className="flex w-full flex-col text-left"
           >
             <div className="flex items-center justify-between">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400">
-                <Send className="h-4 w-4" />
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-fuchsia-100 text-fuchsia-600 dark:bg-fuchsia-950/60 dark:text-fuchsia-300">
+                <Footprints className="h-4 w-4" />
               </span>
-              <span
-                className={`h-2.5 w-2.5 rounded-full ${
-                  data.settings.telegramHandle ? 'bg-emerald-500' : 'bg-amber-400'
-                }`}
-              />
+              <span className="text-xs font-bold text-fuchsia-600 dark:text-fuchsia-300">
+                {stepsPct}%
+              </span>
             </div>
-            <p className="mt-3 font-display text-lg font-extrabold leading-tight">
-              {data.settings.telegramHandle ? 'Connected' : 'Bot Ready'}
+            <p className="mt-3 font-display text-2xl font-extrabold">
+              {data.fitness.todaySteps.toLocaleString('en-IN')}
             </p>
-            <p className="text-xs font-medium pk-text-muted">Telegram Alerts</p>
+            <p className="text-xs font-medium pk-text-muted">Walking Steps</p>
+          </button>
+        </SpotlightCard>
+
+        <SpotlightCard className="p-4" spotlightColor="rgba(124, 58, 237, 0.2)">
+          <button
+            type="button"
+            onClick={() => onNavigate('routine')}
+            className="flex w-full flex-col text-left"
+          >
+            <div className="flex items-center justify-between">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-100 text-violet-600 dark:bg-violet-950/60 dark:text-violet-300">
+                <Activity className="h-4 w-4" />
+              </span>
+              <ArrowUpRight className="h-4 w-4 text-slate-400" />
+            </div>
+            <p className="mt-3 font-display text-xl font-extrabold">
+              {latestRun ? formatPace(latestRun.distanceKm, latestRun.durationMinutes) : 'No run'}
+            </p>
+            <p className="text-xs font-medium pk-text-muted">
+              {latestRun ? `Last: ${latestRun.distanceKm} km` : 'Log a run'}
+            </p>
+          </button>
+        </SpotlightCard>
+
+        <SpotlightCard className="p-4" spotlightColor="rgba(168, 85, 247, 0.2)">
+          <button
+            type="button"
+            onClick={() => onNavigate('journal')}
+            className="flex w-full flex-col text-left"
+          >
+            <div className="flex items-center justify-between">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300">
+                <BookText className="h-4 w-4" />
+              </span>
+              <ArrowUpRight className="h-4 w-4 text-slate-400" />
+            </div>
+            <p className="mt-3 font-display text-2xl font-extrabold">{data.journal.length}</p>
+            <p className="text-xs font-medium pk-text-muted">Journal Entries</p>
           </button>
         </SpotlightCard>
       </section>
 
-      {/* Main two-column agenda on desktop */}
+      {/* Main agenda */}
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-5 lg:col-span-2">
           {grouped.overdue.length > 0 && (
@@ -244,28 +255,18 @@ export function TodayPage({
           )}
 
           <section className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xs font-bold uppercase tracking-wider pk-text-muted">
-                Today&apos;s Focus ({grouped.today.length})
-              </h2>
-            </div>
+            <h2 className="text-xs font-bold uppercase tracking-wider pk-text-muted">
+              Today&apos;s Focus ({grouped.today.length})
+            </h2>
             {grouped.today.length === 0 ? (
               <div className="pk-card flex flex-col items-center p-8 text-center">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-purple-100 text-purple-600 dark:bg-purple-950/60 dark:text-purple-300">
                   <CheckCircle2 className="h-6 w-6" />
                 </span>
                 <p className="mt-3 font-display text-base font-bold">Everything clear for today</p>
                 <p className="mt-1 text-xs pk-text-muted">
-                  Add a task, event registration, or LinkedIn post idea to keep momentum.
+                  Add an assignment, event registration, or LinkedIn post idea.
                 </p>
-                <button
-                  type="button"
-                  onClick={() => onQuickAdd('task')}
-                  className="mt-4 inline-flex h-10 items-center gap-1.5 rounded-xl bg-indigo-600 px-4 text-xs font-semibold text-white hover:bg-indigo-700"
-                >
-                  <Plus className="h-4 w-4" />
-                  Add first item
-                </button>
               </div>
             ) : (
               <div className="space-y-2.5">{renderList(grouped.today)}</div>
@@ -273,7 +274,6 @@ export function TodayPage({
           </section>
         </div>
 
-        {/* Upcoming rail */}
         <aside className="space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="text-xs font-bold uppercase tracking-wider pk-text-muted">
@@ -282,9 +282,10 @@ export function TodayPage({
             <button
               type="button"
               onClick={() => onNavigate('calendar')}
-              className="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-purple-600 hover:underline dark:text-purple-400"
             >
-              Open Calendar
+              <CalendarDays className="h-3.5 w-3.5" />
+              Calendar
             </button>
           </div>
           {grouped.upcoming.length === 0 ? (

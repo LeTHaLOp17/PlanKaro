@@ -1,4 +1,5 @@
 import {
+  BookText,
   Calendar,
   CalendarHeart,
   Clock,
@@ -38,18 +39,15 @@ export function Sidebar({
     { key: 'calendar', label: 'Calendar', icon: Calendar },
     { key: 'events', label: 'Events & Regs', icon: CalendarHeart, badge: eventsCount },
     { key: 'linkedin', label: 'LinkedIn Studio', icon: Linkedin, badge: linkedinCount },
-    { key: 'routine', label: 'Routine & Health', icon: Dumbbell },
+    { key: 'routine', label: 'Fitness & Routine', icon: Dumbbell },
+    { key: 'journal', label: 'Daily Journal', icon: BookText },
     { key: 'inbox', label: 'Reels & Inbox', icon: Inbox, badge: inboxCount },
   ];
 
   return (
-    <aside
-      style={{ backgroundColor: 'var(--surface-sidebar)', borderColor: 'var(--border-default)' }}
-      className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r p-4 lg:flex"
-    >
-      {/* Brand mark */}
+    <aside className="pk-glass-bar sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r p-4 lg:flex">
       <div className="mb-6 flex items-center gap-3 px-2 pt-1">
-        <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-md shadow-indigo-600/25">
+        <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-600 to-fuchsia-600 text-white shadow-lg shadow-purple-600/30">
           <Clock className="h-5 w-5 stroke-[2.3]" aria-hidden="true" />
         </div>
         <div>
@@ -61,7 +59,7 @@ export function Sidebar({
       <button
         type="button"
         onClick={onQuickAdd}
-        className="mb-5 flex h-11 w-full items-center justify-center gap-2 rounded-2xl bg-indigo-600 text-sm font-bold text-white shadow-md shadow-indigo-600/20 transition-colors hover:bg-indigo-700"
+        className="mb-5 flex h-11 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-purple-600 to-fuchsia-600 text-sm font-bold text-white shadow-lg shadow-purple-600/25 transition-opacity hover:opacity-95"
       >
         <Plus className="h-4 w-4 stroke-[2.5]" />
         Quick Add
@@ -79,8 +77,8 @@ export function Sidebar({
               aria-current={isActive ? 'page' : undefined}
               className={`flex h-11 w-full items-center justify-between rounded-xl px-3 text-[13px] font-semibold transition-colors ${
                 isActive
-                  ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-white'
+                  ? 'bg-purple-600/15 text-purple-700 ring-1 ring-inset ring-purple-500/20 dark:bg-purple-500/20 dark:text-purple-200 dark:ring-purple-400/25'
+                  : 'text-slate-600 hover:bg-purple-500/10 hover:text-purple-900 dark:text-slate-300 dark:hover:text-white'
               }`}
             >
               <span className="flex items-center gap-3">
@@ -93,8 +91,8 @@ export function Sidebar({
                     key === 'inbox'
                       ? 'bg-rose-500 text-white'
                       : isActive
-                        ? 'bg-indigo-200/80 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200'
-                        : 'bg-slate-200/80 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                        ? 'bg-purple-600 text-white'
+                        : 'bg-purple-100 text-purple-700 dark:bg-purple-950/70 dark:text-purple-300'
                   }`}
                 >
                   {badge}
@@ -112,8 +110,8 @@ export function Sidebar({
           aria-current={active === 'settings' ? 'page' : undefined}
           className={`flex h-11 w-full items-center gap-3 rounded-xl px-3 text-[13px] font-semibold transition-colors ${
             active === 'settings'
-              ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
-              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-white'
+              ? 'bg-purple-600/15 text-purple-700 dark:bg-purple-500/20 dark:text-purple-200'
+              : 'text-slate-600 hover:bg-purple-500/10 hover:text-purple-900 dark:text-slate-300 dark:hover:text-white'
           }`}
         >
           <Settings className="h-[18px] w-[18px]" />

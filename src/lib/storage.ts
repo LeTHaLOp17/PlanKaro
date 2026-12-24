@@ -1,11 +1,41 @@
-import type { PlanKaroData, PlannerItem } from '../types';
+import type { FitnessState, PlanKaroData, PlannerItem, WaterSettings } from '../types';
 import { getLocalDateKey, quickChipDate } from './schedule';
 
 const STORAGE_KEY = 'plankaro_data_v1';
 
+function defaultWater(todayKey: string): WaterSettings {
+  return {
+    bottleSizeL: 1.0,
+    dailyGoalL: 3.0,
+    intervalMinutes: 120,
+    startHour: 8,
+    endHour: 22,
+    todayLiters: 1.0,
+    lastUpdatedDate: todayKey,
+  };
+}
+
+function defaultFitness(todayKey: string, isoNow: string): FitnessState {
+  return {
+    todaySteps: 4850,
+    stepGoal: 10000,
+    lastStepsDate: todayKey,
+    runs: [
+      {
+        id: crypto.randomUUID(),
+        date: isoNow,
+        distanceKm: 5.0,
+        durationMinutes: 28.5,
+        notes: 'Morning easy pace run',
+      },
+    ],
+  };
+}
+
 function createSeedData(): PlanKaroData {
   const now = new Date();
   const isoNow = now.toISOString();
+  const todayKey = getLocalDateKey(now);
   const evening = quickChipDate('aaj_shaam', now).toISOString();
   const tomorrowMorning = quickChipDate('kal_subah', now).toISOString();
   const inThreeDays = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000);
@@ -41,6 +71,20 @@ function createSeedData(): PlanKaroData {
     },
     {
       id: crypto.randomUUID(),
+      type: 'assignment',
+      title: 'Data Structures Lab Assignment',
+      course: 'DSA',
+      notes: 'Submit PDF with complexity analysis before 5 PM.',
+      dueAt: tomorrowMorning,
+      repeatRule: 'none',
+      priority: 'high',
+      status: 'active',
+      important: true,
+      createdAt: isoNow,
+      updatedAt: isoNow,
+    },
+    {
+      id: crypto.randomUUID(),
       type: 'event',
       title: 'Family Function / College Fest Prep',
       notes: 'Outfit aur travel timing confirm karni hai.',
@@ -68,7 +112,7 @@ function createSeedData(): PlanKaroData {
   ];
 
   return {
-    version: 1,
+    version: 2,
     items,
     completions: [],
     captures: [
@@ -83,14 +127,19 @@ function createSeedData(): PlanKaroData {
         createdAt: isoNow,
       },
     ],
-    water: {
-      dailyGoal: 8,
-      intervalMinutes: 120,
-      startHour: 8,
-      endHour: 22,
-      todayCount: 2,
-      lastUpdatedDate: getLocalDateKey(now),
-    },
+    water: defaultWater(todayKey),
+    fitness: defaultFitness(todayKey, isoNow),
+    journal: [
+      {
+        id: crypto.randomUUID(),
+        date: todayKey,
+        mood: 'good',
+        title: 'Started building PlanKaro',
+        body: 'Decided to track 1L bottles, walking steps, running pace, assignments, and LinkedIn posts all in one place.',
+        createdAt: isoNow,
+        updatedAt: isoNow,
+      },
+    ],
     settings: {
       sleepStartHour: 23,
       sleepEndHour: 7,
@@ -111,13 +160,54 @@ export function loadData(): PlanKaroData {
       saveData(seeded);
       return seeded;
     }
-    const parsed = JSON.parse(raw) as PlanKaroData;
+    const parsed = JSON.parse(raw) as Partial<PlanKaroData> & {
+      water?: Partial<WaterSettings> & { todayCount?: number; dailyGoal?: number };
+    };
     const todayKey = getLocalDateKey();
-    if (parsed.water && parsed.water.lastUpdatedDate !== todayKey) {
-      parsed.water.todayCount = 0;
-      parsed.water.lastUpdatedDate = todayKey;
-    }
-    return parsed;
+    const isoNow = new Date().toISOString();
+
+    // Migrate v1 glass-based water state cleanly to 1L bottles
+    const water: WaterSettings = {
+      bottleSizeL: parsed.water?.bottleSizeL ?? 1.0,
+      dailyGoalL: parsed.water?.dailyGoalL ?? 3.0,
+      intervalMinutes: parsed.water?.intervalMinutes ?? 120,
+      startHour: parsed.water?.startHour ?? 8,
+      endHour: parsed.water?.endHour ?? 22,
+      todayLiters:
+        parsed.water?.lastUpdatedDate === todayKey
+          ? (parsed.water?.todayLiters ?? 0)
+          : 0,
+      lastUpdatedDate: todayKey,
+    };
+
+    const fitness: FitnessState = parsed.fitness
+      ? {
+          ...parsed.fitness,
+          todaySteps:
+            parsed.fitness.lastStepsDate === todayKey ? parsed.fitness.todaySteps : 0,
+          lastStepsDate: todayKey,
+          runs: Array.isArray(parsed.fitness.runs) ? parsed.fitness.runs : [],
+        }
+      : defaultFitness(todayKey, isoNow);
+
+    return {
+      version: 2,
+      items: Array.isArray(parsed.items) ? parsed.items : [],
+      completions: Array.isArray(parsed.completions) ? parsed.completions : [],
+      captures: Array.isArray(parsed.captures) ? parsed.captures : [],
+      water,
+      fitness,
+      journal: Array.isArray(parsed.journal) ? parsed.journal : [],
+      settings: parsed.settings ?? {
+        sleepStartHour: 23,
+        sleepEndHour: 7,
+        telegramConnected: false,
+        telegramHandle: '',
+        followUpIntervalMinutes: 10,
+        maxFollowUps: 3,
+        theme: 'system',
+      },
+    };
   } catch {
     return createSeedData();
   }
