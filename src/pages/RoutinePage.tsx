@@ -97,9 +97,9 @@ export function RoutinePage({
 
       <div className="grid gap-4 lg:grid-cols-2">
         {/* Interactive Animated 1L Bottle Card */}
-        <section className="dl-card dl-kpi-sky flex items-center gap-5 p-5">
+        <section className="dl-card dl-kpi-sky flex flex-col items-center gap-4 p-5 sm:flex-row sm:gap-5">
           {/* Animated SVG 1L Water Bottle */}
-          <div className="relative h-40 w-24 shrink-0">
+          <div className="relative h-32 w-20 shrink-0 sm:h-40 sm:w-24">
             <svg viewBox="0 0 100 175" className="h-full w-full drop-shadow-sm">
               <defs>
                 <clipPath id="bottleClip">

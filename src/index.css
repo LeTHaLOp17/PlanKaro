@@ -69,6 +69,7 @@
   html,
   body {
     height: 100%;
+    overflow-x: clip;
     font-family: 'Geist', system-ui, -apple-system, sans-serif;
     font-size: 14px;
     line-height: 1.5;

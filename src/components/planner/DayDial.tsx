@@ -152,7 +152,10 @@ export default function DayDial({
               <span className="mt-0.5 line-clamp-1 max-w-[115px] text-[11.5px] font-semibold">
                 {shown ? shown.title : 'Deep focus'}
               </span>
-              <span className="font-serif-display mt-0.5 text-[30px] leading-none tabular-nums">
+              <span
+                className="font-serif-display mt-0.5 leading-none tabular-nums"
+                style={{ fontSize: size < 240 ? 24 : 30 }}
+              >
                 {shown
                   ? `${String(Math.floor(shown.start / 60)).padStart(2, '0')}:${String(shown.start % 60).padStart(2, '0')}`
                   : `${focusMin}m`}

@@ -597,8 +597,8 @@ export default function App() {
   };
 
   return (
-    <div className="relative flex min-h-screen w-full">
-      <div className="relative z-10 flex min-h-screen w-full">
+    <div className="relative flex min-h-screen w-full overflow-x-clip">
+      <div className="relative z-10 flex min-h-screen w-full min-w-0">
       <Sidebar
         active={tab}
         inboxCount={inboxCount}
@@ -669,7 +669,7 @@ export default function App() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8">
+        <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-3.5 pb-28 pt-4 sm:px-6 lg:px-8 lg:pb-12 lg:pt-6">
           {tab === 'aaj' && (
             <TodayPage
               data={data}

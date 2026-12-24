@@ -36,7 +36,7 @@ export function DayNotesRail({
   };
 
   return (
-    <aside className="sticky top-0 hidden h-screen w-[348px] shrink-0 py-4 pr-4 xl:flex">
+    <aside className="sticky top-0 hidden h-screen w-[320px] shrink-0 py-4 pr-4 xl:flex 2xl:w-[348px]">
       <div className="dl-card flex h-full w-full flex-col overflow-hidden rounded-[26px]">
         {/* Header */}
         <header className="flex items-center gap-3 border-b px-5 py-4" style={{ borderColor: 'var(--dl-line)' }}>

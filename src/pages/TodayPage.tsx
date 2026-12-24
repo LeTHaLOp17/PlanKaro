@@ -175,9 +175,9 @@ export function TodayPage({
         className="cursor-pointer"
         title="Tap the sky"
       >
-        <DayScene phase={sky} minutes={sceneMin} weather={weather.id} hop={hop} className="min-h-[410px]">
-          <div className="flex h-full min-h-[410px] flex-col justify-between p-6 sm:p-8">
-            <div className="flex items-center justify-between gap-2">
+        <DayScene phase={sky} minutes={sceneMin} weather={weather.id} hop={hop} className="min-h-[340px] sm:min-h-[410px]">
+          <div className="flex h-full min-h-[340px] flex-col justify-between p-4 sm:min-h-[410px] sm:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="inline-flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-white/90">
                 <span className="h-2 w-2 rounded-full bg-[#e5486a]" />
                 LIVE · {liveDate}
@@ -186,27 +186,27 @@ export function TodayPage({
                 type="button"
                 onClick={() => setWxIdx((w) => (w + 1) % WEATHER_LIST.length)}
                 title="Tap to change weather"
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3.5 py-1 text-[12px] font-semibold tabular-nums text-white backdrop-blur-md transition-colors hover:bg-white/25"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[11px] font-semibold tabular-nums text-white backdrop-blur-md transition-colors hover:bg-white/25 sm:px-3.5 sm:text-[12px]"
               >
                 <weather.Icon className="h-3.5 w-3.5" />
                 {liveTime} · {weather.temp}° {weather.label}
               </button>
             </div>
 
-            <div className="my-5 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-              <div className="space-y-5">
+            <div className="my-4 flex flex-col gap-5 sm:my-5 sm:gap-6 md:flex-row md:items-center md:justify-between">
+              <div className="min-w-0 space-y-4 sm:space-y-5">
                 <div>
-                  <h1 className="font-serif-display text-[48px] leading-[0.98] text-white sm:text-[62px]">
+                  <h1 className="font-serif-display text-[40px] leading-[0.98] text-white sm:text-[56px] lg:text-[62px]">
                     {greeting}
                     <br />
                     <span className="italic">PlanKaro.</span>
                   </h1>
-                  <p className="mt-2.5 text-[13px] text-white/85">
-                    Hover an arc on the dial to preview that block. Tap the sky for a bounce.
+                  <p className="mt-2 text-[12.5px] text-white/85 sm:text-[13px]">
+                    Hover or tap an arc on the dial to preview that block.
                   </p>
                 </div>
 
-                <div className="grid max-w-md grid-cols-3 gap-2.5">
+                <div className="grid max-w-md grid-cols-3 gap-2 sm:gap-2.5">
                   {[
                     {
                       label: 'Left',
@@ -236,14 +236,14 @@ export function TodayPage({
                   ].map((chip) => (
                     <div
                       key={chip.label}
-                      className="rounded-2xl border border-white/25 bg-white/12 px-3.5 py-2.5 text-white backdrop-blur-md"
+                      className="min-w-0 rounded-2xl border border-white/25 bg-white/12 px-2.5 py-2 text-white backdrop-blur-md sm:px-3.5 sm:py-2.5"
                     >
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/75">
+                      <p className="truncate text-[9.5px] font-semibold uppercase tracking-[0.12em] text-white/75 sm:text-[10px]">
                         {chip.label}
                       </p>
-                      <p className="mt-0.5 flex items-baseline gap-1 font-serif-display text-[28px] leading-none tabular-nums">
+                      <p className="mt-0.5 flex items-baseline gap-1 font-serif-display text-[22px] leading-none tabular-nums sm:text-[28px]">
                         {chip.num}
-                        <span className="font-sans text-[11px] text-white/70">{chip.den}</span>
+                        <span className="truncate font-sans text-[10px] text-white/70 sm:text-[11px]">{chip.den}</span>
                       </p>
                       <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/20">
                         <div className="h-full rounded-full bg-white" style={{ width: `${chip.pct}%` }} />
@@ -254,14 +254,26 @@ export function TodayPage({
               </div>
 
               <div className="self-center">
-                <DayDial
-                  items={timelineItems}
-                  minutes={sceneMin}
-                  focusRunning={focusRunning}
-                  focusMin={focusMin}
-                  onToggleFocus={() => setFocusRunning((r) => !r)}
-                  size={270}
-                />
+                <div className="sm:hidden">
+                  <DayDial
+                    items={timelineItems}
+                    minutes={sceneMin}
+                    focusRunning={focusRunning}
+                    focusMin={focusMin}
+                    onToggleFocus={() => setFocusRunning((r) => !r)}
+                    size={216}
+                  />
+                </div>
+                <div className="hidden sm:block">
+                  <DayDial
+                    items={timelineItems}
+                    minutes={sceneMin}
+                    focusRunning={focusRunning}
+                    focusMin={focusMin}
+                    onToggleFocus={() => setFocusRunning((r) => !r)}
+                    size={268}
+                  />
+                </div>
               </div>
             </div>
 
@@ -393,7 +405,7 @@ export function TodayPage({
         <button
           type="button"
           onClick={() => onNavigate('trips')}
-          className="dl-card dl-kpi-coral relative overflow-hidden p-4 text-left"
+          className="dl-card dl-kpi-coral relative col-span-2 overflow-hidden p-4 text-left sm:col-span-1"
         >
           <div className="pointer-events-none absolute -right-5 -top-5 h-16 w-16 rounded-full bg-[#e5486a] opacity-20" />
           <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#e5486a] text-white shadow-sm">
