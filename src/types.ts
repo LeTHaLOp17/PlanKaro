@@ -160,6 +160,24 @@ export interface AppSettings {
   theme: 'system' | 'light' | 'dark';
 }
 
+export type MilestoneCategory = 'fitness' | 'career' | 'study' | 'money' | 'travel' | 'personal';
+
+export interface MilestoneStep {
+  id: string;
+  label: string;
+  done: boolean;
+}
+
+export interface Milestone {
+  id: string;
+  title: string;
+  category: MilestoneCategory;
+  targetDate: string; // YYYY-MM-DD
+  note?: string;
+  steps: MilestoneStep[];
+  createdAt: string;
+}
+
 export interface PlanKaroData {
   version: number;
   items: PlannerItem[];
@@ -171,6 +189,7 @@ export interface PlanKaroData {
   money: MoneyState;
   trips: Trip[];
   purchases: PurchaseItem[];
+  milestones: Milestone[];
   settings: AppSettings;
 }
 
@@ -182,6 +201,7 @@ export type TabKey =
   | 'routine'
   | 'money'
   | 'trips'
+  | 'milestones'
   | 'journal'
   | 'inbox'
   | 'settings';

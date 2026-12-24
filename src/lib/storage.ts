@@ -1,5 +1,6 @@
 import type {
   FitnessState,
+  Milestone,
   MoneyState,
   PlanKaroData,
   PlannerItem,
@@ -109,6 +110,55 @@ function defaultPurchases(): PurchaseItem[] {
       estimatedPriceInr: 599,
       priority: 'need',
       bought: false,
+    },
+  ];
+}
+
+function defaultMilestones(isoNow: string): Milestone[] {
+  const nextMonth = new Date();
+  nextMonth.setDate(nextMonth.getDate() + 30);
+  const twoMonths = new Date();
+  twoMonths.setDate(twoMonths.getDate() + 60);
+
+  return [
+    {
+      id: crypto.randomUUID(),
+      title: 'Run a sub-26 min 5K',
+      category: 'fitness',
+      targetDate: getLocalDateKey(nextMonth),
+      note: 'Build consistency with 3 runs/week + hydration.',
+      steps: [
+        { id: crypto.randomUUID(), label: 'Hit 3 easy 5K runs', done: true },
+        { id: crypto.randomUUID(), label: 'Add 1 interval session per week', done: false },
+        { id: crypto.randomUUID(), label: 'Hold 5:10 /km pace on test run', done: false },
+      ],
+      createdAt: isoNow,
+    },
+    {
+      id: crypto.randomUUID(),
+      title: 'Publish 10 LinkedIn Posts',
+      category: 'career',
+      targetDate: getLocalDateKey(twoMonths),
+      note: 'Share real build logs, learnings & event recaps.',
+      steps: [
+        { id: crypto.randomUUID(), label: 'Draft 5 hooks & outlines', done: true },
+        { id: crypto.randomUUID(), label: 'Ship PlanKaro build-in-public post', done: false },
+        { id: crypto.randomUUID(), label: 'Post consistently every Tuesday', done: false },
+      ],
+      createdAt: isoNow,
+    },
+    {
+      id: crypto.randomUUID(),
+      title: 'Save ₹20,000 Trip Fund',
+      category: 'money',
+      targetDate: getLocalDateKey(twoMonths),
+      note: 'Keep daily spend inside safe budget cap.',
+      steps: [
+        { id: crypto.randomUUID(), label: 'Reach ₹5,000 saved', done: true },
+        { id: crypto.randomUUID(), label: 'Reach ₹12,500 saved', done: false },
+        { id: crypto.randomUUID(), label: 'Hit ₹20,000 goal & book tickets', done: false },
+      ],
+      createdAt: isoNow,
     },
   ];
 }
@@ -224,6 +274,7 @@ function createSeedData(): PlanKaroData {
     money: defaultMoney(todayKey, isoNow),
     trips: defaultTrips(),
     purchases: defaultPurchases(),
+    milestones: defaultMilestones(isoNow),
     settings: {
       sleepStartHour: 23,
       sleepEndHour: 7,
@@ -280,6 +331,9 @@ export function loadData(): PlanKaroData {
       money: parsed.money ?? defaultMoney(todayKey, isoNow),
       trips: Array.isArray(parsed.trips) ? parsed.trips : defaultTrips(),
       purchases: Array.isArray(parsed.purchases) ? parsed.purchases : defaultPurchases(),
+      milestones: Array.isArray(parsed.milestones)
+        ? parsed.milestones
+        : defaultMilestones(isoNow),
       settings: parsed.settings ?? {
         sleepStartHour: 23,
         sleepEndHour: 7,

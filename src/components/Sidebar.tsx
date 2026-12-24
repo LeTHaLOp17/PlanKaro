@@ -4,6 +4,7 @@ import {
   CalendarHeart,
   Clock,
   Dumbbell,
+  Flag,
   Inbox,
   Linkedin,
   Luggage,
@@ -44,6 +45,7 @@ export function Sidebar({
     { key: 'routine', label: 'Fitness & Routine', icon: Dumbbell },
     { key: 'money', label: 'Money & Budget', icon: Wallet },
     { key: 'trips', label: 'Trips & Purchases', icon: Luggage },
+    { key: 'milestones', label: 'Milestones', icon: Flag },
     { key: 'journal', label: 'Journal', icon: BookText },
     { key: 'inbox', label: 'Reels & Inbox', icon: Inbox, badge: inboxCount },
   ];

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Calendar, Clock, Inbox, Plus, RotateCcw, Settings } from 'lucide-react';
 import { BottomNav } from './components/BottomNav';
+import { InteractiveBackground } from './components/InteractiveBackground';
 import { QuickAddSheet } from './components/QuickAddSheet';
 import { Sidebar } from './components/Sidebar';
 import { getLocalDateKey, getNextOccurrence, groupItemsByBucket } from './lib/schedule';
@@ -10,6 +11,7 @@ import { EventsPage } from './pages/EventsPage';
 import { InboxPage } from './pages/InboxPage';
 import { JournalPage } from './pages/JournalPage';
 import { LinkedInPage } from './pages/LinkedInPage';
+import { MilestonesPage } from './pages/MilestonesPage';
 import { MoneyPage } from './pages/MoneyPage';
 import { RoutinePage } from './pages/RoutinePage';
 import { SettingsPage } from './pages/SettingsPage';
@@ -22,6 +24,7 @@ import type {
   ItemType,
   JournalEntry,
   LinkedInStage,
+  Milestone,
   PackingCategory,
   PlanKaroData,
   PlannerItem,
@@ -39,6 +42,7 @@ const VALID_TABS: TabKey[] = [
   'routine',
   'money',
   'trips',
+  'milestones',
   'journal',
   'inbox',
   'settings',
@@ -454,6 +458,51 @@ export default function App() {
     }));
   };
 
+  // Milestones handlers
+  const handleAddMilestone = (m: Omit<Milestone, 'id' | 'createdAt' | 'steps'>) => {
+    setData((prev) => ({
+      ...prev,
+      milestones: [
+        {
+          ...m,
+          id: crypto.randomUUID(),
+          steps: [{ id: crypto.randomUUID(), label: 'First step', done: false }],
+          createdAt: new Date().toISOString(),
+        },
+        ...prev.milestones,
+      ],
+    }));
+  };
+
+  const handleToggleMilestoneStep = (milestoneId: string, stepId: string) => {
+    setData((prev) => ({
+      ...prev,
+      milestones: prev.milestones.map((m) =>
+        m.id === milestoneId
+          ? {
+              ...m,
+              steps: m.steps.map((s) => (s.id === stepId ? { ...s, done: !s.done } : s)),
+            }
+          : m,
+      ),
+    }));
+  };
+
+  const handleAddMilestoneStep = (milestoneId: string, label: string) => {
+    setData((prev) => ({
+      ...prev,
+      milestones: prev.milestones.map((m) =>
+        m.id === milestoneId
+          ? { ...m, steps: [...m.steps, { id: crypto.randomUUID(), label, done: false }] }
+          : m,
+      ),
+    }));
+  };
+
+  const handleDeleteMilestone = (id: string) => {
+    setData((prev) => ({ ...prev, milestones: prev.milestones.filter((m) => m.id !== id) }));
+  };
+
   // Inbox captures
   const handleAddCapture = (text: string, url?: string) => {
     const isReel = Boolean(url?.includes('instagram.com') || text.toLowerCase().includes('reel'));
@@ -493,7 +542,9 @@ export default function App() {
   };
 
   return (
-    <div className="flex min-h-screen w-full">
+    <div className="relative flex min-h-screen w-full">
+      <InteractiveBackground />
+      <div className="relative z-10 flex min-h-screen w-full">
       <Sidebar
         active={tab}
         inboxCount={inboxCount}
@@ -655,6 +706,16 @@ export default function App() {
             />
           )}
 
+          {tab === 'milestones' && (
+            <MilestonesPage
+              milestones={data.milestones}
+              onAddMilestone={handleAddMilestone}
+              onToggleStep={handleToggleMilestoneStep}
+              onAddStep={handleAddMilestoneStep}
+              onDeleteMilestone={handleDeleteMilestone}
+            />
+          )}
+
           {tab === 'journal' && (
             <JournalPage
               entries={data.journal}
@@ -726,6 +787,7 @@ export default function App() {
         onClose={() => setQuickAddOpen(false)}
         onAdd={handleAddItem}
       />
+      </div>
     </div>
   );
 }
