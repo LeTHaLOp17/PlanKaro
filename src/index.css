@@ -235,3 +235,34 @@
     animation: none !important;
   }
 }
+
+/* Exact DayScene paper-cut hero animations */
+@keyframes dl-cloud2 { from { transform: translateX(-160px); } to { transform: translateX(var(--w)); } }
+.dl-cloud2 { animation: dl-cloud2 linear infinite; }
+@keyframes dl-balloon { from { transform: translateX(-100px); } to { transform: translateX(var(--w)); } }
+.dl-balloon { animation: dl-balloon 95s linear infinite; animation-delay: -30s; }
+@keyframes dl-rays { to { transform: rotate(360deg); } }
+.dl-rays { animation: dl-rays 40s linear infinite; }
+@keyframes dl-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.dl-bob { animation: dl-bob 2.4s ease-in-out infinite; }
+@keyframes dl-hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-16px) rotate(-4deg); } }
+.dl-hop { animation: dl-hop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes dl-breath { 50% { transform: translateY(-4px); } }
+.dl-breath { animation: dl-breath 8s ease-in-out infinite; }
+@keyframes dl-sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+.dl-sway { animation: dl-sway 4.5s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes dl-mill { to { transform: rotate(360deg); } }
+.dl-mill { animation: dl-mill 9s linear infinite; }
+@keyframes dl-birds2 { from { transform: translateX(-120px); } to { transform: translateX(var(--w)); } }
+.dl-birds2 { animation: dl-birds2 38s linear infinite; animation-delay: -12s; }
+@keyframes dl-flap { 50% { transform: scaleY(0.4); } }
+.dl-flap { animation: dl-flap 0.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes dl-rain { from { transform: translateY(-40px); } to { transform: translateY(560px); } }
+.dl-rain line { animation: dl-rain 0.9s linear infinite; }
+@keyframes dl-snow { from { transform: translate(0, -40px); } to { transform: translate(40px, 600px); } }
+.dl-snow circle { animation: dl-snow 6s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .dl-cloud2, .dl-balloon, .dl-rays, .dl-bob, .dl-hop, .dl-breath, .dl-sway, .dl-mill, .dl-birds2, .dl-flap, .dl-rain line, .dl-snow circle {
+    animation: none !important;
+  }
+}

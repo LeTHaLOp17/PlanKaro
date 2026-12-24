@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
 import {
   CalendarClock,
+  Cloud,
+  CloudRain,
+  CloudSnow,
   Droplets,
   Flag,
   Footprints,
   Linkedin,
   Moon,
-  Pause,
   Plane,
-  Play,
   Plus,
   Smile,
   Sun,
@@ -16,10 +17,24 @@ import {
   Sunset,
   Wallet,
 } from 'lucide-react';
+import DayDial from '../components/planner/DayDial';
+import DayScene, {
+  PHASE_HOUR,
+  phaseFor,
+  type Phase,
+  type Weather,
+} from '../components/planner/DayScene';
 import { getLocalDateKey, type GroupedItems } from '../lib/schedule';
 import type { ItemType, JournalMood, PlanKaroData, PlannerItem, TabKey } from '../types';
 
-type SkyMode = 'dawn' | 'day' | 'dusk' | 'night';
+type SkyMode = Phase;
+
+const WEATHER_LIST: { id: Weather; label: string; temp: number; Icon: typeof Sun }[] = [
+  { id: 'clear', label: 'clear', temp: 14, Icon: Sun },
+  { id: 'cloudy', label: 'cloudy', temp: 11, Icon: Cloud },
+  { id: 'rain', label: 'rain', temp: 9, Icon: CloudRain },
+  { id: 'snow', label: 'snow', temp: -1, Icon: CloudSnow },
+];
 
 interface TodayPageProps {
   data: PlanKaroData;
@@ -37,61 +52,6 @@ interface TodayPageProps {
   onAdvanceLinkedIn: (id: string) => void;
 }
 
-const SKY_PALETTE: Record<
-  SkyMode,
-  {
-    top: string;
-    mid: string;
-    bottom: string;
-    hill1: string;
-    hill2: string;
-    hill3: string;
-    orb: string;
-    stars: boolean;
-  }
-> = {
-  dawn: {
-    top: '#3b4f9b',
-    mid: '#f4a28c',
-    bottom: '#fde6b8',
-    hill1: '#7e5c8e',
-    hill2: '#4d4a7a',
-    hill3: '#2e355e',
-    orb: '#fff1c1',
-    stars: false,
-  },
-  day: {
-    top: '#6cc0ff',
-    mid: '#a6dcff',
-    bottom: '#dff3ff',
-    hill1: '#95d99c',
-    hill2: '#55b87e',
-    hill3: '#2f8564',
-    orb: '#fff6c8',
-    stars: false,
-  },
-  dusk: {
-    top: '#2e3570',
-    mid: '#8e5199',
-    bottom: '#f29e7e',
-    hill1: '#593e7a',
-    hill2: '#393269',
-    hill3: '#22264d',
-    orb: '#ffd8a8',
-    stars: true,
-  },
-  night: {
-    top: '#182154',
-    mid: '#2d3f8f',
-    bottom: '#3a4aa3',
-    hill1: '#2e3c8f',
-    hill2: '#48329b',
-    hill3: '#1e437a',
-    orb: '#fef7dc',
-    stars: true,
-  },
-};
-
 const BLOCK_GRADIENTS = [
   'linear-gradient(150deg, #2fd39a, #0e9f6e)',
   'linear-gradient(150deg, #4f6bff, #2f45d6)',
@@ -102,14 +62,6 @@ const BLOCK_GRADIENTS = [
   'linear-gradient(150deg, #ff9ccf, #e0559b)',
   'linear-gradient(150deg, #3a4370, #0e1530)',
 ];
-
-function getInitialSky(): SkyMode {
-  const h = new Date().getHours();
-  if (h >= 5 && h < 8) return 'dawn';
-  if (h >= 8 && h < 17) return 'day';
-  if (h >= 17 && h < 20) return 'dusk';
-  return 'night';
-}
 
 export function TodayPage({
   data,
@@ -124,15 +76,20 @@ export function TodayPage({
   onSnooze,
   onDelete,
 }: TodayPageProps) {
-  const [sky, setSky] = useState<SkyMode>(getInitialSky);
+  const [pinnedSky, setPinnedSky] = useState<SkyMode | null>(null);
+  const [wxIdx, setWxIdx] = useState(0);
+  const [hop, setHop] = useState(0);
   const [clock, setClock] = useState(() => new Date());
   const [focusRunning, setFocusRunning] = useState(false);
   const [focusSeconds, setFocusSeconds] = useState(24 * 60);
-  const [hoveredArcIdx, setHoveredArcIdx] = useState<number | null>(null);
   const [activeBlockId, setActiveBlockId] = useState<string | null>(null);
   const [selectedMood, setSelectedMood] = useState<JournalMood | null>(
     data.journal[0]?.mood ?? null,
   );
+  const realMin = clock.getHours() * 60 + clock.getMinutes();
+  const sky = pinnedSky ?? phaseFor(realMin);
+  const sceneMin = pinnedSky ? PHASE_HOUR[pinnedSky] : realMin;
+  const weather = WEATHER_LIST[wxIdx];
 
   useEffect(() => {
     const t = window.setInterval(() => setClock(new Date()), 1000);
@@ -147,7 +104,6 @@ export function TodayPage({
     return () => window.clearInterval(t);
   }, [focusRunning]);
 
-  const pal = SKY_PALETTE[sky];
   const hour = clock.getHours();
   const greeting =
     hour < 12 ? 'Good morning,' : hour < 17 ? 'Good afternoon,' : 'Good evening,';
@@ -202,14 +158,7 @@ export function TodayPage({
     ...grouped.today,
     ...grouped.upcoming,
   ].slice(0, 6);
-  const currentBlock = timelineItems[0];
-  const dialBlock =
-    hoveredArcIdx !== null && timelineItems[hoveredArcIdx]
-      ? timelineItems[hoveredArcIdx]
-      : currentBlock;
   const focusMin = Math.floor(focusSeconds / 60);
-
-  const ARC_COLORS = ['#2fd39a', '#4f6bff', '#9a7dff', '#ff8fa6', '#f5a700', '#5ec8ff'];
 
   const weekBars = [
     { day: 'Mon', pct: 68 },
@@ -223,205 +172,134 @@ export function TodayPage({
 
   return (
     <div className="animate-page-in space-y-5">
-      {/* 1. EXACT HERO BANNER (4 Sky Modes + Frosted Chips + 24h Circular Dial) */}
-      <section className="relative min-h-[390px] overflow-hidden rounded-[28px] shadow-[0_20px_50px_-24px_rgba(14,21,48,0.45)]">
-        <svg
-          viewBox="0 0 960 430"
-          preserveAspectRatio="xMidYMid slice"
-          aria-hidden="true"
-          className="absolute inset-0 h-full w-full"
-        >
-          <defs>
-            <linearGradient id="dlSkyGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={pal.top} />
-              <stop offset="58%" stopColor={pal.mid} />
-              <stop offset="100%" stopColor={pal.bottom} />
-            </linearGradient>
-          </defs>
-          <rect width="960" height="430" fill="url(#dlSkyGrad)" />
-          {/* Twinkling stars */}
-          {pal.stars &&
-            [
-              [120, 65, 2],
-              [230, 110, 1.5],
-              [340, 48, 2.2],
-              [490, 90, 1.4],
-              [560, 42, 2],
-              [670, 82, 1.6],
-              [820, 56, 2],
-              [910, 115, 1.5],
-            ].map(([cx, cy, r], i) => (
-              <circle
-                key={i}
-                cx={cx}
-                cy={cy}
-                r={r}
-                fill="#fff"
-                className="dl-star"
-                style={{ animationDelay: `${i * 0.35}s` }}
-              />
-            ))}
-          {/* Sun / Moon with halo */}
-          <circle cx="440" cy="96" r="66" fill={pal.orb} opacity="0.22" />
-          <circle cx="440" cy="96" r="30" fill={pal.orb} />
-          {/* Layered paper-cut rolling hills */}
-          <path d="M0,260 Q220,200 470,245 T960,225 L960,430 L0,430 Z" fill={pal.hill1} />
-          <path d="M0,308 Q280,250 560,305 T960,275 L960,430 L0,430 Z" fill={pal.hill2} />
-          <path d="M0,355 Q310,310 640,360 T960,340 L960,430 L0,430 Z" fill={pal.hill3} />
-          {/* Minimalist stylized trees */}
-          <circle cx="490" cy="360" r="14" fill="#8b5cf6" opacity="0.85" />
-          <rect x="488.5" y="372" width="3" height="14" fill="#1e1b4b" />
-          <circle cx="410" cy="378" r="11" fill="#34d399" opacity="0.85" />
-          <rect x="408.8" y="388" width="2.4" height="10" fill="#1e1b4b" />
-          <polygon points="365,332 353,365 377,365" fill="#fb7185" opacity="0.8" />
-        </svg>
-
-        <div className="relative z-10 flex h-full min-h-[390px] flex-col justify-between p-6 sm:p-8">
-          {/* Top bar */}
-          <div className="flex items-center justify-between gap-2">
-            <p className="inline-flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-white/85">
-              <span className="h-2 w-2 rounded-full bg-[#e5486a]" />
-              LIVE · {liveDate}
-            </p>
-            <div className="rounded-full border border-white/20 bg-white/15 px-3.5 py-1 text-[11px] font-semibold tabular-nums text-white backdrop-blur-md">
-              {liveTime} · {sky}
+      {/* 1. EXACT DayScene Paper-Cut Hero + Live Weather + 24h DayDial */}
+      <div
+        onClick={(e) => {
+          if ((e.target as HTMLElement).closest('button')) return;
+          setHop((h) => h + 1);
+        }}
+        className="cursor-pointer"
+        title="Tap the sky"
+      >
+        <DayScene phase={sky} minutes={sceneMin} weather={weather.id} hop={hop} className="min-h-[410px]">
+          <div className="flex h-full min-h-[410px] flex-col justify-between p-6 sm:p-8">
+            <div className="flex items-center justify-between gap-2">
+              <p className="inline-flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-white/90">
+                <span className="h-2 w-2 rounded-full bg-[#e5486a]" />
+                LIVE · {liveDate}
+              </p>
+              <button
+                type="button"
+                onClick={() => setWxIdx((w) => (w + 1) % WEATHER_LIST.length)}
+                title="Tap to change weather"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3.5 py-1 text-[12px] font-semibold tabular-nums text-white backdrop-blur-md transition-colors hover:bg-white/25"
+              >
+                <weather.Icon className="h-3.5 w-3.5" />
+                {liveTime} · {weather.temp}° {weather.label}
+              </button>
             </div>
-          </div>
 
-          {/* Center split: Greeting + Chips | 24h Circular Dial */}
-          <div className="my-5 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-            <div className="space-y-5">
-              <div>
-                <h1 className="font-serif-display text-[48px] leading-[0.98] text-white sm:text-[62px]">
-                  {greeting}
-                  <br />
-                  <span className="italic">PlanKaro.</span>
-                </h1>
-                <p className="mt-2.5 text-[13px] text-white/80">
-                  Tap the dial to start a calm deep focus session.
-                </p>
+            <div className="my-5 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+              <div className="space-y-5">
+                <div>
+                  <h1 className="font-serif-display text-[48px] leading-[0.98] text-white sm:text-[62px]">
+                    {greeting}
+                    <br />
+                    <span className="italic">PlanKaro.</span>
+                  </h1>
+                  <p className="mt-2.5 text-[13px] text-white/85">
+                    Hover an arc on the dial to preview that block. Tap the sky for a bounce.
+                  </p>
+                </div>
+
+                <div className="grid max-w-md grid-cols-3 gap-2.5">
+                  {[
+                    {
+                      label: 'Left',
+                      num: grouped.today.length + grouped.overdue.length,
+                      den: `/ ${Math.max(1, data.items.length)}`,
+                      pct: Math.min(100, (grouped.today.length / Math.max(1, data.items.length)) * 100),
+                    },
+                    {
+                      label: 'Events',
+                      num: eventsCount,
+                      den: 'upcoming',
+                      pct: Math.min(100, eventsCount * 25),
+                    },
+                    {
+                      label: 'Goals',
+                      num: doneMSteps,
+                      den: `/ ${totalMSteps}`,
+                      pct: milestonePct,
+                    },
+                  ].map((chip) => (
+                    <div
+                      key={chip.label}
+                      className="rounded-2xl border border-white/25 bg-white/12 px-3.5 py-2.5 text-white backdrop-blur-md"
+                    >
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/75">
+                        {chip.label}
+                      </p>
+                      <p className="mt-0.5 flex items-baseline gap-1 font-serif-display text-[28px] leading-none tabular-nums">
+                        {chip.num}
+                        <span className="font-sans text-[11px] text-white/70">{chip.den}</span>
+                      </p>
+                      <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/20">
+                        <div className="h-full rounded-full bg-white" style={{ width: `${chip.pct}%` }} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
 
-              {/* 3 frosted chips */}
-              <div className="grid max-w-md grid-cols-3 gap-2.5">
-                {[
-                  { label: 'Left', num: grouped.today.length + grouped.overdue.length, den: `/ ${Math.max(1, data.items.length)}`, pct: Math.min(100, (grouped.today.length / Math.max(1, data.items.length)) * 100) },
-                  { label: 'Events', num: eventsCount, den: 'upcoming', pct: Math.min(100, eventsCount * 25) },
-                  { label: 'Goals', num: doneMSteps, den: `/ ${totalMSteps}`, pct: milestonePct },
-                ].map((chip) => (
-                  <div
-                    key={chip.label}
-                    className="rounded-2xl border border-white/25 bg-white/12 px-3.5 py-2.5 text-white backdrop-blur-md"
+              <div className="self-center">
+                <DayDial
+                  items={timelineItems}
+                  minutes={sceneMin}
+                  focusRunning={focusRunning}
+                  focusMin={focusMin}
+                  onToggleFocus={() => setFocusRunning((r) => !r)}
+                  size={270}
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => onNavigate('journal')}
+                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-4 text-xs font-semibold text-[#0e1530] shadow-sm transition-transform hover:scale-[1.02]"
+              >
+                <Moon className="h-3.5 w-3.5" />
+                Close the day
+              </button>
+
+              <div className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/15 p-1 backdrop-blur-md">
+                {(
+                  [
+                    ['dawn', Sunrise],
+                    ['day', Sun],
+                    ['dusk', Sunset],
+                    ['night', Moon],
+                  ] as const
+                ).map(([mode, Icon]) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() => setPinnedSky(pinnedSky === mode ? null : mode)}
+                    aria-label={`${mode} sky`}
+                    className={`flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
+                      sky === mode ? 'bg-white text-[#0e1530]' : 'text-white/80 hover:text-white'
+                    }`}
                   >
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/75">
-                      {chip.label}
-                    </p>
-                    <p className="mt-0.5 flex items-baseline gap-1 font-serif-display text-[28px] leading-none tabular-nums">
-                      {chip.num}
-                      <span className="font-sans text-[11px] text-white/70">{chip.den}</span>
-                    </p>
-                    <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/20">
-                      <div className="h-full rounded-full bg-white" style={{ width: `${chip.pct}%` }} />
-                    </div>
-                  </div>
+                    <Icon className="h-3.5 w-3.5" />
+                  </button>
                 ))}
               </div>
             </div>
-
-            {/* Interactive 24h Focus Dial — hover/tap any arc to preview that block */}
-            <div className="relative flex h-[238px] w-[238px] shrink-0 items-center justify-center self-center rounded-full border border-white/25 bg-white/10 text-white backdrop-blur-md sm:h-[256px] sm:w-[256px]">
-              <svg viewBox="0 0 240 240" className="absolute inset-0 h-full w-full -rotate-90">
-                <circle cx="120" cy="120" r="98" fill="none" stroke="rgba(255,255,255,0.16)" strokeWidth="14" />
-                {timelineItems.map((item, idx) => {
-                  const segLen = 74;
-                  const gap = 22;
-                  const offset = -(idx * (segLen + gap) + 12);
-                  const isHovered = hoveredArcIdx === idx;
-                  return (
-                    <circle
-                      key={item.id}
-                      cx="120"
-                      cy="120"
-                      r="98"
-                      fill="none"
-                      stroke={isHovered ? ARC_COLORS[idx % ARC_COLORS.length] : 'rgba(255,255,255,0.62)'}
-                      strokeWidth={isHovered ? '17' : '11'}
-                      strokeLinecap="round"
-                      strokeDasharray={`${segLen} 616`}
-                      strokeDashoffset={offset}
-                      className="cursor-pointer transition-all duration-200"
-                      onMouseEnter={() => setHoveredArcIdx(idx)}
-                      onMouseLeave={() => setHoveredArcIdx(null)}
-                      onClick={() => setHoveredArcIdx(isHovered ? null : idx)}
-                    />
-                  );
-                })}
-              </svg>
-              <button
-                type="button"
-                onClick={() => setFocusRunning((r) => !r)}
-                className="relative z-10 flex h-[156px] w-[156px] flex-col items-center justify-center rounded-full bg-white/95 p-3 text-center text-[#0e1530] shadow-xl transition-transform hover:scale-[1.03]"
-              >
-                <p className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[#e5486a]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#e5486a]" />
-                  {hoveredArcIdx !== null ? 'Preview' : focusRunning ? 'Focusing' : 'Now'}
-                </p>
-                <p className="mt-0.5 line-clamp-1 max-w-[125px] text-[11px] font-semibold">
-                  {dialBlock ? dialBlock.title : 'Focus session'}
-                </p>
-                <p className="mt-1 font-serif-display text-[32px] leading-none tabular-nums">
-                  {hoveredArcIdx !== null && dialBlock
-                    ? new Date(dialBlock.dueAt).toLocaleTimeString('en-IN', {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                        hour12: false,
-                      })
-                    : `${focusMin}m`}
-                </p>
-                <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#3451e8] px-2.5 py-0.5 text-[10px] font-semibold text-white">
-                  {focusRunning ? <Pause className="h-2.5 w-2.5" /> : <Play className="h-2.5 w-2.5" />}
-                  {focusRunning ? 'Pause' : 'Start'}
-                </span>
-              </button>
-            </div>
           </div>
-
-          {/* Bottom controls row: Close the day + Sky Switcher */}
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={() => onNavigate('journal')}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-4 text-xs font-semibold text-[#0e1530] shadow-sm transition-transform hover:scale-[1.02]"
-            >
-              <Moon className="h-3.5 w-3.5" />
-              Close the day
-            </button>
-
-            <div className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/15 p-1 backdrop-blur-md">
-              {(
-                [
-                  ['dawn', Sunrise],
-                  ['day', Sun],
-                  ['dusk', Sunset],
-                  ['night', Moon],
-                ] as const
-              ).map(([mode, Icon]) => (
-                <button
-                  key={mode}
-                  type="button"
-                  onClick={() => setSky(mode)}
-                  aria-label={`${mode} sky`}
-                  className={`flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
-                    sky === mode ? 'bg-white text-[#0e1530]' : 'text-white/80 hover:text-white'
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
+        </DayScene>
+      </div>
 
       {/* 2. EXACT 5 PASTEL KPI CARDS WITH CLIPPED CORNER CIRCLES */}
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
