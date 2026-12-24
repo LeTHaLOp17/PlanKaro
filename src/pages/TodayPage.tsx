@@ -1,10 +1,10 @@
 import {
   Activity,
   BookText,
-  ChevronRight,
   Droplets,
   Footprints,
   Plus,
+  Sparkles,
   Wallet,
 } from 'lucide-react';
 import { ItemCard } from '../components/ItemCard';
@@ -39,11 +39,11 @@ export function TodayPage({
   onAdvanceLinkedIn,
 }: TodayPageProps) {
   const hour = new Date().getHours();
-  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const greeting = hour < 12 ? 'Rise & shine' : hour < 17 ? 'Keep crushing it' : 'Hey, night owl';
   const dateLabel = new Date().toLocaleDateString('en-IN', {
     weekday: 'long',
     day: 'numeric',
-    month: 'long',
+    month: 'short',
   });
 
   const todayKey = getLocalDateKey();
@@ -71,170 +71,155 @@ export function TodayPage({
 
   return (
     <div className="animate-page-in space-y-6">
-      {/* Editorial Instrument Serif Header */}
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] pk-text-muted">
-            {dateLabel}
-          </p>
-          <h1 className="mt-1 font-serif-display text-[42px] leading-[1.02] text-black dark:text-white sm:text-[52px]">
-            {greeting}
-          </h1>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => onAddWater(1)}
-            className="pk-card inline-flex h-10 items-center gap-1.5 px-3.5 text-xs font-semibold text-black hover:bg-black/[0.03] dark:text-white dark:hover:bg-white/[0.05]"
-          >
-            <Droplets className="h-4 w-4 text-[#007AFF] dark:text-[#0A84FF]" />
-            <span className="tabular-nums">
-              +1L ({data.water.todayLiters.toFixed(1)}/{data.water.dailyGoalL.toFixed(1)}L)
+      {/* Playful Coral Hero Banner */}
+      <section className="rounded-[26px] border-2 border-[#1E1A2B] bg-[#FF5C35] p-6 text-white shadow-[5px_5px_0_#1E1A2B] dark:border-white/30 dark:shadow-[5px_5px_0_rgba(0,0,0,0.75)]">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#1E1A2B] bg-[#FFC93C] px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-[#1E1A2B]">
+              <Sparkles className="h-3 w-3 stroke-[2.5]" />
+              {dateLabel}
             </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onQuickAdd('task')}
-            className="inline-flex h-10 items-center gap-1.5 rounded-[12px] bg-[#007AFF] px-4 text-xs font-semibold text-white hover:bg-[#0066D6] dark:bg-[#0A84FF]"
-          >
-            <Plus className="h-4 w-4 stroke-[2.3]" />
-            New Item
-          </button>
-        </div>
-      </header>
-
-      {/* Classic iOS Inset Grouped Summary List */}
-      <section className="pk-card overflow-hidden divide-y" style={{ borderColor: 'var(--border-default)' }}>
-        <div className="grid divide-y sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4" style={{ borderColor: 'var(--border-default)' }}>
-          <button
-            type="button"
-            onClick={() => onNavigate('routine')}
-            className="flex items-center justify-between p-4 text-left transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.03]"
-          >
-            <div>
-              <p className="flex items-center gap-1.5 text-xs font-medium pk-text-muted">
-                <Droplets className="h-3.5 w-3.5 text-[#007AFF] dark:text-[#0A84FF]" />
-                Hydration (1L bottles)
-              </p>
-              <p className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums">
-                {data.water.todayLiters.toFixed(1)}
-                <span className="ml-1 text-sm font-normal pk-text-muted">
-                  / {data.water.dailyGoalL.toFixed(1)} L
-                </span>
-              </p>
-            </div>
-            <ChevronRight className="h-4 w-4 text-[#C7C7CC] dark:text-[#48484A]" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onNavigate('routine')}
-            className="flex items-center justify-between p-4 text-left transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.03]"
-          >
-            <div>
-              <p className="flex items-center gap-1.5 text-xs font-medium pk-text-muted">
-                <Footprints className="h-3.5 w-3.5 text-[#007AFF] dark:text-[#0A84FF]" />
-                Steps today
-              </p>
-              <p className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums">
-                {data.fitness.todaySteps.toLocaleString('en-IN')}
-              </p>
-            </div>
-            <ChevronRight className="h-4 w-4 text-[#C7C7CC] dark:text-[#48484A]" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onNavigate('money')}
-            className="flex items-center justify-between p-4 text-left transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.03]"
-          >
-            <div>
-              <p className="flex items-center gap-1.5 text-xs font-medium pk-text-muted">
-                <Wallet className="h-3.5 w-3.5 text-[#007AFF] dark:text-[#0A84FF]" />
-                {remainingBudget >= 0 ? 'Left this month' : 'Over budget'}
-              </p>
-              <p
-                className={`mt-1.5 text-2xl font-semibold tracking-tight tabular-nums ${
-                  remainingBudget < 0 ? 'text-[#FF3B30] dark:text-[#FF453A]' : ''
-                }`}
+            <h1 className="mt-3 font-display text-3xl font-extrabold leading-tight sm:text-4xl">
+              {greeting}!
+            </h1>
+            <p className="mt-1 text-sm font-semibold text-white/95">
+              {grouped.today.length} things to do today · {data.water.todayLiters.toFixed(1)}L drunk
+              so far
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2.5">
+              <button
+                type="button"
+                onClick={() => onQuickAdd('task')}
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl border-2 border-[#1E1A2B] bg-white px-4 text-xs font-extrabold text-[#1E1A2B] shadow-[2px_2px_0_#1E1A2B] transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
               >
-                ₹{Math.abs(remainingBudget).toLocaleString('en-IN')}
-              </p>
+                <Plus className="h-4 w-4 stroke-[3]" />
+                Quick Add
+              </button>
+              <button
+                type="button"
+                onClick={() => onAddWater(1)}
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl border-2 border-[#1E1A2B] bg-[#2DD4BF] px-4 text-xs font-extrabold text-[#1E1A2B] shadow-[2px_2px_0_#1E1A2B] transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+              >
+                <Droplets className="h-4 w-4 stroke-[2.5]" />
+                +1L Bottle!
+              </button>
             </div>
-            <ChevronRight className="h-4 w-4 text-[#C7C7CC] dark:text-[#48484A]" />
-          </button>
+          </div>
 
-          <button
-            type="button"
-            onClick={() => onNavigate('routine')}
-            className="flex items-center justify-between p-4 text-left transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.03]"
-          >
-            <div>
-              <p className="flex items-center gap-1.5 text-xs font-medium pk-text-muted">
-                <Activity className="h-3.5 w-3.5 text-[#007AFF] dark:text-[#0A84FF]" />
-                Last run pace
-              </p>
-              <p className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums">
-                {latestRun
-                  ? formatPace(latestRun.distanceKm, latestRun.durationMinutes).replace(' /km', '')
-                  : '—'}
-                {latestRun && <span className="ml-1 text-sm font-normal pk-text-muted">/km</span>}
-              </p>
-            </div>
-            <ChevronRight className="h-4 w-4 text-[#C7C7CC] dark:text-[#48484A]" />
-          </button>
+          <div className="self-start rounded-2xl border-2 border-[#1E1A2B] bg-[#1E1A2B] px-5 py-3.5 text-center text-white sm:self-center">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#FFC93C]">
+              Active Tasks
+            </p>
+            <p className="mt-0.5 font-display text-4xl font-extrabold tabular-nums">
+              {grouped.today.length + grouped.overdue.length}
+            </p>
+          </div>
         </div>
       </section>
 
-      {/* Main two-column agenda */}
+      {/* Playful Color-Blocked Sticker KPIs */}
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <button
+          type="button"
+          onClick={() => onNavigate('routine')}
+          className="rounded-[20px] border-2 border-[#1E1A2B] bg-[#38BDF8] p-4 text-left text-[#1E1A2B] shadow-[3px_3px_0_#1E1A2B] transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+        >
+          <Droplets className="h-5 w-5 stroke-[2.4]" />
+          <p className="mt-2 font-display text-2xl font-extrabold tabular-nums">
+            {data.water.todayLiters.toFixed(1)}L
+          </p>
+          <p className="text-xs font-bold opacity-85">of {data.water.dailyGoalL.toFixed(1)}L water</p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('routine')}
+          className="rounded-[20px] border-2 border-[#1E1A2B] bg-[#2DD4BF] p-4 text-left text-[#1E1A2B] shadow-[3px_3px_0_#1E1A2B] transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+        >
+          <Footprints className="h-5 w-5 stroke-[2.4]" />
+          <p className="mt-2 font-display text-2xl font-extrabold tabular-nums">
+            {data.fitness.todaySteps.toLocaleString('en-IN')}
+          </p>
+          <p className="text-xs font-bold opacity-85">walking steps</p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('money')}
+          className="rounded-[20px] border-2 border-[#1E1A2B] bg-[#FFC93C] p-4 text-left text-[#1E1A2B] shadow-[3px_3px_0_#1E1A2B] transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+        >
+          <Wallet className="h-5 w-5 stroke-[2.4]" />
+          <p className="mt-2 font-display text-2xl font-extrabold tabular-nums">
+            ₹{Math.abs(remainingBudget).toLocaleString('en-IN')}
+          </p>
+          <p className="text-xs font-bold opacity-85">
+            {remainingBudget >= 0 ? 'safe left this mo' : 'over budget!'}
+          </p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('routine')}
+          className="rounded-[20px] border-2 border-[#1E1A2B] bg-[#FB7185] p-4 text-left text-[#1E1A2B] shadow-[3px_3px_0_#1E1A2B] transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+        >
+          <Activity className="h-5 w-5 stroke-[2.4]" />
+          <p className="mt-2 font-display text-2xl font-extrabold tabular-nums">
+            {latestRun
+              ? formatPace(latestRun.distanceKm, latestRun.durationMinutes).replace(' /km', '')
+              : '—'}
+          </p>
+          <p className="text-xs font-bold opacity-85">last run min/km</p>
+        </button>
+      </section>
+
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-5 lg:col-span-2">
           {grouped.overdue.length > 0 && (
-            <section className="space-y-2">
-              <h2 className="px-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#FF3B30] dark:text-[#FF453A]">
-                Overdue · {grouped.overdue.length}
+            <section className="space-y-2.5">
+              <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#F43F5E]">
+                Overdue ({grouped.overdue.length})
               </h2>
-              <div className="space-y-2">{renderList(grouped.overdue, true)}</div>
+              <div className="space-y-2.5">{renderList(grouped.overdue, true)}</div>
             </section>
           )}
 
-          <section className="space-y-2">
-            <h2 className="px-1 text-[11px] font-semibold uppercase tracking-[0.12em] pk-text-muted">
-              Today · {grouped.today.length}
+          <section className="space-y-2.5">
+            <h2 className="text-xs font-extrabold uppercase tracking-wider pk-text-muted">
+              Today&apos;s Quest ({grouped.today.length})
             </h2>
             {grouped.today.length === 0 ? (
               <div className="pk-card p-8 text-center">
-                <p className="font-serif-display text-2xl">Nothing left for today</p>
-                <p className="mt-1 text-xs pk-text-muted">
-                  Clear schedule. Log a run, write in your journal, or plan tomorrow.
+                <p className="font-display text-xl font-extrabold">All done for today!</p>
+                <p className="mt-1 text-xs font-medium pk-text-muted">
+                  Take a walk, log a run, or write in your journal.
                 </p>
               </div>
             ) : (
-              <div className="space-y-2">{renderList(grouped.today)}</div>
+              <div className="space-y-2.5">{renderList(grouped.today)}</div>
             )}
           </section>
         </div>
 
         <aside className="space-y-4">
-          <div className="space-y-2">
-            <div className="flex items-center justify-between px-1">
-              <h2 className="text-[11px] font-semibold uppercase tracking-[0.12em] pk-text-muted">
-                Upcoming · {grouped.upcoming.length}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xs font-extrabold uppercase tracking-wider pk-text-muted">
+                Coming Up ({grouped.upcoming.length})
               </h2>
               <button
                 type="button"
                 onClick={() => onNavigate('calendar')}
-                className="text-xs font-medium text-[#007AFF] hover:underline dark:text-[#0A84FF]"
+                className="text-xs font-extrabold text-[#FF5C35] hover:underline"
               >
-                Calendar
+                Calendar →
               </button>
             </div>
             {grouped.upcoming.length === 0 ? (
               <div className="pk-card p-5 text-center text-xs pk-text-muted">
-                No upcoming items.
+                Nothing upcoming yet.
               </div>
             ) : (
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 {grouped.upcoming.slice(0, 5).map((item) => (
                   <ItemCard
                     key={item.id}
@@ -254,18 +239,17 @@ export function TodayPage({
           <button
             type="button"
             onClick={() => onNavigate('journal')}
-            className="pk-card flex w-full items-center justify-between p-4 text-left transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.03]"
+            className="pk-card flex w-full items-center gap-3 p-4 text-left transition-transform hover:-translate-y-0.5"
           >
-            <span className="flex items-center gap-3">
-              <BookText className="h-4 w-4 text-[#007AFF] dark:text-[#0A84FF]" />
-              <span>
-                <span className="block text-sm font-semibold">Daily Journal</span>
-                <span className="block text-xs pk-text-muted tabular-nums">
-                  {data.journal.length} entries saved
-                </span>
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-[#1E1A2B] bg-[#FFC93C] text-[#1E1A2B]">
+              <BookText className="h-5 w-5" />
+            </span>
+            <span>
+              <span className="block text-sm font-extrabold">Daily Journal</span>
+              <span className="block text-xs font-medium pk-text-muted tabular-nums">
+                {data.journal.length} entries saved
               </span>
             </span>
-            <ChevronRight className="h-4 w-4 text-[#C7C7CC] dark:text-[#48484A]" />
           </button>
         </aside>
       </div>

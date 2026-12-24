@@ -511,12 +511,10 @@ export default function App() {
             onClick={() => navigate('aaj')}
             className="flex items-center gap-2 text-left"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-[9px] bg-black text-white dark:bg-white dark:text-black">
-              <Clock className="h-4 w-4 stroke-[2.2]" />
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-[#1E1A2B] bg-[#FFC93C] text-[#1E1A2B] shadow-[2px_2px_0_#1E1A2B]">
+              <Clock className="h-4 w-4 stroke-[2.5]" />
             </span>
-            <span className="font-serif-display text-[22px] leading-none text-black dark:text-white">
-              PlanKaro
-            </span>
+            <span className="font-display text-xl font-extrabold leading-none">PlanKaro!</span>
           </button>
 
           <div className="flex items-center gap-1">
@@ -712,7 +710,7 @@ export default function App() {
           )
         }
         aria-label="Quick Add"
-        className="fixed bottom-20 right-4 z-30 flex h-13 w-13 h-[52px] w-[52px] items-center justify-center rounded-full bg-[#007AFF] text-white shadow-lg transition-transform active:scale-95 hover:bg-[#0066D6] dark:bg-[#0A84FF] lg:hidden"
+        className="fixed bottom-20 right-4 z-30 flex h-[54px] w-[54px] items-center justify-center rounded-full border-2 border-[#1E1A2B] bg-[#FF5C35] text-white shadow-[3px_3px_0_#1E1A2B] transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none lg:hidden"
       >
         <Plus className="h-6 w-6 stroke-[2.5]" />
       </button>

@@ -3,94 +3,92 @@
 @tailwind utilities;
 
 /* ============================================================================
- * PlanKaro — Pure Apple Monochrome + iOS System Blue
- * Classic iOS Native Grouped Lists + Instrument Serif / DM Sans
+ * PlanKaro — Fun Playful Neo-Bento Theme
+ * Warm Cream + Coral / Sunshine / Mint + Bricolage Grotesque
+ * Tactile sticker cards with playful hard offset shadows
  * ============================================================================ */
 
 :root {
-  /* Layer 1: Apple System Grays + iOS Blue */
-  --ios-blue: #007aff;
-  --ios-blue-hover: #0066d6;
-  --ios-blue-soft: rgba(0, 122, 255, 0.1);
+  --fun-coral: #ff5c35;
+  --fun-coral-dark: #e64823;
+  --fun-sun: #ffc93c;
+  --fun-mint: #2dd4bf;
+  --fun-sky: #38bdf8;
+  --fun-berry: #f43f5e;
+  --fun-ink: #1e1a2b;
 
-  /* Layer 2: Semantic tokens (Light mode — iOS Grouped Background) */
-  --surface-canvas: #f2f2f7;
+  --surface-canvas: #fffbf5;
   --surface-card: #ffffff;
   --surface-elevated: #ffffff;
-  --surface-subtle: #e5e5ea;
-  --surface-sidebar: #f7f7f9;
-  --surface-bar: rgba(242, 242, 247, 0.88);
+  --surface-subtle: #fff2de;
+  --surface-sidebar: #fff7eb;
+  --surface-bar: rgba(255, 251, 245, 0.94);
 
-  --text-primary: #000000;
-  --text-secondary: #3c3c43;
-  --text-muted: #6e6e73;
+  --text-primary: #1e1a2b;
+  --text-secondary: #4a435d;
+  --text-muted: #766d8c;
 
-  --border-default: rgba(60, 60, 67, 0.14);
-  --border-strong: rgba(60, 60, 67, 0.24);
+  --border-default: #1e1a2b;
+  --border-strong: #1e1a2b;
 
-  --accent-primary: var(--ios-blue);
-  --accent-primary-hover: var(--ios-blue-hover);
-  --accent-primary-soft: var(--ios-blue-soft);
+  --accent-primary: var(--fun-coral);
+  --accent-primary-hover: var(--fun-coral-dark);
+  --accent-primary-soft: rgba(255, 92, 53, 0.14);
 
-  /* Layer 3: Component tokens (iOS Native Grouped List) */
-  --radius-card: 16px;
-  --radius-control: 10px;
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.03);
-  --shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.12);
+  --radius-card: 22px;
+  --radius-control: 14px;
+  --shadow-card: 3px 3px 0px #1e1a2b;
+  --shadow-elevated: 6px 6px 0px #1e1a2b;
 }
 
 .dark {
-  --ios-blue: #0a84ff;
-  --ios-blue-hover: #409cff;
-  --ios-blue-soft: rgba(10, 132, 255, 0.18);
+  --surface-canvas: #141218;
+  --surface-card: #1f1b26;
+  --surface-elevated: #282231;
+  --surface-subtle: #2e2738;
+  --surface-sidebar: #19161f;
+  --surface-bar: rgba(20, 18, 24, 0.94);
 
-  /* Layer 2: Semantic tokens (Dark mode — True OLED Grouped) */
-  --surface-canvas: #000000;
-  --surface-card: #1c1c1e;
-  --surface-elevated: #2c2c2e;
-  --surface-subtle: #2c2c2e;
-  --surface-sidebar: #111113;
-  --surface-bar: rgba(22, 22, 24, 0.88);
+  --text-primary: #fff8f0;
+  --text-secondary: #ddd4e8;
+  --text-muted: #a69ab8;
 
-  --text-primary: #ffffff;
-  --text-secondary: #ebebf5;
-  --text-muted: #8e8e93;
+  --border-default: rgba(255, 248, 240, 0.22);
+  --border-strong: rgba(255, 248, 240, 0.38);
 
-  --border-default: rgba(255, 255, 255, 0.11);
-  --border-strong: rgba(255, 255, 255, 0.2);
-
-  --accent-primary: var(--ios-blue);
-  --accent-primary-hover: var(--ios-blue-hover);
-  --accent-primary-soft: var(--ios-blue-soft);
-
-  --shadow-card: none;
-  --shadow-elevated: 0 18px 44px rgba(0, 0, 0, 0.7);
+  --shadow-card: 3px 3px 0px rgba(0, 0, 0, 0.7);
+  --shadow-elevated: 6px 6px 0px rgba(0, 0, 0, 0.85);
 }
 
 @layer base {
   html,
   body {
     height: 100%;
-    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
     color: var(--text-primary);
     background-color: var(--surface-canvas);
-    background-image: none;
+    background-image: radial-gradient(rgba(30, 26, 43, 0.06) 1px, transparent 1px);
+    background-size: 22px 22px;
     overscroll-behavior-y: contain;
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* Display headlines use Instrument Serif for calm editorial warmth */
+  .dark body,
+  html.dark body {
+    background-image: radial-gradient(rgba(255, 248, 240, 0.05) 1px, transparent 1px);
+  }
+
   h1,
   .font-serif-display {
-    font-family: 'Instrument Serif', Georgia, serif;
-    letter-spacing: -0.015em;
-    font-weight: 400;
+    font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
+    letter-spacing: -0.03em;
+    font-weight: 800;
   }
 
   h2,
   h3,
   .font-display {
-    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
     letter-spacing: -0.02em;
   }
 
@@ -99,29 +97,29 @@
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid var(--accent-primary);
+    outline: 2.5px solid var(--accent-primary);
     outline-offset: 2px;
   }
 }
 
-/* Classic iOS Inset Grouped Card */
+/* Tactile Playful Sticker Card */
 .pk-card {
   background-color: var(--surface-card);
-  border: 1px solid var(--border-default);
+  border: 2px solid var(--border-default);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
 }
 
-/* Subtle native translucent navigation bar (Apple HIG) */
 .pk-glass-bar {
   background-color: var(--surface-bar);
   border-color: var(--border-default);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
 .pk-subtle {
   background-color: var(--surface-subtle);
+  border: 1.5px solid var(--border-default);
   border-radius: var(--radius-control);
 }
 
@@ -131,10 +129,6 @@
 
 .pk-text-muted {
   color: var(--text-muted);
-}
-
-.pk-hero-grid {
-  display: none;
 }
 
 .safe-top {
@@ -156,31 +150,31 @@
 @keyframes pk-page-in {
   from {
     opacity: 0;
-    transform: translateY(5px);
+    transform: translateY(8px) scale(0.99);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
 }
 
 @keyframes pk-pop-in {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(12px) scale(0.96);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
 }
 
 .animate-page-in {
-  animation: pk-page-in 190ms cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+  animation: pk-page-in 220ms cubic-bezier(0.22, 1.25, 0.36, 1) both;
 }
 
 .animate-pop-in {
-  animation: pk-pop-in 210ms cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+  animation: pk-pop-in 220ms cubic-bezier(0.22, 1.25, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

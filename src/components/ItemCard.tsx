@@ -39,10 +39,10 @@ export function ItemCard({
 
   return (
     <article
-      className={`group rounded-[16px] border transition-colors ${compact ? 'p-3' : 'p-4'} ${
+      className={`group rounded-[20px] border-2 transition-transform hover:-translate-y-0.5 ${compact ? 'p-3' : 'p-4'} ${
         isOverdue && !isDone
-          ? 'border-[#FF3B30]/40 bg-[#FF3B30]/[0.05] dark:border-[#FF453A]/40 dark:bg-[#FF453A]/[0.09]'
-          : 'pk-card hover:border-black/20 dark:hover:border-white/20'
+          ? 'border-[#1E1A2B] bg-[#FFE4E6] shadow-[3px_3px_0_#1E1A2B] dark:border-rose-400/50 dark:bg-rose-950/40'
+          : 'pk-card'
       }`}
     >
       <div className="flex items-start gap-3">
@@ -177,7 +177,7 @@ export function ItemCard({
               <button
                 type="button"
                 onClick={() => onDone(item.id)}
-                className="inline-flex h-8 items-center justify-center rounded-[10px] bg-[#007AFF] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#0066D6] dark:bg-[#0A84FF]"
+                className="inline-flex h-8 items-center justify-center rounded-xl border-2 border-[#1E1A2B] bg-[#FF5C35] px-3 text-xs font-extrabold text-white shadow-[2px_2px_0_#1E1A2B] transition-all active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
               >
                 Mark done
               </button>

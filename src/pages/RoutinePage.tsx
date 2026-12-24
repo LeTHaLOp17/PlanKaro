@@ -126,7 +126,7 @@ export function RoutinePage({
 
           <div className="h-1.5 overflow-hidden rounded-full bg-black/[0.07] dark:bg-white/10">
             <div
-              className="h-full rounded-full bg-[#007AFF] transition-all duration-300 dark:bg-[#0A84FF]"
+              className="h-full rounded-full bg-[#38BDF8] transition-all duration-300"
               style={{ width: `${waterPct}%` }}
             />
           </div>
@@ -135,7 +135,7 @@ export function RoutinePage({
             <button
               type="button"
               onClick={() => onAddWater(1)}
-              className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-[10px] bg-[#007AFF] text-xs font-semibold text-white hover:bg-[#0066D6] dark:bg-[#0A84FF]"
+              className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border-2 border-[#1E1A2B] bg-[#38BDF8] text-xs font-extrabold text-[#1E1A2B] shadow-[2px_2px_0_#1E1A2B]"
             >
               <Plus className="h-4 w-4" />
               +1 Bottle (1L)
@@ -183,7 +183,7 @@ export function RoutinePage({
 
           <div className="h-1.5 overflow-hidden rounded-full bg-black/[0.07] dark:bg-white/10">
             <div
-              className="h-full rounded-full bg-black transition-all duration-300 dark:bg-white"
+              className="h-full rounded-full bg-[#2DD4BF] transition-all duration-300"
               style={{ width: `${stepsPct}%` }}
             />
           </div>

@@ -120,7 +120,7 @@ export function MoneyPage({
       />
 
       {/* Clean Monochrome Verdict Card */}
-      <section className="pk-card space-y-4 p-5 sm:p-6">
+      <section className="rounded-[24px] border-2 border-[#1E1A2B] bg-[#FFC93C] p-6 text-[#1E1A2B] shadow-[4px_4px_0_#1E1A2B]">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <p
@@ -251,7 +251,7 @@ export function MoneyPage({
           <div className="flex justify-end">
             <button
               type="submit"
-              className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-[#007AFF] px-4 text-xs font-semibold text-white hover:bg-[#0066D6] dark:bg-[#0A84FF]"
+              className="inline-flex h-10 items-center gap-1.5 rounded-xl border-2 border-[#1E1A2B] bg-[#FF5C35] px-4 text-xs font-extrabold text-white shadow-[2px_2px_0_#1E1A2B]"
             >
               <Plus className="h-4 w-4" />
               Add Expense
