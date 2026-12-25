@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
-  Area,
-  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
@@ -20,16 +18,15 @@ import {
   Dumbbell,
   Footprints,
   Minus,
-  Moon,
   Pill,
   Plus,
   RotateCcw,
-  Sun,
   Timer,
   Trash2,
 } from 'lucide-react';
 import { ItemCard } from '../components/ItemCard';
 import { PageHeroBanner } from '../components/PageHeroBanner';
+import { SleepCard } from '../components/planner/SleepCard';
 import { formatPace, formatSpeedKmh } from '../lib/schedule';
 import type { FitnessState, ItemType, PlannerItem, RunLog, WaterSettings } from '../types';
 
@@ -76,11 +73,6 @@ const DEFAULT_EXERCISES: {
 ];
 
 const SLEEP_NIGHTS_KEY = 'plankaro_sleep_v1';
-
-function fmtMinutes(total: number): string {
-  const m = ((total % 1440) + 1440) % 1440;
-  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-}
 
 export function RoutinePage({
   items,
@@ -141,7 +133,6 @@ export function RoutinePage({
 
   const sleepMinutes = ((sleepPlan.wake - sleepPlan.bed) + 1440) % 1440;
   const sleepHrs = sleepMinutes / 60;
-  const sleepLabel = `${Math.floor(sleepMinutes / 60)}h ${sleepMinutes % 60}m`;
   const sleepGood = sleepHrs >= 7 && sleepHrs <= 9;
   const readinessPct = Math.round((waterPct + stepsPct + gymPct + (sleepGood ? 100 : 65)) / 4);
 
@@ -165,21 +156,6 @@ export function RoutinePage({
       isToday: idx === todayIdx,
     }));
   }, [fitness.todaySteps]);
-
-  const sleepWeekData = useMemo(
-    () => [
-      { night: 'Sat', hrs: 6.8 },
-      { night: 'Sun', hrs: 7.9 },
-      { night: 'Mon', hrs: 8.2 },
-      { night: 'Tue', hrs: 6.1 },
-      { night: 'Wed', hrs: 7.5 },
-      { night: 'Thu', hrs: 7.0 },
-      { night: 'Tonight', hrs: Number(sleepHrs.toFixed(1)) },
-    ],
-    [sleepHrs],
-  );
-  const avgSleep = (sleepWeekData.reduce((s, d) => s + d.hrs, 0) / sleepWeekData.length).toFixed(1);
-  const goodNights = sleepWeekData.filter((d) => d.hrs >= 7).length;
 
   const runChartData = useMemo(
     () =>
@@ -233,10 +209,6 @@ export function RoutinePage({
     tWalk <= 0.5
       ? Math.round((1 - segT) ** 2 * 70 + 2 * (1 - segT) * segT * 34 + segT ** 2 * 62)
       : Math.round((1 - segT) ** 2 * 62 + 2 * (1 - segT) * segT * 90 + segT ** 2 * 52);
-
-  // Sleep arc calculations
-  const sleepArcPct = Math.min(100, Math.round((sleepHrs / 10) * 100));
-  const arcLen = Math.PI * 76;
 
   return (
     <div className="animate-page-in space-y-6 pb-8">
@@ -762,135 +734,7 @@ export function RoutinePage({
           </div>
         </section>
 
-        {/* Interactive Sleep Card with Arc Gauge + Starry 7-Night Graph */}
-        <section className="dl-card flex flex-col justify-between gap-4 p-5 sm:p-6">
-          <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#efeaff] text-[#7c5cff]">
-              <Moon className="h-4 w-4" />
-            </span>
-            <div>
-              <h2 className="font-serif-display text-[24px] leading-none">Sleep</h2>
-              <p className="mt-1 text-xs pk-text-muted">Adjust bedtime &amp; wake-up to tune tonight&apos;s plan</p>
-            </div>
-          </div>
-
-          {/* Semi-circular Sleep Arc Gauge */}
-          <div className="flex flex-col items-center">
-            <div className="relative h-[126px] w-[220px]">
-              <svg viewBox="0 0 200 112" className="h-full w-full">
-                <defs>
-                  <linearGradient id="sleepArcGrad" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="#7c5cff" />
-                    <stop offset="55%" stopColor="#e0559b" />
-                    <stop offset="100%" stopColor="#ffc53d" />
-                  </linearGradient>
-                </defs>
-                <path
-                  d="M24 98 A76 76 0 0 1 176 98"
-                  fill="none"
-                  stroke="var(--dl-surface-2)"
-                  strokeWidth="12"
-                  strokeLinecap="round"
-                />
-                <motion.path
-                  d="M24 98 A76 76 0 0 1 176 98"
-                  fill="none"
-                  stroke="url(#sleepArcGrad)"
-                  strokeWidth="12"
-                  strokeLinecap="round"
-                  strokeDasharray={arcLen}
-                  initial={{ strokeDashoffset: arcLen }}
-                  animate={{ strokeDashoffset: arcLen * (1 - sleepArcPct / 100) }}
-                  transition={{ type: 'spring', stiffness: 120, damping: 20 }}
-                />
-              </svg>
-              <div className="absolute inset-x-0 bottom-3 text-center">
-                <p className="font-serif-display text-[36px] leading-none tabular-nums text-[var(--dl-ink)]">
-                  {sleepLabel}
-                </p>
-                <p className="mt-1 text-[11px] font-medium pk-text-muted tabular-nums">
-                  {fmtMinutes(sleepPlan.bed)} → {fmtMinutes(sleepPlan.wake)}
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
-              <div className="inline-flex items-center gap-1 rounded-full bg-[#efeaff] px-2.5 py-1 text-[11px] font-semibold text-[#7c5cff]">
-                <Moon className="h-3 w-3" />
-                <button type="button" onClick={() => setSleepPlan((s) => ({ ...s, bed: s.bed - 15 }))} className="px-0.5 hover:opacity-70">−</button>
-                <span>Bed {fmtMinutes(sleepPlan.bed)}</span>
-                <button type="button" onClick={() => setSleepPlan((s) => ({ ...s, bed: s.bed + 15 }))} className="px-0.5 hover:opacity-70">+</button>
-              </div>
-              <div className="inline-flex items-center gap-1 rounded-full bg-[#fff3d1] px-2.5 py-1 text-[11px] font-semibold text-[#b87600]">
-                <Sun className="h-3 w-3" />
-                <button type="button" onClick={() => setSleepPlan((s) => ({ ...s, wake: s.wake - 15 }))} className="px-0.5 hover:opacity-70">−</button>
-                <span>Wake {fmtMinutes(sleepPlan.wake)}</span>
-                <button type="button" onClick={() => setSleepPlan((s) => ({ ...s, wake: s.wake + 15 }))} className="px-0.5 hover:opacity-70">+</button>
-              </div>
-              <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${sleepGood ? 'bg-[#e0f6ec] text-[#0e9f6e]' : 'bg-[#ffe8ee] text-[#e5486a]'}`}>
-                {sleepGood ? 'On target' : sleepHrs < 7 ? 'Short sleep' : 'Extra rest'}
-              </span>
-            </div>
-          </div>
-
-          {/* Deep-Navy Starry 7-Night Recharts Area Graph with twinkling stars */}
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-[#0e1530] to-[#1b254a] p-4 text-white">
-            {/* Twinkling stars background */}
-            <svg viewBox="0 0 360 170" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
-              {[[28, 28], [78, 52], [134, 22], [188, 60], [238, 30], [292, 46], [332, 24], [52, 110], [312, 102]].map(([cx, cy], i) => (
-                <motion.circle
-                  key={cx}
-                  cx={cx}
-                  cy={cy}
-                  r={i % 2 === 0 ? 1.5 : 1.1}
-                  fill="#ffffff"
-                  animate={{ opacity: [0.15, 0.9, 0.15] }}
-                  transition={{ duration: 2.2 + i * 0.4, repeat: Infinity, ease: 'easeInOut' }}
-                />
-              ))}
-            </svg>
-            <div className="relative z-10 mb-2 flex items-center justify-between text-[11px]">
-              <span className="font-semibold text-white/80">Last 7 nights</span>
-              <span className="font-semibold text-white/90 tabular-nums">
-                avg {avgSleep}h · {goodNights} good
-              </span>
-            </div>
-            <div className="h-[135px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={sleepWeekData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="nightSleepFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#a78bfa" stopOpacity="0.38" />
-                      <stop offset="100%" stopColor="#0e1530" stopOpacity="0" />
-                    </linearGradient>
-                  </defs>
-                  <XAxis dataKey="night" axisLine={false} tickLine={false} tick={{ fill: 'rgba(255,255,255,0.65)', fontSize: 10 }} />
-                  <YAxis domain={[5, 9.5]} hide />
-                  <Tooltip
-                    content={({ active, payload }) => {
-                      if (!active || !payload?.length) return null;
-                      const d = payload[0].payload as { night: string; hrs: number };
-                      return (
-                        <div className="rounded-xl bg-white/95 px-2.5 py-1.5 text-xs text-[#0e1530] shadow-lg">
-                          <span className="font-bold">{d.night}:</span> {d.hrs}h
-                        </div>
-                      );
-                    }}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="hrs"
-                    stroke="#c4b5fd"
-                    strokeWidth={2}
-                    fill="url(#nightSleepFill)"
-                    dot={{ r: 4.5, fill: '#fde047', stroke: '#ffffff', strokeWidth: 1.5 }}
-                    activeDot={{ r: 6.5, fill: '#fde047', stroke: '#7c5cff', strokeWidth: 2 }}
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-        </section>
+        <SleepCard bed={sleepPlan.bed} wake={sleepPlan.wake} onChange={setSleepPlan} />
       </div>
 
       {/* ROW 3: Running Log & Pace Graph + Form */}
