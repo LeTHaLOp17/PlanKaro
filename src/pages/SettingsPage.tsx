@@ -1,9 +1,12 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import {
   CheckCircle2,
+  Cloud,
+  Database,
   Download,
   Monitor,
   Moon,
+  RefreshCw,
   Send,
   ShieldCheck,
   Sun,
@@ -11,6 +14,13 @@ import {
 } from 'lucide-react';
 import { PageHeroBanner } from '../components/PageHeroBanner';
 import { exportDataAsJson } from '../lib/storage';
+import {
+  getSupabaseConfig,
+  isSupabaseConfigured,
+  pullCloudState,
+  pushCloudState,
+  saveSupabaseConfig,
+} from '../lib/supabase';
 import type { AppSettings, PlanKaroData } from '../types';
 
 interface SettingsPageProps {
@@ -22,6 +32,38 @@ interface SettingsPageProps {
 export function SettingsPage({ data, onUpdateSettings, onImportData }: SettingsPageProps) {
   const fileRef = useRef<HTMLInputElement>(null);
   const { settings } = data;
+  const initialSb = getSupabaseConfig();
+  const [sbUrl, setSbUrl] = useState(initialSb.url);
+  const [sbKey, setSbKey] = useState(initialSb.anonKey);
+  const [sbWorkspace, setSbWorkspace] = useState(initialSb.workspaceId);
+  const [sbStatus, setSbStatus] = useState<string>('');
+  const [sbBusy, setSbBusy] = useState(false);
+  const sbConnected = isSupabaseConfigured();
+
+  const handleSaveAndPush = async () => {
+    setSbBusy(true);
+    setSbStatus('Connecting…');
+    saveSupabaseConfig({ url: sbUrl, anonKey: sbKey, workspaceId: sbWorkspace });
+    const res = await pushCloudState(data);
+    setSbBusy(false);
+    setSbStatus(res.ok ? 'Synced to Supabase ✓' : `Error: ${res.error}`);
+  };
+
+  const handlePull = async () => {
+    setSbBusy(true);
+    setSbStatus('Pulling…');
+    saveSupabaseConfig({ url: sbUrl, anonKey: sbKey, workspaceId: sbWorkspace });
+    const res = await pullCloudState();
+    setSbBusy(false);
+    if (!res.ok) {
+      setSbStatus(`Error: ${res.error}`);
+    } else if (!res.data) {
+      setSbStatus('Connected — no cloud snapshot yet. Click Save & Sync.');
+    } else {
+      onImportData(res.data);
+      setSbStatus('Pulled latest snapshot from Supabase ✓');
+    }
+  };
 
   const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -164,6 +206,94 @@ export function SettingsPage({ data, onUpdateSettings, onImportData }: SettingsP
               <code className="font-mono">supabase/functions/</code>
             </li>
           </ul>
+        </section>
+
+        {/* Supabase Cloud Database */}
+        <section className="pk-card space-y-4 p-5 lg:col-span-2">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                <Database className="h-5 w-5" />
+              </span>
+              <div>
+                <h2 className="font-display text-base font-bold">Supabase Cloud Database</h2>
+                <p className="text-xs pk-text-muted">
+                  Sync all pages, mood heatmap, 4L water, birthdays, tasks &amp; money across PC &amp; iPhone 14.
+                </p>
+              </div>
+            </div>
+            <span
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                sbConnected
+                  ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                  : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+              }`}
+            >
+              <Cloud className="h-3 w-3" />
+              {sbConnected ? 'Connected' : 'Local-first'}
+            </span>
+          </div>
+
+          <div className="grid gap-3 md:grid-cols-3">
+            <label className="text-xs font-semibold pk-text-secondary md:col-span-1">
+              Project URL
+              <input
+                type="url"
+                placeholder="https://xxxx.supabase.co"
+                value={sbUrl}
+                onChange={(e) => setSbUrl(e.target.value)}
+                className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs outline-none focus:border-emerald-500 dark:border-slate-700 dark:bg-slate-900"
+              />
+            </label>
+            <label className="text-xs font-semibold pk-text-secondary md:col-span-1">
+              Anon / Publishable Key
+              <input
+                type="password"
+                placeholder="eyJhbGciOiJIUzI1NiIs…"
+                value={sbKey}
+                onChange={(e) => setSbKey(e.target.value)}
+                className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs outline-none focus:border-emerald-500 dark:border-slate-700 dark:bg-slate-900"
+              />
+            </label>
+            <label className="text-xs font-semibold pk-text-secondary md:col-span-1">
+              Workspace ID
+              <input
+                type="text"
+                placeholder="default"
+                value={sbWorkspace}
+                onChange={(e) => setSbWorkspace(e.target.value)}
+                className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs outline-none focus:border-emerald-500 dark:border-slate-700 dark:bg-slate-900"
+              />
+            </label>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              disabled={sbBusy || !sbUrl.trim() || !sbKey.trim()}
+              onClick={() => void handleSaveAndPush()}
+              className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white transition-colors hover:bg-emerald-700 disabled:opacity-50"
+            >
+              <Cloud className="h-3.5 w-3.5" />
+              Save &amp; Sync Now
+            </button>
+            <button
+              type="button"
+              disabled={sbBusy || !sbUrl.trim() || !sbKey.trim()}
+              onClick={() => void handlePull()}
+              className="pk-subtle inline-flex h-10 items-center gap-1.5 px-4 text-xs font-bold hover:bg-slate-200 disabled:opacity-50 dark:hover:bg-slate-700"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${sbBusy ? 'animate-spin' : ''}`} />
+              Pull from Cloud
+            </button>
+            {sbStatus && (
+              <span className="text-xs font-semibold pk-text-secondary">{sbStatus}</span>
+            )}
+          </div>
+
+          <p className="text-[11px] pk-text-muted">
+            Run <code className="font-mono">supabase/migrations/004_plankaro_cloud_state.sql</code> in your Supabase SQL Editor once (or set <code className="font-mono">VITE_SUPABASE_URL</code> &amp; <code className="font-mono">VITE_SUPABASE_ANON_KEY</code> in <code className="font-mono">.env</code>). Never put your <code className="font-mono">service_role</code> key in the browser.
+          </p>
         </section>
 
         {/* Offline Backup */}

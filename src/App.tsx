@@ -6,6 +6,7 @@ import { QuickAddSheet } from './components/QuickAddSheet';
 import { Sidebar } from './components/Sidebar';
 import { getLocalDateKey, getNextOccurrence, groupItemsByBucket } from './lib/schedule';
 import { loadData, saveData } from './lib/storage';
+import { isSupabaseConfigured, pullCloudState, pushCloudState } from './lib/supabase';
 import { CalendarPage } from './pages/CalendarPage';
 import { EventsPage } from './pages/EventsPage';
 import { FamilyPage } from './pages/FamilyPage';
@@ -85,7 +86,25 @@ export default function App() {
 
   useEffect(() => {
     saveData(data);
+    if (!isSupabaseConfigured()) return;
+    const timer = window.setTimeout(() => {
+      void pushCloudState(data);
+    }, 1500);
+    return () => window.clearTimeout(timer);
   }, [data]);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured()) return;
+    let cancelled = false;
+    void pullCloudState().then((res) => {
+      if (!cancelled && res.ok && res.data && Array.isArray(res.data.items)) {
+        setData(res.data);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -247,7 +266,7 @@ export default function App() {
     }));
   };
 
-  const handleMoveItemDate = (id: string, dateKey: string) => {
+  const handleMoveItemDate = (id: string, dateKey: string, hour?: number) => {
     const nowIso = new Date().toISOString();
     const [yy, mm, dd] = dateKey.split('-').map(Number);
     setData((prev) => ({
@@ -256,6 +275,9 @@ export default function App() {
         if (item.id !== id) return item;
         const d = new Date(item.dueAt);
         d.setFullYear(yy, mm - 1, dd);
+        if (typeof hour === 'number') {
+          d.setHours(hour, 0, 0, 0);
+        }
         return { ...item, dueAt: d.toISOString(), updatedAt: nowIso };
       }),
     }));
@@ -809,7 +831,7 @@ export default function App() {
           </div>
         </header>
 
-        <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-3.5 pb-28 pt-4 sm:px-6 lg:px-8 lg:pb-12 lg:pt-6">
+        <main className="mx-auto w-full min-w-0 max-w-[1480px] flex-1 px-3 pb-28 pt-4 sm:px-5 lg:px-6 lg:pb-12 lg:pt-6">
           {tab === 'aaj' && (
             <TodayPage
               data={data}

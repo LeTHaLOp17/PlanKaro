@@ -211,7 +211,7 @@ interface CalendarPageProps {
     priority: Priority;
     notes?: string;
   }) => void;
-  onMoveItemDate: (id: string, dateKey: string) => void;
+  onMoveItemDate: (id: string, dateKey: string, hour?: number) => void;
   onDone: (id: string) => void;
   onDelete: (id: string) => void;
   onNavigate: (tab: TabKey) => void;
@@ -525,19 +525,20 @@ export function CalendarPage({
     };
   }, [allEntries, monthPrefix, year, month]);
 
-  const handleDropOnDay = (dateKey: string) => {
+  const handleDropOnDay = (dateKey: string, hour?: number) => {
     setDragHoverKey(null);
     if (!draggingEntry) return;
     if (draggingEntry.kind === 'item') {
-      onMoveItemDate(draggingEntry.id, dateKey);
+      onMoveItemDate(draggingEntry.id, dateKey, hour);
     } else if (draggingEntry.kind === 'chip' && draggingEntry.chip) {
       if (draggingEntry.chip.itemId) {
-        onMoveItemDate(draggingEntry.chip.itemId, dateKey);
+        onMoveItemDate(draggingEntry.chip.itemId, dateKey, hour);
       } else {
+        const hh = String(hour ?? 10).padStart(2, '0');
         onAddItem({
           type: draggingEntry.chip.defaultType,
           title: draggingEntry.chip.title,
-          dueAt: new Date(`${dateKey}T10:00:00`).toISOString(),
+          dueAt: new Date(`${dateKey}T${hh}:00:00`).toISOString(),
           repeatRule: 'none',
           priority: 'medium',
         });
@@ -597,8 +598,16 @@ export function CalendarPage({
     setSelectedKey(getLocalDateKey(now));
   };
 
-  const monthTitle = cursor.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const monthTitle =
+    viewMode === 'week' && weekCells.length === 7
+      ? `${weekCells[0].toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} – ${weekCells[6].toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`
+      : cursor.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
   const monthUpper = cursor.toLocaleDateString('en-US', { month: 'long' }).toUpperCase();
+  const WEEK_HOURS = Array.from({ length: 16 }, (_, i) => i + 7); // 07:00 .. 22:00
+  const HOUR_HEIGHT = 50;
+  const nowObj = new Date();
+  const nowMinutes = nowObj.getHours() * 60 + nowObj.getMinutes();
+  const nowLineTop = Math.max(0, Math.min(WEEK_HOURS.length * HOUR_HEIGHT, ((nowMinutes - 7 * 60) / 60) * HOUR_HEIGHT));
 
   return (
     <motion.div
@@ -757,13 +766,15 @@ export function CalendarPage({
         )}
 
         {/* Weekday header (MON -> SUN) */}
-        <div className="mb-1.5 grid grid-cols-7 gap-1.5 text-center text-[10.5px] font-semibold tracking-[0.1em] text-[var(--dl-ink-3)]">
-          {MON_WEEKDAYS.map((day) => (
-            <span key={day} className="py-1">
-              {day}
-            </span>
-          ))}
-        </div>
+        {viewMode === 'month' && (
+          <div className="mb-1.5 grid grid-cols-7 gap-1.5 text-center text-[10.5px] font-semibold tracking-[0.1em] text-[var(--dl-ink-3)]">
+            {MON_WEEKDAYS.map((day) => (
+              <span key={day} className="py-1">
+                {day}
+              </span>
+            ))}
+          </div>
+        )}
 
         {/* Month Grid OR Week Grid */}
         {viewMode === 'month' ? (
@@ -878,93 +889,240 @@ export function CalendarPage({
             })}
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-7">
-            {weekCells.map((date) => {
-              const key = getLocalDateKey(date);
-              const dayEntries = byDayFiltered.get(key) ?? [];
-              const isSelected = key === selectedKey;
-              const isToday = key === todayKey;
-              const isDragOver = dragHoverKey === key;
-
-              return (
-                <div
-                  key={key}
-                  onClick={() => setSelectedKey(key)}
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    if (dragHoverKey !== key) setDragHoverKey(key);
-                  }}
-                  onDragLeave={() => {
-                    if (dragHoverKey === key) setDragHoverKey(null);
-                  }}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    handleDropOnDay(key);
-                  }}
-                  className={`flex min-h-[240px] cursor-pointer flex-col rounded-[16px] border p-2.5 transition-all ${
-                    isDragOver
-                      ? 'border-dashed border-[#3451e8] bg-[#e8ecff]/70 dark:bg-[#222c58]/60'
-                      : isSelected
-                        ? 'border-[#3451e8] ring-1 ring-[#3451e8]'
-                        : 'border-[var(--dl-line)] bg-[var(--dl-surface)]'
-                  }`}
-                >
-                  <div className="mb-2 flex items-center justify-between">
-                    <span
-                      className={`inline-flex h-6 min-w-[24px] items-center justify-center rounded-full px-1.5 text-xs font-semibold ${
+          <div className="overflow-x-auto pb-1">
+            <div className="min-w-[760px]">
+              {/* Day Column Headers */}
+              <div className="grid grid-cols-[56px_repeat(7,minmax(0,1fr))] gap-1.5 pb-2">
+                <div />
+                {weekCells.map((date, idx) => {
+                  const key = getLocalDateKey(date);
+                  const isToday = key === todayKey;
+                  const isSelected = key === selectedKey;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setSelectedKey(key)}
+                      className={`flex flex-col items-center rounded-xl py-2 transition-colors ${
                         isToday
-                          ? 'bg-[#3451e8] text-white'
-                          : 'text-[var(--dl-ink)]'
+                          ? 'bg-[#e8ecff] dark:bg-[#222c58]'
+                          : isSelected
+                            ? 'bg-[var(--dl-surface-2)]'
+                            : 'hover:bg-[var(--dl-surface-2)]'
                       }`}
                     >
-                      {date.getDate()}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onAddOnDate(new Date(`${key}T10:00:00`).toISOString());
-                      }}
-                      className="flex h-6 w-6 items-center justify-center rounded-full text-[var(--dl-ink-3)] hover:bg-[var(--dl-surface-2)] hover:text-[#3451e8]"
-                    >
-                      <Plus className="h-3.5 w-3.5" />
+                      <span
+                        className={`text-[10px] font-semibold tracking-[0.1em] ${
+                          isToday ? 'text-[#3451e8] dark:text-[#9cb0ff]' : 'text-[var(--dl-ink-3)]'
+                        }`}
+                      >
+                        {MON_WEEKDAYS[idx]}
+                      </span>
+                      <span
+                        className={`mt-1 flex h-6 w-6 items-center justify-center rounded-full text-[12px] font-bold tabular-nums ${
+                          isToday
+                            ? 'bg-[#3451e8] text-white'
+                            : 'text-[var(--dl-ink)]'
+                        }`}
+                      >
+                        {date.getDate()}
+                      </span>
                     </button>
-                  </div>
-                  <div className="flex flex-1 flex-col gap-1.5">
-                    {dayEntries.map((entry) => {
-                      const meta = KIND_META[entry.kind];
-                      return (
-                        <div
-                          key={entry.id}
-                          draggable={entry.draggable}
-                          onDragStart={(e) => {
-                            if (!entry.itemId) return;
-                            e.stopPropagation();
-                            setDraggingEntry({ kind: 'item', id: entry.itemId });
-                          }}
-                          className={`rounded-lg px-2 py-1.5 text-[11px] font-medium ${meta.pillBg} ${meta.pillText} ${
-                            entry.draggable ? 'cursor-grab' : ''
-                          } ${entry.done ? 'line-through opacity-60' : ''}`}
-                        >
-                          {entry.timeLabel && (
-                            <span className="mr-1 opacity-75">{entry.timeLabel}</span>
-                          )}
-                          {entry.title}
-                        </div>
-                      );
-                    })}
-                    {dayEntries.length === 0 && (
-                      <p className="mt-4 text-center text-[11px] text-[var(--dl-ink-3)]">Free</p>
-                    )}
-                  </div>
+                  );
+                })}
+              </div>
+
+              {/* ALL DAY row */}
+              <div className="grid grid-cols-[56px_repeat(7,minmax(0,1fr))] gap-1.5 border-b border-[var(--dl-line)] pb-3">
+                <div className="pr-2 pt-1.5 text-right text-[9.5px] font-semibold tracking-[0.06em] text-[var(--dl-ink-3)]">
+                  ALL DAY
                 </div>
-              );
-            })}
+                {weekCells.map((date) => {
+                  const key = getLocalDateKey(date);
+                  const isToday = key === todayKey;
+                  const allDayEntries = (byDayFiltered.get(key) ?? []).filter(
+                    (e) => e.isTask || !e.timeLabel,
+                  );
+                  return (
+                    <div
+                      key={key}
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        if (dragHoverKey !== `all-${key}`) setDragHoverKey(`all-${key}`);
+                      }}
+                      onDragLeave={() => {
+                        if (dragHoverKey === `all-${key}`) setDragHoverKey(null);
+                      }}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        handleDropOnDay(key);
+                      }}
+                      className={`flex min-h-[72px] flex-col gap-1 rounded-xl p-1.5 transition-colors ${
+                        dragHoverKey === `all-${key}`
+                          ? 'bg-[#e8ecff]/80 ring-1 ring-dashed ring-[#3451e8]'
+                          : isToday
+                            ? 'bg-[#eef1ff]/80 dark:bg-[#192244]/50'
+                            : 'bg-[var(--dl-surface-2)]/70'
+                      }`}
+                    >
+                      {allDayEntries.slice(0, 6).map((entry) => {
+                        const meta = KIND_META[entry.kind];
+                        return (
+                          <div
+                            key={entry.id}
+                            draggable={entry.draggable}
+                            onDragStart={(e) => {
+                              if (!entry.itemId) return;
+                              e.stopPropagation();
+                              setDraggingEntry({ kind: 'item', id: entry.itemId });
+                            }}
+                            className={`flex items-center gap-1 rounded-[5px] px-1.5 py-[2.5px] text-[10.5px] font-medium leading-tight ${meta.pillBg} ${meta.pillText} ${
+                              entry.draggable ? 'cursor-grab' : ''
+                            } ${entry.done ? 'line-through opacity-60' : ''}`}
+                            title={entry.title}
+                          >
+                            {entry.isTask && (
+                              <span
+                                className={`inline-flex h-2.5 w-2.5 shrink-0 items-center justify-center rounded-[3px] border ${
+                                  entry.done
+                                    ? 'border-[#0e9f6e] bg-[#0e9f6e] text-white'
+                                    : 'border-current/50'
+                                }`}
+                              >
+                                {entry.done && <Check className="h-2 w-2 stroke-[3]" />}
+                              </span>
+                            )}
+                            <span className="truncate">{entry.title}</span>
+                          </div>
+                        );
+                      })}
+                      {allDayEntries.length > 6 && (
+                        <span className="px-1 text-[10px] font-semibold text-[var(--dl-ink-3)]">
+                          +{allDayEntries.length - 6} more
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Hourly Time Grid (07:00 -> 22:00) */}
+              <div className="relative mt-1 grid grid-cols-[56px_repeat(7,minmax(0,1fr))] gap-1.5">
+                {/* Left Time Gutter */}
+                <div className="relative" style={{ height: WEEK_HOURS.length * HOUR_HEIGHT }}>
+                  {WEEK_HOURS.map((hr, idx) => (
+                    <div
+                      key={hr}
+                      style={{ top: idx * HOUR_HEIGHT - 7 }}
+                      className="absolute right-2 text-[10px] font-medium tabular-nums text-[var(--dl-ink-3)]"
+                    >
+                      {String(hr).padStart(2, '0')}:00
+                    </div>
+                  ))}
+                </div>
+
+                {/* 7 Day Hourly Columns */}
+                {weekCells.map((date) => {
+                  const key = getLocalDateKey(date);
+                  const isToday = key === todayKey;
+                  const timedEntries = (byDayFiltered.get(key) ?? []).filter(
+                    (e) => !e.isTask && Boolean(e.timeLabel),
+                  );
+
+                  return (
+                    <div
+                      key={key}
+                      style={{ height: WEEK_HOURS.length * HOUR_HEIGHT }}
+                      className={`relative rounded-xl ${
+                        isToday ? 'bg-[#f1f4ff]/75 dark:bg-[#192244]/40' : ''
+                      }`}
+                    >
+                      {/* Clickable & droppable hour slots */}
+                      {WEEK_HOURS.map((hr, idx) => {
+                        const slotKey = `${key}-${hr}`;
+                        const isOver = dragHoverKey === slotKey;
+                        return (
+                          <div
+                            key={hr}
+                            style={{ top: idx * HOUR_HEIGHT, height: HOUR_HEIGHT }}
+                            onClick={() => {
+                              setSelectedKey(key);
+                              onAddOnDate(
+                                new Date(`${key}T${String(hr).padStart(2, '0')}:00:00`).toISOString(),
+                              );
+                            }}
+                            onDragOver={(e) => {
+                              e.preventDefault();
+                              if (dragHoverKey !== slotKey) setDragHoverKey(slotKey);
+                            }}
+                            onDragLeave={() => {
+                              if (dragHoverKey === slotKey) setDragHoverKey(null);
+                            }}
+                            onDrop={(e) => {
+                              e.preventDefault();
+                              handleDropOnDay(key, hr);
+                            }}
+                            className={`absolute right-0 left-0 cursor-pointer border-t border-[var(--dl-line)]/80 transition-colors ${
+                              isOver
+                                ? 'bg-[#e8ecff]/80 ring-1 ring-inset ring-dashed ring-[#3451e8]'
+                                : 'hover:bg-[#e8ecff]/30 dark:hover:bg-white/[0.03]'
+                            }`}
+                          />
+                        );
+                      })}
+
+                      {/* Current time red line inside Today column */}
+                      {isToday && nowMinutes >= 7 * 60 && nowMinutes <= 23 * 60 && (
+                        <div
+                          style={{ top: nowLineTop }}
+                          className="pointer-events-none absolute right-0 left-0 z-20 flex items-center"
+                        >
+                          <span className="-ml-1 h-2.5 w-2.5 rounded-full bg-[#e5486a] shadow-sm" />
+                          <span className="h-[2px] flex-1 bg-[#e5486a]" />
+                        </div>
+                      )}
+
+                      {/* Positioned timed events */}
+                      {timedEntries.map((entry) => {
+                        const meta = KIND_META[entry.kind];
+                        const clampedStart = Math.max(7 * 60, Math.min(22 * 60, entry.sortMinutes));
+                        const top = ((clampedStart - 7 * 60) / 60) * HOUR_HEIGHT;
+                        const height = Math.max(36, HOUR_HEIGHT * 0.92);
+                        return (
+                          <div
+                            key={entry.id}
+                            draggable={entry.draggable}
+                            onDragStart={(e) => {
+                              if (!entry.itemId) return;
+                              e.stopPropagation();
+                              setDraggingEntry({ kind: 'item', id: entry.itemId });
+                            }}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedKey(key);
+                            }}
+                            style={{ top: top + 2, height }}
+                            className={`absolute right-1 left-1 z-10 overflow-hidden rounded-lg border-l-[3px] px-2 py-1 text-[11px] shadow-[0_1px_2px_rgba(14,21,48,0.06)] transition-transform hover:scale-[1.01] ${meta.pillBg} ${meta.pillText} ${
+                              entry.draggable ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'
+                            }`}
+                          >
+                            <p className="truncate font-semibold leading-tight">{entry.title}</p>
+                            <p className="text-[10px] opacity-80">{entry.timeLabel}</p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         )}
 
         <p className="mt-3 text-[11.5px] text-[var(--dl-ink-3)]">
-          Drag your events to another day · double-click a day, or its +, to add
+          {viewMode === 'week'
+            ? 'Drag to move · click an empty slot to add'
+            : 'Drag your events to another day · double-click a day, or its +, to add'}
         </p>
       </section>
 
