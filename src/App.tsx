@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Calendar, Clock, Inbox, Plus, RotateCcw, Settings } from 'lucide-react';
 import { BottomNav } from './components/BottomNav';
 import { DayNotesRail } from './components/DayNotesRail';
+import { PwaInstallBanner } from './components/PwaInstallBanner';
 import { QuickAddSheet } from './components/QuickAddSheet';
 import { Sidebar } from './components/Sidebar';
 import { getLocalDateKey, getNextOccurrence, groupItemsByBucket } from './lib/schedule';
@@ -1092,6 +1093,8 @@ export default function App() {
           </button>
         </div>
       )}
+
+      <PwaInstallBanner />
 
       <button
         type="button"

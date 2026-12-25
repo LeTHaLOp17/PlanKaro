@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { ArrowRight, Clock, Lock, Mail, User } from 'lucide-react';
+import { ArrowRight, Clock, Lock, Mail, ShieldCheck, User } from 'lucide-react';
 import DayScene from '../components/planner/DayScene';
+import { isSupabaseConfigured, signInWithEmail, signUpWithEmail } from '../lib/supabase';
 
 interface LoginPageProps {
   onSignIn: (name: string, email: string) => void;
@@ -11,13 +12,49 @@ export function LoginPage({ onSignIn }: LoginPageProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [mode, setMode] = useState<'login' | 'signup'>('login');
+  const [busy, setBusy] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+  const [infoMsg, setInfoMsg] = useState('');
+  const cloudReady = isSupabaseConfigured();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    onSignIn(
-      name.trim() || email.split('@')[0] || 'Friend',
-      email.trim() || 'local@plankaro.app',
-    );
+    setErrorMsg('');
+    setInfoMsg('');
+
+    const cleanEmail = email.trim();
+    if (!cloudReady) {
+      onSignIn(
+        name.trim() || cleanEmail.split('@')[0] || 'Friend',
+        cleanEmail || 'local@plankaro.app',
+      );
+      return;
+    }
+
+    if (!cleanEmail || password.length < 6) {
+      setErrorMsg('Enter a valid email and a password of at least 6 characters.');
+      return;
+    }
+
+    setBusy(true);
+    try {
+      const res =
+        mode === 'signup'
+          ? await signUpWithEmail(cleanEmail, password, name)
+          : await signInWithEmail(cleanEmail, password);
+      if (!res.ok) {
+        setErrorMsg(res.error ?? 'Authentication failed. Please try again.');
+        return;
+      }
+      if ('needsConfirm' in res && res.needsConfirm) {
+        setInfoMsg('Check your email to confirm your account, then sign in.');
+        setMode('login');
+        return;
+      }
+      onSignIn(res.name ?? 'Friend', res.email ?? cleanEmail);
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -63,9 +100,23 @@ export function LoginPage({ onSignIn }: LoginPageProps) {
           <h1 className="font-serif-display text-[38px] leading-none">
             {mode === 'login' ? 'Welcome back.' : 'Create your space.'}
           </h1>
-          <p className="mt-2 text-sm pk-text-muted">
-            Sign in to sync your personal planner or continue offline right away.
+          <p className="mt-2 flex items-center gap-1.5 text-sm pk-text-muted">
+            <ShieldCheck className="h-4 w-4 shrink-0 text-[#0e9f6e]" />
+            {cloudReady
+              ? 'Secured by Supabase Auth & Row-Level Security.'
+              : 'Sign in locally now, or connect Supabase in Settings for encrypted cloud sync.'}
           </p>
+
+          {errorMsg && (
+            <div className="mt-4 rounded-xl border border-[#fecdd3] bg-[#fff1f2] px-3.5 py-2.5 text-xs font-semibold text-[#e11d48]">
+              {errorMsg}
+            </div>
+          )}
+          {infoMsg && (
+            <div className="mt-4 rounded-xl border border-[#a7f3d0] bg-[#ecfdf5] px-3.5 py-2.5 text-xs font-semibold text-[#0e9f6e]">
+              {infoMsg}
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-3.5">
             {mode === 'signup' && (
@@ -114,9 +165,10 @@ export function LoginPage({ onSignIn }: LoginPageProps) {
 
             <button
               type="submit"
-              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#3451e8] text-sm font-semibold text-white shadow-md shadow-[#3451e8]/25 transition-colors hover:bg-[#2238c2]"
+              disabled={busy}
+              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#3451e8] text-sm font-semibold text-white shadow-md shadow-[#3451e8]/25 transition-colors hover:bg-[#2238c2] disabled:opacity-60"
             >
-              {mode === 'login' ? 'Sign in' : 'Create account'}
+              {busy ? 'Working...' : mode === 'login' ? 'Sign in' : 'Create account'}
               <ArrowRight className="h-4 w-4" />
             </button>
           </form>
