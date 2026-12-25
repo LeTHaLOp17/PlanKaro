@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  Bar,
+  Area,
+  AreaChart,
   CartesianGrid,
   Cell,
-  ComposedChart,
-  Line,
   Pie,
   PieChart,
   ReferenceLine,
@@ -752,67 +751,122 @@ export function MoneyPage({
         </form>
       </section>
 
-      {/* ROW 2: Last 6 Months Expense Graph + Category Donut Graph */}
+      {/* ROW 2: Six Months of Spending Smooth Area Chart + Category Donut Graph */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
         <section className="dl-card p-5 sm:p-6 xl:col-span-7">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
             <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#fff3d1] text-[#d48a00]">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#e3f1ff] text-[#1d8fe1]">
                 <TrendingUp className="h-4 w-4" />
               </span>
               <div>
-                <h2 className="font-serif-display text-[24px] leading-none">Last 6 months</h2>
+                <h2 className="font-serif-display text-[24px] leading-none">Six months of spending</h2>
                 <p className="mt-1 text-xs pk-text-muted tabular-nums">
-                  Avg ₹{sixMonthAvg.toLocaleString('en-IN')}/mo · Cap ₹{money.monthlyBudgetInr.toLocaleString('en-IN')}
+                  Averaging ₹{sixMonthAvg.toLocaleString('en-IN')} a month ·{' '}
+                  <span className="font-semibold text-[var(--dl-ink)]">
+                    {sixMonthData[5]?.month}{' '}
+                    {monthSpent <= money.monthlyBudgetInr
+                      ? `is ${Math.max(0, Math.round(((money.monthlyBudgetInr - monthSpent) / Math.max(1, money.monthlyBudgetInr)) * 100))}% under`
+                      : `is ${Math.round(((monthSpent - money.monthlyBudgetInr) / Math.max(1, money.monthlyBudgetInr)) * 100)}% over`}
+                  </span>{' '}
+                  budget
                 </p>
               </div>
             </div>
-            <span className="rounded-full bg-[#fff3d1] px-2.5 py-1 text-[11px] font-bold text-[#b87600]">
-              Live current month
-            </span>
+            <div className="flex items-center gap-3 text-[11px] font-semibold pk-text-muted">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2 w-4 rounded-full bg-gradient-to-r from-[#3451e8] to-[#a855f7]" />
+                Spent
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-0.5 w-4 border-t-2 border-dashed border-[#e5486a]" />
+                Budget
+              </span>
+            </div>
           </div>
 
-          <div className="h-[240px] w-full min-w-0">
+          <div className="h-[245px] w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={sixMonthData} margin={{ top: 12, right: 12, left: -6, bottom: 2 }} barCategoryGap="22%">
+              <AreaChart data={sixMonthData} margin={{ top: 22, right: 16, left: -4, bottom: 2 }}>
                 <defs>
-                  <linearGradient id="monAmberGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#fcd34d" />
-                    <stop offset="100%" stopColor="#f59e0b" />
+                  <linearGradient id="sixMonLineGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stopColor="#3451e8" />
+                    <stop offset="55%" stopColor="#7c5cff" />
+                    <stop offset="100%" stopColor="#b04df0" />
                   </linearGradient>
-                  <linearGradient id="monCoralGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#ff7390" />
-                    <stop offset="100%" stopColor="#e5486a" />
+                  <linearGradient id="sixMonAreaFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#7c5cff" stopOpacity="0.28" />
+                    <stop offset="100%" stopColor="#7c5cff" stopOpacity="0.01" />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 4" vertical={false} stroke="#e4e7f1" />
-                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#8a91ab', fontSize: 11, fontWeight: 600 }} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fill: '#8a91ab', fontSize: 10 }} tickFormatter={(v) => `₹${Math.round(v / 1000)}k`} />
-                <ReferenceLine y={sixMonthAvg} stroke="#d48a00" strokeDasharray="4 4" opacity={0.6} />
+                <XAxis
+                  dataKey="month"
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: '#8a91ab', fontSize: 11.5, fontWeight: 600 }}
+                />
+                <YAxis
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: '#8a91ab', fontSize: 10.5 }}
+                  tickFormatter={(v) => `₹${Math.round(v / 1000)}k`}
+                />
+                <ReferenceLine
+                  y={money.monthlyBudgetInr}
+                  stroke="#e5486a"
+                  strokeDasharray="6 6"
+                  strokeWidth={1.6}
+                  label={{
+                    value: `Budget ₹${money.monthlyBudgetInr.toLocaleString('en-IN')}`,
+                    position: 'insideTopRight',
+                    fill: '#e5486a',
+                    fontSize: 11.5,
+                    fontWeight: 700,
+                    dy: -16,
+                  }}
+                />
                 <Tooltip
-                  cursor={{ fill: 'rgba(212, 138, 0, 0.07)', radius: 10 }}
+                  cursor={{ stroke: 'rgba(124, 92, 255, 0.3)', strokeDasharray: '4 4' }}
                   content={({ active, payload }) => {
                     if (!active || !payload?.length) return null;
                     const row = payload[0].payload as (typeof sixMonthData)[number];
+                    const over = row.spent > row.budget;
                     return (
                       <div className="rounded-xl border border-[#e4e7f1] bg-white/95 px-3 py-2 text-xs shadow-lg backdrop-blur-md">
                         <p className="font-bold text-[#0e1530]">{row.month} {row.isCurr ? '· This month' : ''}</p>
-                        <p className="mt-0.5 font-semibold text-[#d48a00]">₹{row.spent.toLocaleString('en-IN')} spent</p>
-                        <p className="text-[#4a5272]">Cap: ₹{row.budget.toLocaleString('en-IN')}</p>
+                        <p className={`mt-0.5 font-semibold ${over ? 'text-[#e5486a]' : 'text-[#7c5cff]'}`}>
+                          ₹{row.spent.toLocaleString('en-IN')} spent {over ? '(over)' : ''}
+                        </p>
+                        <p className="text-[#4a5272]">Budget: ₹{row.budget.toLocaleString('en-IN')}</p>
                       </div>
                     );
                   }}
                 />
-                <Bar dataKey="spent" radius={[10, 10, 4, 4]} maxBarSize={44}>
-                  {sixMonthData.map((entry) => (
-                    <Cell
-                      key={entry.month}
-                      fill={entry.isCurr ? 'url(#monCoralGrad)' : 'url(#monAmberGrad)'}
-                    />
-                  ))}
-                </Bar>
-                <Line type="monotone" dataKey="budget" stroke="#3451e8" strokeWidth={2} strokeDasharray="5 5" dot={false} />
-              </ComposedChart>
+                <Area
+                  type="monotone"
+                  dataKey="spent"
+                  stroke="url(#sixMonLineGrad)"
+                  strokeWidth={3.5}
+                  fill="url(#sixMonAreaFill)"
+                  dot={(props) => {
+                    const { cx, cy, payload } = props as { cx: number; cy: number; payload: { spent: number; budget: number } };
+                    const over = payload.spent > payload.budget;
+                    return (
+                      <circle
+                        key={`${cx}-${cy}`}
+                        cx={cx}
+                        cy={cy}
+                        r={6}
+                        fill="#ffffff"
+                        stroke={over ? '#e5486a' : '#7c5cff'}
+                        strokeWidth={3}
+                      />
+                    );
+                  }}
+                  activeDot={{ r: 8, fill: '#ffffff', stroke: '#3451e8', strokeWidth: 3 }}
+                />
+              </AreaChart>
             </ResponsiveContainer>
           </div>
         </section>
@@ -989,76 +1043,105 @@ export function MoneyPage({
                   </button>
                 </div>
 
-                {/* Illustrated Glass Savings Jar with Falling Coin & Liquid Fill */}
-                <div className="relative flex flex-col items-center justify-center py-1">
+                {/* Illustrated Glass Savings Jar with Soft Pastel Stage, Tilted Label & Shake on Hover! */}
+                <div
+                  className="relative flex flex-col items-center justify-center rounded-2xl py-3"
+                  style={{
+                    background: `linear-gradient(180deg, ${g.color}14 0%, ${g.color}24 100%)`,
+                  }}
+                >
                   <AnimatePresence>
                     {burstTick > 0 && (
                       <motion.div
                         key={burstTick}
-                        initial={{ y: -16, opacity: 1, scale: 1.05 }}
-                        animate={{ y: 54, opacity: 0, scale: 0.7 }}
+                        initial={{ y: -12, opacity: 1, scale: 1.05 }}
+                        animate={{ y: 66, opacity: 0, scale: 0.7 }}
                         transition={{ duration: 0.62, ease: 'easeIn' }}
-                        className="pointer-events-none absolute top-0 z-20 flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#b87600] bg-[#fde047] text-[10px] font-extrabold text-[#92400e] shadow-sm"
+                        className="pointer-events-none absolute top-1 z-20 flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#b87600] bg-[#fde047] text-[10px] font-extrabold text-[#92400e] shadow-sm"
                       >
                         ₹
                       </motion.div>
                     )}
                   </AnimatePresence>
-                  <svg viewBox="0 0 110 118" className="h-[118px] w-[110px] drop-shadow-sm">
-                    <defs>
-                      <clipPath id={`jarClip-${g.id}`}>
-                        <rect x="22" y="26" width="66" height="82" rx="18" />
-                      </clipPath>
-                    </defs>
-                    {/* Cork/gold lid */}
-                    <rect x="33" y="8" width="44" height="12" rx="4" fill="#d97706" />
-                    <rect x="38" y="18" width="34" height="10" rx="3" fill="#e2e8f0" />
-                    {/* Glass jar shell */}
-                    <rect
-                      x="22"
-                      y="26"
-                      width="66"
-                      height="82"
-                      rx="18"
-                      fill="rgba(255,255,255,0.85)"
-                      stroke="#cbd5e1"
-                      strokeWidth="2.5"
-                    />
-                    {/* Liquid fill */}
-                    <g clipPath={`url(#jarClip-${g.id})`}>
+                  <motion.div
+                    whileHover={{ rotate: [0, -5, 5, -3.5, 3.5, 0], scale: 1.04 }}
+                    transition={{ duration: 0.55, ease: 'easeInOut' }}
+                    className="cursor-pointer"
+                    onClick={() => handleTopUpGoal(g.id, 100)}
+                    title="Hover to shake · tap to drop +₹100!"
+                  >
+                    <svg viewBox="0 0 120 132" className="h-[138px] w-[124px] drop-shadow-sm">
+                      <defs>
+                        <clipPath id={`jarClip-${g.id}`}>
+                          <rect x="22" y="28" width="76" height="94" rx="22" />
+                        </clipPath>
+                      </defs>
+                      {/* Colored matching lid */}
+                      <rect x="28" y="8" width="64" height="14" rx="5" fill={g.color} />
+                      <rect x="33" y="20" width="54" height="10" rx="3" fill="#e2e8f0" />
+                      {/* Glass jar body */}
                       <rect
-                        x="20"
-                        y={26 + (1 - pct / 100) * 82}
-                        width="70"
-                        height="86"
-                        fill={g.color}
-                        opacity="0.28"
-                        style={{ transition: 'y 480ms cubic-bezier(0.22, 1, 0.36, 1)' }}
+                        x="22"
+                        y="28"
+                        width="76"
+                        height="94"
+                        rx="22"
+                        fill="rgba(255,255,255,0.88)"
+                        stroke="#cbd5e1"
+                        strokeWidth="2.5"
                       />
-                      {/* Stacked golden coins inside the jar */}
-                      {Array.from({ length: coinCount }, (_, ci) => {
-                        const row = Math.floor(ci / 3);
-                        const col = ci % 3;
-                        const cx = 37 + col * 18 + (row % 2 === 0 ? 0 : 2);
-                        const cy = 96 - row * 12;
-                        return (
-                          <motion.g
-                            key={ci}
-                            initial={{ scale: 0, y: -12 }}
-                            animate={{ scale: 1, y: 0 }}
-                            transition={{ type: 'spring', stiffness: 280, damping: 20, delay: ci * 0.03 }}
-                          >
-                            <circle cx={cx} cy={cy} r="7.5" fill="#fde047" stroke="#b45309" strokeWidth="1.2" />
-                            <text x={cx} y={cy + 3} textAnchor="middle" fontSize="8" fontWeight="800" fill="#92400e">
-                              ₹
-                            </text>
-                          </motion.g>
-                        );
-                      })}
-                    </g>
-                    {/* Specular glass reflection */}
-                    <line x1="32" y1="38" x2="32" y2="94" stroke="#ffffff" strokeWidth="4" strokeLinecap="round" opacity="0.7" />
-                  </svg>
+                      {/* Liquid fill + oval gold coins */}
+                      <g clipPath={`url(#jarClip-${g.id})`}>
+                        <rect
+                          x="18"
+                          y={28 + (1 - pct / 100) * 94}
+                          width="84"
+                          height="102"
+                          fill={g.color}
+                          opacity="0.72"
+                          style={{ transition: 'y 500ms cubic-bezier(0.22, 1, 0.36, 1)' }}
+                        />
+                        {/* Soft surface wave crest */}
+                        <path
+                          d={`M18 ${28 + (1 - pct / 100) * 94} Q42 ${24 + (1 - pct / 100) * 94} 60 ${28 + (1 - pct / 100) * 94} T102 ${28 + (1 - pct / 100) * 94}`}
+                          fill="none"
+                          stroke="#ffffff"
+                          strokeWidth="2.5"
+                          opacity="0.45"
+                        />
+                        {/* Stacked oval gold coins inside the jar */}
+                        {Array.from({ length: coinCount }, (_, ci) => {
+                          const row = Math.floor(ci / 3);
+                          const col = ci % 3;
+                          const cx = 39 + col * 21 + (row % 2 === 0 ? 0 : 2);
+                          const cy = 112 - row * 9;
+                          return (
+                            <motion.g
+                              key={ci}
+                              initial={{ scale: 0, y: -12 }}
+                              animate={{ scale: 1, y: 0 }}
+                              transition={{ type: 'spring', stiffness: 280, damping: 20, delay: ci * 0.03 }}
+                            >
+                              <ellipse cx={cx} cy={cy} rx="10" ry="4.5" fill="#facc15" stroke="#b45309" strokeWidth="1" />
+                              <ellipse cx={cx} cy={cy - 1} rx="7.5" ry="2.5" fill="#fef08a" opacity="0.7" />
+                            </motion.g>
+                          );
+                        })}
+                      </g>
+                      {/* Tilted white sticker label right on the glass */}
+                      <g transform="translate(60, 74) rotate(-5)">
+                        <rect x="-28" y="-16" width="56" height="32" rx="6" fill="#ffffff" stroke="#e2e8f0" strokeWidth="1" />
+                        <text x="0" y="-2" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#0e1530">
+                          ₹{g.saved.toLocaleString('en-IN')}
+                        </text>
+                        <text x="0" y="9" textAnchor="middle" fontSize="7.2" fontWeight="600" fill="#64748b">
+                          of ₹{g.target.toLocaleString('en-IN')}
+                        </text>
+                      </g>
+                      {/* Specular glass reflection */}
+                      <line x1="33" y1="42" x2="33" y2="104" stroke="#ffffff" strokeWidth="4.5" strokeLinecap="round" opacity="0.72" />
+                    </svg>
+                  </motion.div>
                 </div>
 
                 {/* Thin crisp progress bar */}
