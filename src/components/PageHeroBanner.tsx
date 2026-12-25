@@ -9,6 +9,7 @@ export type HeroTheme =
   | 'money'
   | 'trips'
   | 'milestones'
+  | 'streaks'
   | 'journal'
   | 'inbox'
   | 'settings';
@@ -63,6 +64,13 @@ const THEMES: Record<
     h1: '#818cf8',
     h2: '#4f46e5',
     h3: '#1e1b4b',
+    orb: '#fef08a',
+  },
+  streaks: {
+    sky: ['#9a3412', '#fb923c'],
+    h1: '#f97316',
+    h2: '#ea580c',
+    h3: '#7c2d12',
     orb: '#fef08a',
   },
   journal: {

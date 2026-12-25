@@ -513,7 +513,7 @@ export function JournalPage({
       <FireBurst burstKey={burstKey} />
 
       <PageHeroBanner
-        theme="journal"
+        theme="streaks"
         tall
         eyebrow="Streaks & Check-ins"
         title="Keep the Flame Alive"
