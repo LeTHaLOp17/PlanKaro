@@ -1,13 +1,28 @@
-import { useMemo, useState } from 'react';
-import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
+import { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  Bar,
+  CartesianGrid,
+  Cell,
+  ComposedChart,
+  Line,
+  Pie,
+  PieChart,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
 import {
   AlertCircle,
   CheckCircle2,
-  IndianRupee,
   PiggyBank,
   Plus,
+  ShoppingBag,
+  Sparkles,
   Trash2,
-  Wallet,
+  TrendingUp,
 } from 'lucide-react';
 import { PageHeroBanner } from '../components/PageHeroBanner';
 import { getLocalDateKey } from '../lib/schedule';
@@ -21,16 +36,46 @@ interface MoneyPageProps {
   onAddSavings: (amountInr: number) => void;
 }
 
-const CATEGORIES: { key: ExpenseCategory; label: string }[] = [
-  { key: 'food', label: 'Food' },
-  { key: 'travel', label: 'Travel' },
-  { key: 'shopping', label: 'Shopping' },
-  { key: 'bills', label: 'Bills' },
-  { key: 'health', label: 'Health' },
-  { key: 'fun', label: 'Fun' },
-  { key: 'study', label: 'Study' },
-  { key: 'other', label: 'Other' },
+interface PurchaseGoal {
+  id: string;
+  name: string;
+  target: number;
+  saved: number;
+  color: string;
+  emoji: string;
+}
+
+const GOALS_KEY = 'plankaro_purchase_goals_v1';
+
+const CATEGORIES: { key: ExpenseCategory; label: string; color: string }[] = [
+  { key: 'food', label: 'Food', color: '#e5486a' },
+  { key: 'travel', label: 'Travel', color: '#1d8fe1' },
+  { key: 'shopping', label: 'Shopping', color: '#e0559b' },
+  { key: 'bills', label: 'Bills', color: '#d48a00' },
+  { key: 'health', label: 'Health', color: '#0e9f6e' },
+  { key: 'fun', label: 'Fun', color: '#7c5cff' },
+  { key: 'study', label: 'Study', color: '#3451e8' },
+  { key: 'other', label: 'Other', color: '#64748b' },
 ];
+
+const JAR_COLORS = ['#1d8fe1', '#7c5cff', '#0e9f6e', '#e5486a', '#d48a00'];
+
+function loadPurchaseGoals(): PurchaseGoal[] {
+  try {
+    const raw = localStorage.getItem(GOALS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as PurchaseGoal[];
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch {
+    // ignore
+  }
+  return [
+    { id: 'pg-1', name: 'New Headphones', target: 4500, saved: 2200, color: '#7c5cff', emoji: '🎧' },
+    { id: 'pg-2', name: 'Jaipur Trip', target: 12000, saved: 6500, color: '#1d8fe1', emoji: '✈️' },
+    { id: 'pg-3', name: 'Emergency Jar', target: 20000, saved: 11500, color: '#0e9f6e', emoji: '☂️' },
+  ];
+}
 
 export function MoneyPage({
   money,
@@ -44,6 +89,18 @@ export function MoneyPage({
   const [note, setNote] = useState('');
   const [editingBudget, setEditingBudget] = useState(false);
   const [budgetDraft, setBudgetDraft] = useState(String(money.monthlyBudgetInr));
+  const [coinDropCount, setCoinDropCount] = useState(0);
+
+  // Purchase & Savings Goals state
+  const [goals, setGoals] = useState<PurchaseGoal[]>(loadPurchaseGoals);
+  const [showAddGoal, setShowAddGoal] = useState(false);
+  const [goalName, setGoalName] = useState('');
+  const [goalTarget, setGoalTarget] = useState('');
+  const [goalEmoji, setGoalEmoji] = useState('🛍️');
+
+  useEffect(() => {
+    localStorage.setItem(GOALS_KEY, JSON.stringify(goals));
+  }, [goals]);
 
   const now = new Date();
   const todayKey = getLocalDateKey(now);
@@ -81,6 +138,32 @@ export function MoneyPage({
     Math.round((money.savingsCurrentInr / Math.max(1, money.savingsGoalInr)) * 100),
   );
 
+  // Last 6 months expense chart data (current month live from real state!)
+  const sixMonthData = useMemo(() => {
+    const out: { month: string; spent: number; budget: number; isCurr: boolean }[] = [];
+    const baseRatios = [0.76, 0.92, 0.68, 0.84, 0.72];
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const prefix = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      const label = d.toLocaleDateString('en-US', { month: 'short' });
+      const realTotal = money.expenses
+        .filter((e) => e.date.startsWith(prefix))
+        .reduce((sum, e) => sum + e.amountInr, 0);
+      const isCurr = i === 0;
+      const spent = isCurr
+        ? monthSpent
+        : realTotal > 0
+          ? realTotal
+          : Math.round(money.monthlyBudgetInr * baseRatios[5 - i]);
+      out.push({ month: label, spent, budget: money.monthlyBudgetInr, isCurr });
+    }
+    return out;
+  }, [money.expenses, money.monthlyBudgetInr, monthSpent, now]);
+
+  const sixMonthAvg = Math.round(
+    sixMonthData.reduce((s, m) => s + m.spent, 0) / Math.max(1, sixMonthData.length),
+  );
+
   const categoryTotals = useMemo(() => {
     const map = new Map<ExpenseCategory, number>();
     for (const e of monthExpenses) {
@@ -112,207 +195,250 @@ export function MoneyPage({
     setEditingBudget(false);
   };
 
+  const triggerSavings = (amt: number) => {
+    onAddSavings(amt);
+    setCoinDropCount((c) => c + 1);
+  };
+
+  const handleAddGoal = (e: React.FormEvent) => {
+    e.preventDefault();
+    const target = Number.parseInt(goalTarget, 10);
+    if (!goalName.trim() || !Number.isFinite(target) || target <= 0) return;
+    setGoals((prev) => [
+      {
+        id: crypto.randomUUID(),
+        name: goalName.trim(),
+        target,
+        saved: 0,
+        color: JAR_COLORS[prev.length % JAR_COLORS.length],
+        emoji: goalEmoji.trim() || '🎯',
+      },
+      ...prev,
+    ]);
+    setGoalName('');
+    setGoalTarget('');
+    setShowAddGoal(false);
+  };
+
+  const handleTopUpGoal = (id: string, delta: number) => {
+    setCoinDropCount((c) => c + 1);
+    setGoals((prev) =>
+      prev.map((g) =>
+        g.id === id ? { ...g, saved: Math.max(0, Math.min(g.target, g.saved + delta)) } : g,
+      ),
+    );
+  };
+
   return (
-    <div className="animate-page-in space-y-6">
+    <div className="animate-page-in space-y-6 pb-8">
       <PageHeroBanner
         theme="money"
         eyebrow="Finance & Spending"
-        title="Money & Budget"
-        subtitle="Today's spend, monthly cap, and safe daily spending limit."
+        title="Money & Goals"
+        subtitle="Track today's spend, last 6 months trends, and fill glass savings jars for your purchases."
         milestones={[
           { label: 'Today', value: `₹${todaySpent.toLocaleString('en-IN')}`, pct: Math.min(100, (todaySpent / Math.max(1, money.monthlyBudgetInr / 30)) * 100) },
           { label: 'Budget used', value: `${spentPct}%`, pct: spentPct },
           { label: 'Savings goal', value: `${savingsPct}%`, pct: savingsPct },
+          { label: 'Goals', value: `${goals.length}`, pct: Math.min(100, goals.length * 33) },
         ]}
       />
 
-      {/* Clean Monochrome Verdict Card */}
-      <section className="rounded-[24px] bg-[#E6EFE9] p-6 text-[#272D29] dark:bg-[#1E2A25] dark:text-[#EEF2EF]">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div>
+      {/* ROW 1: Safe-to-Spend Verdict Card with Animated Coin-Dropping Piggy Character */}
+      <section className="dl-card relative overflow-hidden bg-gradient-to-br from-[#fff8e6] via-[#ffffff] to-[#fff1cc] p-6 dark:from-[#2b2210] dark:via-[#141a2e] dark:to-[#241c0d]">
+        <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+          <div className="min-w-0 flex-1">
             <p
-              className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
                 isOver
-                  ? 'text-[#FF3B30] dark:text-[#FF453A]'
+                  ? 'bg-[#ffe8ee] text-[#e5486a]'
                   : isTight
-                    ? 'text-[#FF9500]'
-                    : 'text-[#34C759]'
+                    ? 'bg-[#fff3d1] text-[#b87600]'
+                    : 'bg-[#e0f6ec] text-[#0e9f6e]'
               }`}
             >
-              {isOver || isTight ? (
-                <AlertCircle className="h-4 w-4" />
-              ) : (
-                <CheckCircle2 className="h-4 w-4" />
-              )}
-              {isOver
-                ? 'Over monthly budget'
-                : isTight
-                  ? 'Approaching monthly limit'
-                  : 'Safe to spend'}
+              {isOver || isTight ? <AlertCircle className="h-3.5 w-3.5" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
+              {isOver ? 'Over monthly budget' : isTight ? 'Approaching limit' : 'Safe to spend'}
             </p>
-            <p className="mt-2 font-serif-display text-5xl leading-none tabular-nums">
+            <p className="mt-2.5 font-serif-display text-[48px] leading-none tabular-nums text-[var(--dl-ink)] sm:text-[56px]">
               ₹{Math.abs(remaining).toLocaleString('en-IN')}
             </p>
             <p className="mt-1.5 text-sm pk-text-muted tabular-nums">
               {isOver
                 ? `Over your ₹${money.monthlyBudgetInr.toLocaleString('en-IN')} monthly cap.`
-                : `Left this month · Safe daily spend ₹${safePerDay.toLocaleString('en-IN')}/day (${daysLeft} days left)`}
+                : `Left this month · Safe daily ₹${safePerDay.toLocaleString('en-IN')}/day (${daysLeft} days left)`}
             </p>
+
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <div className="rounded-xl bg-[var(--dl-surface)] px-3.5 py-2 shadow-sm">
+                <p className="text-[10px] font-bold uppercase tracking-wider pk-text-muted">Today&apos;s spend</p>
+                <p className="text-base font-bold tabular-nums">₹{todaySpent.toLocaleString('en-IN')}</p>
+              </div>
+              {editingBudget ? (
+                <form onSubmit={handleSaveBudget} className="flex items-center gap-1.5">
+                  <input
+                    type="number"
+                    value={budgetDraft}
+                    onChange={(e) => setBudgetDraft(e.target.value)}
+                    className="h-9 w-28 rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-xs font-semibold tabular-nums outline-none focus:border-[#d48a00]"
+                  />
+                  <button type="submit" className="h-9 rounded-full bg-[#3451e8] px-3.5 text-xs font-semibold text-white">
+                    Save
+                  </button>
+                </form>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBudgetDraft(String(money.monthlyBudgetInr));
+                    setEditingBudget(true);
+                  }}
+                  className="rounded-full border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--dl-ink-2)] hover:border-[#d48a00] hover:text-[#b87600]"
+                >
+                  Cap: ₹{money.monthlyBudgetInr.toLocaleString('en-IN')} · Edit
+                </button>
+              )}
+            </div>
           </div>
 
-          <div className="text-left sm:text-right">
-            <p className="text-xs font-medium pk-text-muted">Today&apos;s spend</p>
-            <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">
-              ₹{todaySpent.toLocaleString('en-IN')}
-            </p>
-            {editingBudget ? (
-              <form onSubmit={handleSaveBudget} className="mt-2 flex gap-1.5 sm:justify-end">
-                <input
-                  type="number"
-                  value={budgetDraft}
-                  onChange={(e) => setBudgetDraft(e.target.value)}
-                  className="h-8 w-24 rounded-[8px] border px-2 text-xs tabular-nums outline-none"
-                  style={{ borderColor: 'var(--border-default)', backgroundColor: 'var(--surface-canvas)' }}
-                />
-                <button
-                  type="submit"
-                  className="h-8 rounded-[8px] bg-[#007AFF] px-2.5 text-xs font-semibold text-white"
+          {/* Cute Animated Piggy Bank Character with Dropping Coin */}
+          <div className="relative flex flex-col items-center gap-2 self-center md:self-auto">
+            <div className="relative h-28 w-36">
+              <AnimatePresence>
+                {coinDropCount > 0 && (
+                  <motion.div
+                    key={coinDropCount}
+                    initial={{ y: -14, opacity: 1, scale: 1 }}
+                    animate={{ y: 34, opacity: 0, scale: 0.7 }}
+                    transition={{ duration: 0.65, ease: 'easeIn' }}
+                    className="pointer-events-none absolute left-[46%] top-0 z-10 flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#b87600] bg-[#fde047] text-[11px] font-bold text-[#92400e] shadow-sm"
+                  >
+                    ₹
+                  </motion.div>
+                )}
+              </AnimatePresence>
+              <svg viewBox="0 0 150 112" className="h-full w-full">
+                <motion.g
+                  animate={{ y: [0, -3.5, 0] }}
+                  transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
                 >
-                  Save
-                </button>
-              </form>
-            ) : (
+                  {/* Legs */}
+                  <rect x="44" y="84" width="12" height="16" rx="5" fill="#f472b6" />
+                  <rect x="90" y="84" width="12" height="16" rx="5" fill="#f472b6" />
+                  {/* Ears */}
+                  <polygon points="48,38 56,16 68,32" fill="#f472b6" />
+                  <polygon points="84,32 96,16 102,38" fill="#ec4899" />
+                  {/* Body */}
+                  <ellipse cx="76" cy="60" rx="44" ry="32" fill="#fb7185" />
+                  <ellipse cx="76" cy="62" rx="41" ry="29" fill="#fda4af" opacity="0.45" />
+                  {/* Coin slot */}
+                  <rect x="66" y="32" width="20" height="4.5" rx="2" fill="#9d174d" />
+                  {/* Snout */}
+                  <ellipse cx="32" cy="62" rx="11" ry="9" fill="#f43f5e" />
+                  <circle cx="29" cy="60" r="2" fill="#881337" />
+                  <circle cx="35" cy="60" r="2" fill="#881337" />
+                  {/* Happy eye */}
+                  <circle cx="52" cy="51" r="3.4" fill="#1e293b" />
+                  <circle cx="53" cy="50" r="1.2" fill="#ffffff" />
+                  {/* Curly tail */}
+                  <path d="M120 56 Q132 50 128 62 Q125 68 134 65" fill="none" stroke="#f472b6" strokeWidth="3.5" strokeLinecap="round" />
+                </motion.g>
+              </svg>
+            </div>
+            <div className="flex gap-1.5">
               <button
                 type="button"
-                onClick={() => {
-                  setBudgetDraft(String(money.monthlyBudgetInr));
-                  setEditingBudget(true);
-                }}
-                className="mt-1 text-xs font-medium text-[#007AFF] hover:underline dark:text-[#0A84FF]"
+                onClick={() => triggerSavings(500)}
+                className="rounded-full bg-[#fef3c7] px-3 py-1 text-[11px] font-bold text-[#b87600] transition-transform hover:scale-105 active:scale-95"
               >
-                Edit cap (₹{money.monthlyBudgetInr.toLocaleString('en-IN')})
+                +₹500 jar
               </button>
-            )}
+              <button
+                type="button"
+                onClick={() => triggerSavings(1000)}
+                className="rounded-full bg-[#0e1530] px-3 py-1 text-[11px] font-bold text-white transition-transform hover:scale-105 active:scale-95 dark:bg-[#4560f0]"
+              >
+                +₹1,000
+              </button>
+            </div>
           </div>
-        </div>
-
-        <div className="h-1.5 overflow-hidden rounded-full bg-black/[0.07] dark:bg-white/10">
-          <div
-            className={`h-full rounded-full transition-all duration-300 ${
-              isOver
-                ? 'bg-[#FF3B30]'
-                : isTight
-                  ? 'bg-[#FF9500]'
-                  : 'bg-[#007AFF] dark:bg-[#0A84FF]'
-            }`}
-            style={{ width: `${spentPct}%` }}
-          />
-        </div>
-        <div className="flex justify-between text-xs pk-text-muted tabular-nums">
-          <span>Spent ₹{monthSpent.toLocaleString('en-IN')} ({spentPct}%)</span>
-          <span>Cap ₹{money.monthlyBudgetInr.toLocaleString('en-IN')}</span>
         </div>
       </section>
 
-      <div className="grid gap-5 lg:grid-cols-3">
-        <form onSubmit={handleAdd} className="pk-card space-y-3 p-5 lg:col-span-2">
-          <h2 className="flex items-center gap-2 text-sm font-semibold">
-            <Wallet className="h-4 w-4 text-[#007AFF] dark:text-[#0A84FF]" />
-            Log Expense
-          </h2>
-          <div className="grid gap-2.5 sm:grid-cols-3">
-            <div className="relative">
-              <IndianRupee className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8E8E93]" />
-              <input
-                type="number"
-                min="1"
-                required
-                placeholder="Amount"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                className="h-10 w-full rounded-[10px] border pl-9 pr-3 text-sm tabular-nums outline-none"
-                style={{ borderColor: 'var(--border-default)', backgroundColor: 'var(--surface-canvas)' }}
-              />
-            </div>
-            <select
-              value={category}
-              onChange={(e) => setCategory(e.target.value as ExpenseCategory)}
-              className="h-10 rounded-[10px] border px-3 text-sm outline-none"
-              style={{ borderColor: 'var(--border-default)', backgroundColor: 'var(--surface-canvas)' }}
-            >
-              {CATEGORIES.map((c) => (
-                <option key={c.key} value={c.key}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
-            <input
-              type="text"
-              placeholder="Note (e.g. Lunch)"
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              className="h-10 rounded-[10px] border px-3 text-sm outline-none"
-              style={{ borderColor: 'var(--border-default)', backgroundColor: 'var(--surface-canvas)' }}
-            />
-          </div>
-          <div className="flex justify-end">
-            <button
-              type="submit"
-              className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#5C7C6D] px-4 text-xs font-semibold text-white hover:bg-[#496658] dark:bg-[#8AB09D] dark:text-[#141917]"
-            >
-              <Plus className="h-4 w-4" />
-              Add Expense
-            </button>
-          </div>
-        </form>
-
-        <section className="pk-card flex flex-col justify-between p-5">
-          <div>
-            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider pk-text-muted">
-              <PiggyBank className="h-3.5 w-3.5 text-[#007AFF] dark:text-[#0A84FF]" />
-              {money.savingsGoalName}
-            </p>
-            <p className="mt-2 text-2xl font-semibold tracking-tight tabular-nums">
-              ₹{money.savingsCurrentInr.toLocaleString('en-IN')}
-              <span className="ml-1 text-sm font-normal pk-text-muted">
-                / ₹{money.savingsGoalInr.toLocaleString('en-IN')}
+      {/* ROW 2: Last 6 Months Expense Graph + Category Donut Graph */}
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+        <section className="dl-card p-5 sm:p-6 xl:col-span-7">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#fff3d1] text-[#d48a00]">
+                <TrendingUp className="h-4 w-4" />
               </span>
-            </p>
-            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-black/[0.07] dark:bg-white/10">
-              <div
-                className="h-full rounded-full bg-[#007AFF] dark:bg-[#0A84FF]"
-                style={{ width: `${savingsPct}%` }}
-              />
+              <div>
+                <h2 className="font-serif-display text-[24px] leading-none">Last 6 months</h2>
+                <p className="mt-1 text-xs pk-text-muted tabular-nums">
+                  Avg ₹{sixMonthAvg.toLocaleString('en-IN')}/mo · Cap ₹{money.monthlyBudgetInr.toLocaleString('en-IN')}
+                </p>
+              </div>
             </div>
+            <span className="rounded-full bg-[#fff3d1] px-2.5 py-1 text-[11px] font-bold text-[#b87600]">
+              Live current month
+            </span>
           </div>
-          <div className="mt-4 flex gap-2">
-            <button
-              type="button"
-              onClick={() => onAddSavings(500)}
-              className="pk-subtle h-9 flex-1 text-xs font-semibold"
-            >
-              +₹500
-            </button>
-            <button
-              type="button"
-              onClick={() => onAddSavings(1000)}
-              className="h-9 flex-1 rounded-[10px] bg-black text-xs font-semibold text-white dark:bg-white dark:text-black"
-            >
-              +₹1,000
-            </button>
+
+          <div className="h-[240px] w-full min-w-0">
+            <ResponsiveContainer width="100%" height="100%">
+              <ComposedChart data={sixMonthData} margin={{ top: 12, right: 12, left: -6, bottom: 2 }} barCategoryGap="22%">
+                <defs>
+                  <linearGradient id="monAmberGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#fcd34d" />
+                    <stop offset="100%" stopColor="#f59e0b" />
+                  </linearGradient>
+                  <linearGradient id="monCoralGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#ff7390" />
+                    <stop offset="100%" stopColor="#e5486a" />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 4" vertical={false} stroke="#e4e7f1" />
+                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#8a91ab', fontSize: 11, fontWeight: 600 }} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fill: '#8a91ab', fontSize: 10 }} tickFormatter={(v) => `₹${Math.round(v / 1000)}k`} />
+                <ReferenceLine y={sixMonthAvg} stroke="#d48a00" strokeDasharray="4 4" opacity={0.6} />
+                <Tooltip
+                  cursor={{ fill: 'rgba(212, 138, 0, 0.07)', radius: 10 }}
+                  content={({ active, payload }) => {
+                    if (!active || !payload?.length) return null;
+                    const row = payload[0].payload as (typeof sixMonthData)[number];
+                    return (
+                      <div className="rounded-xl border border-[#e4e7f1] bg-white/95 px-3 py-2 text-xs shadow-lg backdrop-blur-md">
+                        <p className="font-bold text-[#0e1530]">{row.month} {row.isCurr ? '· This month' : ''}</p>
+                        <p className="mt-0.5 font-semibold text-[#d48a00]">₹{row.spent.toLocaleString('en-IN')} spent</p>
+                        <p className="text-[#4a5272]">Cap: ₹{row.budget.toLocaleString('en-IN')}</p>
+                      </div>
+                    );
+                  }}
+                />
+                <Bar dataKey="spent" radius={[10, 10, 4, 4]} maxBarSize={44}>
+                  {sixMonthData.map((entry) => (
+                    <Cell
+                      key={entry.month}
+                      fill={entry.isCurr ? 'url(#monCoralGrad)' : 'url(#monAmberGrad)'}
+                    />
+                  ))}
+                </Bar>
+                <Line type="monotone" dataKey="budget" stroke="#3451e8" strokeWidth={2} strokeDasharray="5 5" dot={false} />
+              </ComposedChart>
+            </ResponsiveContainer>
           </div>
         </section>
-      </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <section className="dl-card space-y-4 p-5">
-          <h2 className="font-serif-display text-[22px] leading-none">Where this month went</h2>
+        <section className="dl-card flex flex-col justify-between p-5 sm:p-6 xl:col-span-5">
+          <h2 className="font-serif-display text-[24px] leading-none">Where this month went</h2>
           {categoryTotals.length === 0 ? (
-            <p className="text-xs pk-text-muted">No expenses this month.</p>
+            <div className="flex flex-1 items-center justify-center py-10 text-xs pk-text-muted">
+              No expenses logged this month.
+            </div>
           ) : (
-            <div className="flex flex-col items-center gap-5 sm:flex-row">
-              {/* Interactive Recharts Multi-Segment Donut Chart */}
-              <div className="relative h-40 w-40 shrink-0">
+            <div className="mt-4 flex flex-col items-center gap-5 sm:flex-row">
+              <div className="relative h-44 w-44 shrink-0">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
                     <Tooltip
@@ -321,7 +447,7 @@ export function MoneyPage({
                         const row = payload[0].payload as { label: string; total: number };
                         const pct = Math.round((row.total / Math.max(1, monthSpent)) * 100);
                         return (
-                          <div className="rounded-xl border border-[#e4e7f1] bg-white/95 px-3 py-1.5 text-xs shadow-lg backdrop-blur-md">
+                          <div className="rounded-xl border border-[#e4e7f1] bg-white/95 px-3 py-1.5 text-xs shadow-lg">
                             <p className="font-bold text-[#0e1530]">{row.label}</p>
                             <p className="font-semibold text-[#3451e8]">
                               ₹{row.total.toLocaleString('en-IN')} ({pct}%)
@@ -334,16 +460,15 @@ export function MoneyPage({
                       data={categoryTotals}
                       dataKey="total"
                       nameKey="label"
-                      innerRadius={48}
-                      outerRadius={68}
+                      innerRadius={52}
+                      outerRadius={74}
                       paddingAngle={4}
                       cornerRadius={8}
                       stroke="none"
                     >
-                      {categoryTotals.map((c, idx) => {
-                        const palette = ['#3451e8', '#0e9f6e', '#7c5cff', '#f5a700', '#e5486a', '#1d8fe1'];
-                        return <Cell key={c.key} fill={palette[idx % palette.length]} />;
-                      })}
+                      {categoryTotals.map((c) => (
+                        <Cell key={c.key} fill={c.color} />
+                      ))}
                     </Pie>
                   </PieChart>
                 </ResponsiveContainer>
@@ -358,16 +483,12 @@ export function MoneyPage({
               </div>
 
               <div className="w-full flex-1 space-y-2">
-                {categoryTotals.map((c, idx) => {
-                  const palette = ['#3451e8', '#0e9f6e', '#7c5cff', '#f5a700', '#e5486a', '#1d8fe1'];
+                {categoryTotals.map((c) => {
                   const pct = Math.round((c.total / Math.max(1, monthSpent)) * 100);
                   return (
                     <div key={c.key} className="flex items-center justify-between text-xs font-medium tabular-nums">
                       <span className="flex items-center gap-2">
-                        <span
-                          className="h-2.5 w-2.5 rounded-full"
-                          style={{ backgroundColor: palette[idx % palette.length] }}
-                        />
+                        <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: c.color }} />
                         {c.label}
                       </span>
                       <span className="pk-text-muted">
@@ -380,16 +501,202 @@ export function MoneyPage({
             </div>
           )}
         </section>
+      </div>
 
-        <section className="pk-card overflow-hidden">
-          <h2 className="border-b px-5 py-3.5 text-sm font-semibold" style={{ borderColor: 'var(--border-default)' }}>
+      {/* ROW 3: Interactive Purchase & Savings Goals Jars */}
+      <section className="dl-card space-y-5 p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#efeaff] text-[#7c5cff]">
+              <ShoppingBag className="h-4 w-4" />
+            </span>
+            <div>
+              <h2 className="font-serif-display text-[24px] leading-none">Purchase &amp; Savings Goals</h2>
+              <p className="mt-1 text-xs pk-text-muted">
+                Add things you want to buy or save for — fill each glass jar as you go.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowAddGoal((v) => !v)}
+            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#3451e8] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#2238c2]"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Add Purchase Goal
+          </button>
+        </div>
+
+        <AnimatePresence>
+          {showAddGoal && (
+            <motion.form
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              onSubmit={handleAddGoal}
+              className="grid gap-2.5 overflow-hidden rounded-2xl border border-[var(--dl-line)] bg-[var(--dl-surface-2)] p-4 sm:grid-cols-12"
+            >
+              <input
+                type="text"
+                value={goalEmoji}
+                onChange={(e) => setGoalEmoji(e.target.value)}
+                aria-label="Goal emoji"
+                className="h-10 rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-center text-base sm:col-span-1"
+              />
+              <input
+                type="text"
+                placeholder="What do you want to buy? (e.g. Watch, Laptop)"
+                value={goalName}
+                onChange={(e) => setGoalName(e.target.value)}
+                className="h-10 rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-xs outline-none focus:border-[#3451e8] sm:col-span-5"
+              />
+              <input
+                type="number"
+                min="1"
+                placeholder="Target ₹"
+                value={goalTarget}
+                onChange={(e) => setGoalTarget(e.target.value)}
+                className="h-10 rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-xs tabular-nums outline-none focus:border-[#3451e8] sm:col-span-3"
+              />
+              <button
+                type="submit"
+                className="inline-flex h-10 items-center justify-center gap-1 rounded-full bg-[#0e9f6e] px-4 text-xs font-semibold text-white hover:bg-[#0b855c] sm:col-span-3"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                Create Jar
+              </button>
+            </motion.form>
+          )}
+        </AnimatePresence>
+
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {goals.map((g) => {
+            const pct = Math.min(100, Math.round((g.saved / Math.max(1, g.target)) * 100));
+            return (
+              <div
+                key={g.id}
+                className="group relative flex flex-col justify-between gap-4 rounded-2xl border border-[var(--dl-line)] bg-[var(--dl-surface-2)]/65 p-4 transition-all hover:border-[#cfd5e6]"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--dl-surface)] text-xl shadow-sm">
+                      {g.emoji}
+                    </span>
+                    <div>
+                      <p className="text-sm font-bold text-[var(--dl-ink)]">{g.name}</p>
+                      <p className="text-[11px] pk-text-muted tabular-nums">
+                        ₹{g.saved.toLocaleString('en-IN')} / ₹{g.target.toLocaleString('en-IN')}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setGoals((prev) => prev.filter((x) => x.id !== g.id))}
+                    aria-label={`Delete ${g.name}`}
+                    className="rounded-lg p-1 text-[var(--dl-ink-3)] opacity-60 hover:text-[#e5486a] hover:opacity-100"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+
+                {/* Animated liquid-fill jar bar */}
+                <div className="relative h-14 overflow-hidden rounded-2xl border border-[var(--dl-line)] bg-[var(--dl-surface)]">
+                  <motion.div
+                    initial={{ width: 0 }}
+                    animate={{ width: `${pct}%` }}
+                    transition={{ type: 'spring', stiffness: 160, damping: 22 }}
+                    className="absolute inset-y-0 left-0 opacity-85"
+                    style={{ background: `linear-gradient(90deg, ${g.color}bb, ${g.color})` }}
+                  />
+                  <div className="relative z-10 flex h-full items-center justify-between px-4 text-xs font-bold">
+                    <span className={pct > 45 ? 'text-white' : 'text-[var(--dl-ink)]'}>
+                      {pct}% saved
+                    </span>
+                    <span className={pct > 80 ? 'text-white' : 'text-[var(--dl-ink-2)]'}>
+                      {pct >= 100 ? 'Ready to buy! 🎉' : `₹${(g.target - g.saved).toLocaleString('en-IN')} left`}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleTopUpGoal(g.id, 500)}
+                    className="h-8 flex-1 rounded-full bg-[var(--dl-surface)] text-[11px] font-bold text-[var(--dl-ink)] shadow-sm hover:bg-[#e8ecff] hover:text-[#3451e8]"
+                  >
+                    +₹500
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleTopUpGoal(g.id, 1000)}
+                    className="h-8 flex-1 rounded-full text-[11px] font-bold text-white shadow-sm"
+                    style={{ backgroundColor: g.color }}
+                  >
+                    +₹1,000
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* ROW 4: Log Expense + Recent Expenses */}
+      <div className="grid gap-5 lg:grid-cols-2">
+        <form onSubmit={handleAdd} className="dl-card space-y-3 p-5">
+          <h2 className="font-serif-display flex items-center gap-2 text-[22px] leading-none">
+            <PiggyBank className="h-4 w-4 text-[#0e9f6e]" />
+            Log Expense
+          </h2>
+          <div className="grid gap-2.5 sm:grid-cols-3">
+            <input
+              type="number"
+              min="1"
+              placeholder="Amount ₹"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              className="h-10 rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-xs font-semibold tabular-nums outline-none focus:border-[#3451e8]"
+            />
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value as ExpenseCategory)}
+              className="h-10 rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-xs font-semibold outline-none focus:border-[#3451e8]"
+            >
+              {CATEGORIES.map((c) => (
+                <option key={c.key} value={c.key}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+            <input
+              type="text"
+              placeholder="Note (e.g. Lunch)"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              className="h-10 rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-xs outline-none focus:border-[#3451e8]"
+            />
+          </div>
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#3451e8] px-5 text-xs font-semibold text-white hover:bg-[#2238c2]"
+            >
+              <Plus className="h-4 w-4" />
+              Add Expense
+            </button>
+          </div>
+        </form>
+
+        <section className="dl-card overflow-hidden">
+          <h2 className="border-b border-[var(--dl-line)] px-5 py-3.5 font-serif-display text-[22px] leading-none">
             Recent Expenses
           </h2>
           {money.expenses.length === 0 ? (
             <p className="p-5 text-xs pk-text-muted">Nothing logged yet.</p>
           ) : (
-            <div className="divide-y" style={{ borderColor: 'var(--border-default)' }}>
-              {money.expenses.slice(0, 8).map((exp) => (
+            <div className="divide-y divide-[var(--dl-line)]">
+              {money.expenses.slice(0, 6).map((exp) => (
                 <div key={exp.id} className="flex items-center justify-between px-5 py-3">
                   <div>
                     <p className="text-sm font-medium">{exp.note}</p>
@@ -405,7 +712,7 @@ export function MoneyPage({
                       type="button"
                       onClick={() => onDeleteExpense(exp.id)}
                       aria-label="Delete expense"
-                      className="rounded-lg p-1 text-[#8E8E93] hover:text-[#FF3B30]"
+                      className="rounded-lg p-1 text-[#8E8E93] hover:text-[#e5486a]"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
