@@ -375,11 +375,11 @@ export function TodayPage({
 
       {/* 2. EXACT 5 PASTEL KPI CARDS WITH CLIPPED CORNER CIRCLES */}
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        <div className="dl-card dl-kpi-sky relative overflow-hidden p-4">
+        <div data-tilt className="dl-card dl-kpi-sky relative overflow-hidden p-4">
           <div className="pointer-events-none absolute -right-5 -top-5 h-16 w-16 rounded-full bg-[#1d8fe1] opacity-20" />
           <div className="relative flex items-center justify-between">
-            <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#1d8fe1] text-white shadow-sm">
-              <Droplets className="h-4 w-4" />
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1d8fe1] text-white shadow-md shadow-[#1d8fe1]/25">
+              <Droplets className="h-5 w-5" />
             </span>
             <button
               type="button"
@@ -403,12 +403,13 @@ export function TodayPage({
 
         <button
           type="button"
+          data-tilt
           onClick={() => onNavigate('routine')}
           className="dl-card dl-kpi-green relative overflow-hidden p-4 text-left"
         >
           <div className="pointer-events-none absolute -right-5 -top-5 h-16 w-16 rounded-full bg-[#0e9f6e] opacity-20" />
-          <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#0e9f6e] text-white shadow-sm">
-            <Footprints className="h-4 w-4" />
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0e9f6e] text-white shadow-md shadow-[#0e9f6e]/25">
+            <Footprints className="h-5 w-5" />
           </span>
           <p className="mt-3 font-serif-display text-[30px] leading-none tabular-nums">
             {data.fitness.todaySteps.toLocaleString('en-IN')}
@@ -428,8 +429,8 @@ export function TodayPage({
           className="dl-card dl-kpi-violet relative overflow-hidden p-4 text-left"
         >
           <div className="pointer-events-none absolute -right-5 -top-5 h-16 w-16 rounded-full bg-[#7c5cff] opacity-20" />
-          <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#7c5cff] text-white shadow-sm">
-            <BookOpen className="h-4 w-4" />
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#7c5cff] text-white shadow-md shadow-[#7c5cff]/25">
+            <BookOpen className="h-5 w-5" />
           </span>
           <p className="mt-3 font-serif-display text-[30px] leading-none tabular-nums">
             {assignmentsCount}
@@ -448,8 +449,8 @@ export function TodayPage({
           className="dl-card dl-kpi-sun relative overflow-hidden p-4 text-left"
         >
           <div className="pointer-events-none absolute -right-5 -top-5 h-16 w-16 rounded-full bg-[#d48a00] opacity-20" />
-          <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#d48a00] text-white shadow-sm">
-            <Wallet className="h-4 w-4" />
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#d48a00] text-white shadow-md shadow-[#d48a00]/25">
+            <Wallet className="h-5 w-5" />
           </span>
           <p className="mt-3 font-serif-display text-[30px] leading-none tabular-nums">
             ₹{monthSpent.toLocaleString('en-IN')}
@@ -469,8 +470,8 @@ export function TodayPage({
           className="dl-card dl-kpi-coral relative col-span-2 overflow-hidden p-4 text-left sm:col-span-1"
         >
           <div className="pointer-events-none absolute -right-5 -top-5 h-16 w-16 rounded-full bg-[#e5486a] opacity-20" />
-          <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#e5486a] text-white shadow-sm">
-            {tripDays !== null ? <Plane className="h-4 w-4" /> : <Flag className="h-4 w-4" />}
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#e5486a] text-white shadow-md shadow-[#e5486a]/25">
+            {tripDays !== null ? <Plane className="h-5 w-5" /> : <Flag className="h-5 w-5" />}
           </span>
           <p className="mt-3 font-serif-display text-[30px] leading-none tabular-nums">
             {tripDays !== null ? `${tripDays}d` : `${milestonePct}%`}

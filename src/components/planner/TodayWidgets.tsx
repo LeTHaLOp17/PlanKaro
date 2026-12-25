@@ -561,8 +561,8 @@ export function HabitsBoardCard({
     <section className="dl-card flex h-full flex-col justify-between gap-4 p-5 sm:p-6">
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#ffe8ee]">
-            <FlameIcon size={20} active />
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#ffe8ee] shadow-sm">
+            <FlameIcon size={24} active />
           </span>
           <div>
             <h2 className="font-serif-display text-[24px] leading-none">Streaks</h2>

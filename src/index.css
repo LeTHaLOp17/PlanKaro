@@ -116,6 +116,17 @@
   border-color: var(--dl-hover-line);
 }
 
+button.dl-card:hover,
+a.dl-card:hover {
+  border-color: #c5cef0;
+  box-shadow: 0 12px 28px -18px rgba(52, 81, 232, 0.28);
+}
+
+.dark button.dl-card:hover,
+.dark a.dl-card:hover {
+  border-color: rgba(130, 150, 255, 0.3);
+}
+
 /* Opt-in 3D tilt & specular sheen ONLY for showcase cards marked [data-tilt] */
 [data-tilt] {
   transform-style: preserve-3d;
