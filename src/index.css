@@ -108,14 +108,23 @@
   border: 1px solid var(--dl-line);
   border-radius: 22px;
   box-shadow: var(--dl-shadow);
+  transition: border-color 180ms ease, box-shadow 220ms ease;
+}
+
+.pk-card:hover,
+.dl-card:hover {
+  border-color: var(--dl-hover-line);
+}
+
+/* Opt-in 3D tilt & specular sheen ONLY for showcase cards marked [data-tilt] */
+[data-tilt] {
   transform-style: preserve-3d;
-  transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));
+  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, box-shadow 240ms ease;
   will-change: transform;
 }
 
-.pk-card::after,
-.dl-card::after {
+[data-tilt]::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -123,7 +132,7 @@
   pointer-events: none;
   opacity: 0;
   background: radial-gradient(
-    420px circle at var(--mx) var(--my),
+    420px circle at var(--mx, 50%) var(--my, 50%),
     rgba(255, 255, 255, 0.28),
     rgba(52, 81, 232, 0.05) 38%,
     transparent 70%
@@ -131,43 +140,37 @@
   transition: opacity 220ms ease;
 }
 
-.dark .pk-card::after,
-.dark .dl-card::after {
+.dark [data-tilt]::after {
   background: radial-gradient(
-    420px circle at var(--mx) var(--my),
+    420px circle at var(--mx, 50%) var(--my, 50%),
     rgba(130, 150, 255, 0.16),
     transparent 65%
   );
 }
 
-.pk-card[data-tilting='true'],
-.dl-card[data-tilting='true'] {
+[data-tilt][data-tilting='true'] {
   transition: transform 90ms linear, border-color 180ms ease, box-shadow 200ms ease;
 }
 
-.pk-card:hover,
-.dl-card:hover {
-  transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(-3px);
+[data-tilt]:hover {
+  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-3px);
   border-color: #cbd3ee;
-  box-shadow: 0 2px 4px rgba(14, 21, 48, 0.04), 0 26px 48px -22px rgba(52, 81, 232, 0.32);
+  box-shadow: 0 2px 4px rgba(14, 21, 48, 0.04), 0 22px 42px -20px rgba(52, 81, 232, 0.28);
 }
 
-.pk-card:hover::after,
-.dl-card:hover::after {
+[data-tilt]:hover::after {
   opacity: 1;
 }
 
-.dark .pk-card:hover,
-.dark .dl-card:hover {
+.dark [data-tilt]:hover {
   border-color: rgba(130, 150, 255, 0.28);
-  box-shadow: 0 28px 52px -22px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(130, 150, 255, 0.12);
+  box-shadow: 0 24px 46px -22px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(130, 150, 255, 0.12);
 }
 
-/* Tactile living icon badge hop inside any hovered card */
-.pk-card:hover .rounded-xl > svg,
-.dl-card:hover .rounded-xl > svg,
-.dl-card:hover .rounded-2xl > svg,
-.dl-card:hover .rounded-\[10px\] > svg {
+/* Tactile icon hop only on opt-in [data-tilt] cards */
+[data-tilt]:hover .rounded-xl > svg,
+[data-tilt]:hover .rounded-2xl > svg,
+[data-tilt]:hover .rounded-\[10px\] > svg {
   animation: pkIconHop 520ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 

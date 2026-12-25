@@ -1,7 +1,7 @@
 /**
- * Global GPU-accelerated 3D pointer tilt for every .dl-card / .pk-card.
- * Attaches a single lightweight delegated listener to the document so
- * every card across all pages gets subtle tactile 3D tilt + light sheen.
+ * Opt-in GPU-accelerated 3D pointer tilt for elements marked with [data-tilt].
+ * Keeps forms, graphs, lists, and regular cards calm and crisp while giving
+ * showcase KPI/feature cards subtle tactile 3D tilt + specular light sheen.
  */
 export function initCardTilt3D(): () => void {
   if (typeof window === 'undefined') return () => {};
@@ -22,9 +22,9 @@ export function initCardTilt3D(): () => void {
 
   const onMove = (e: PointerEvent) => {
     const target = e.target as HTMLElement | null;
-    const card = target?.closest<HTMLElement>('.dl-card, .pk-card') ?? null;
+    const card = target?.closest<HTMLElement>('[data-tilt]') ?? null;
 
-    // Skip inside 3D flip scenes or graph cards marked data-no-tilt
+    // Skip inside 3D flip scenes or cards marked data-no-tilt
     if (!card || card.closest('.pk-flip-scene') || card.hasAttribute('data-no-tilt')) {
       if (activeCard) {
         resetCard(activeCard);
@@ -68,7 +68,7 @@ export function initCardTilt3D(): () => void {
 
   const onDown = (e: PointerEvent) => {
     const target = e.target as HTMLElement | null;
-    if (!target?.closest('.dl-card, .pk-card')) return;
+    if (!target?.closest('[data-tilt], [data-ripple]')) return;
     if (target.closest('input, textarea, select')) return;
     const ripple = document.createElement('span');
     ripple.className = 'pk-tap-ripple';

@@ -423,6 +423,7 @@ export function TodayPage({
 
         <button
           type="button"
+          data-tilt
           onClick={() => onNavigate('events')}
           className="dl-card dl-kpi-violet relative overflow-hidden p-4 text-left"
         >
@@ -442,6 +443,7 @@ export function TodayPage({
 
         <button
           type="button"
+          data-tilt
           onClick={() => onNavigate('money')}
           className="dl-card dl-kpi-sun relative overflow-hidden p-4 text-left"
         >
@@ -462,6 +464,7 @@ export function TodayPage({
 
         <button
           type="button"
+          data-tilt
           onClick={() => onNavigate('trips')}
           className="dl-card dl-kpi-coral relative col-span-2 overflow-hidden p-4 text-left sm:col-span-1"
         >
