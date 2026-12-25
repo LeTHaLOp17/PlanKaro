@@ -24,8 +24,8 @@ export function initCardTilt3D(): () => void {
     const target = e.target as HTMLElement | null;
     const card = target?.closest<HTMLElement>('.dl-card, .pk-card') ?? null;
 
-    // Skip inside 3D flip scenes or while dragging/selecting text
-    if (!card || card.closest('.pk-flip-scene')) {
+    // Skip inside 3D flip scenes or graph cards marked data-no-tilt
+    if (!card || card.closest('.pk-flip-scene') || card.hasAttribute('data-no-tilt')) {
       if (activeCard) {
         resetCard(activeCard);
         activeCard = null;
