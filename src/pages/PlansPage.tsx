@@ -965,9 +965,9 @@ export function PlansPage({
                 </span>
               </div>
 
-              <div className="mt-4 h-[230px] w-full">
+              <div className="mt-4 h-[250px] w-full min-w-0">
                 <ResponsiveContainer width="100%" height="100%">
-                  <ComposedChart data={chartData} margin={{ top: 14, right: 12, left: -24, bottom: 2 }}>
+                  <ComposedChart data={chartData} margin={{ top: 14, right: 8, left: -18, bottom: 2 }} barCategoryGap="16%">
                     <defs>
                       <linearGradient id="msBarPurple" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0%" stopColor="#9a7dff" />

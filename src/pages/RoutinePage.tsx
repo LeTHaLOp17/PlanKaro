@@ -562,7 +562,7 @@ export function RoutinePage({
       </div>
 
       {/* ROW 2: Enhanced Steps Card (with Minus Input & Trail!) + Interactive Sleep Card */}
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         {/* Steps Card */}
         <section className="dl-card flex flex-col justify-between gap-4 p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-2">
@@ -634,17 +634,17 @@ export function RoutinePage({
             </svg>
           </div>
 
-          {/* Weekly Steps Recharts Bar Chart (no negative margin so Mon is never clipped!) */}
-          <div className="h-[136px] w-full">
+          {/* Weekly Steps Recharts Bar Chart (full width & responsive) */}
+          <div className="h-[168px] w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={weeklyStepsData} margin={{ top: 8, right: 8, left: 8, bottom: 2 }}>
+              <BarChart data={weeklyStepsData} margin={{ top: 10, right: 4, left: 4, bottom: 2 }} barCategoryGap="14%">
                 <defs>
                   <linearGradient id="stepsGrad" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="#6ee7b7" />
                     <stop offset="100%" stopColor="#0e9f6e" />
                   </linearGradient>
                 </defs>
-                <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: '#8a91ab', fontSize: 10.5, fontWeight: 600 }} />
+                <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: '#8a91ab', fontSize: 11, fontWeight: 600 }} />
                 <YAxis hide />
                 <ReferenceLine y={fitness.stepGoal} stroke="#0e9f6e" strokeDasharray="4 4" opacity={0.55} />
                 <Tooltip
@@ -660,7 +660,7 @@ export function RoutinePage({
                     );
                   }}
                 />
-                <Bar dataKey="steps" radius={[8, 8, 4, 4]} maxBarSize={34}>
+                <Bar dataKey="steps" radius={[10, 10, 4, 4]} maxBarSize={52}>
                   {weeklyStepsData.map((d) => (
                     <Cell key={d.day} fill={d.isToday ? '#0e9f6e' : 'url(#stepsGrad)'} opacity={d.isToday ? 1 : 0.65} />
                   ))}
@@ -750,9 +750,9 @@ export function RoutinePage({
         </div>
 
         {runChartData.length > 0 && (
-          <div className="h-[150px] w-full">
+          <div className="h-[180px] w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={runChartData} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
+              <BarChart data={runChartData} margin={{ top: 8, right: 8, left: -12, bottom: 0 }} barCategoryGap="18%">
                 <defs>
                   <linearGradient id="runKmGrad" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="#7c5cff" />
