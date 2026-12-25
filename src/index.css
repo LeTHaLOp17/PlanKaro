@@ -163,6 +163,85 @@
   box-shadow: 0 28px 52px -22px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(130, 150, 255, 0.12);
 }
 
+/* Tactile living icon badge hop inside any hovered card */
+.pk-card:hover .rounded-xl > svg,
+.dl-card:hover .rounded-xl > svg,
+.dl-card:hover .rounded-2xl > svg,
+.dl-card:hover .rounded-\[10px\] > svg {
+  animation: pkIconHop 520ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes pkIconHop {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  30% {
+    transform: rotate(-10deg) scale(1.12);
+  }
+  65% {
+    transform: rotate(7deg) scale(1.08);
+  }
+}
+
+/* Living button spring feedback across every card */
+.pk-card button,
+.dl-card button {
+  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, color 180ms ease;
+}
+
+.pk-card button:active:not(:disabled),
+.dl-card button:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+/* Gentle progress bar shimmer when hovering a card */
+.dl-card:hover .rounded-full > .h-full,
+.pk-card:hover .rounded-full > .h-full {
+  filter: brightness(1.08) saturate(1.12);
+  transition: filter 220ms ease;
+}
+
+/* Staggered card entrance inside animated pages */
+.animate-page-in > * {
+  animation: pkPageIn 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.animate-page-in > *:nth-child(2) {
+  animation-delay: 55ms;
+}
+.animate-page-in > *:nth-child(3) {
+  animation-delay: 105ms;
+}
+.animate-page-in > *:nth-child(4) {
+  animation-delay: 155ms;
+}
+.animate-page-in > *:nth-child(5) {
+  animation-delay: 205ms;
+}
+
+/* Tactile click ripple spawned by tilt3d.ts */
+.pk-tap-ripple {
+  position: fixed;
+  z-index: 90;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(52, 81, 232, 0.45), rgba(124, 92, 255, 0.15) 60%, transparent 75%);
+  transform: translate(-50%, -50%) scale(0.6);
+  animation: pkTapRipple 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes pkTapRipple {
+  0% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(7.5);
+  }
+}
+
 .animate-page-in {
   animation: pkPageIn 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -200,10 +279,16 @@
 
 @media (prefers-reduced-motion: reduce) {
   .pk-card:hover,
-  .dl-card:hover {
+  .dl-card:hover,
+  .pk-card:hover .rounded-xl > svg,
+  .dl-card:hover .rounded-xl > svg,
+  .dl-card:hover .rounded-2xl > svg,
+  .dl-card:hover .rounded-\[10px\] > svg {
     transform: none;
+    animation: none;
   }
-  .animate-page-in {
+  .animate-page-in,
+  .animate-page-in > * {
     animation: none;
   }
   .pk-flip-inner {

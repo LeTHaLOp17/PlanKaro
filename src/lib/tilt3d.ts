@@ -66,13 +66,27 @@ export function initCardTilt3D(): () => void {
     }
   };
 
+  const onDown = (e: PointerEvent) => {
+    const target = e.target as HTMLElement | null;
+    if (!target?.closest('.dl-card, .pk-card')) return;
+    if (target.closest('input, textarea, select')) return;
+    const ripple = document.createElement('span');
+    ripple.className = 'pk-tap-ripple';
+    ripple.style.left = `${e.clientX}px`;
+    ripple.style.top = `${e.clientY}px`;
+    document.body.appendChild(ripple);
+    window.setTimeout(() => ripple.remove(), 560);
+  };
+
   document.addEventListener('pointermove', onMove, { passive: true });
+  document.addEventListener('pointerdown', onDown, { passive: true });
   document.addEventListener('pointerleave', onLeave, { passive: true });
   window.addEventListener('blur', onLeave);
 
   return () => {
     if (rafId) cancelAnimationFrame(rafId);
     document.removeEventListener('pointermove', onMove);
+    document.removeEventListener('pointerdown', onDown);
     document.removeEventListener('pointerleave', onLeave);
     window.removeEventListener('blur', onLeave);
     if (activeCard) resetCard(activeCard);
