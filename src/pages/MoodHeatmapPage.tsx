@@ -51,56 +51,9 @@ interface MoodEntry {
 const ENTRIES_KEY = 'plankaro_mood_entries_v1';
 const GRAT_KEY = 'plankaro_three_good_v1';
 
-const SEED_ENTRIES: MoodEntry[] = [
-  {
-    id: 'me1',
-    date: '2026-12-17',
-    title: 'The deck finally has a spine',
-    text: 'Moved the customer quote to slide one and everything after it made sense. Stop opening with charts.',
-    mood: 'good',
-    tags: ['work', 'win'],
-  },
-  {
-    id: 'me2',
-    date: '2026-12-15',
-    title: 'Slow Monday',
-    text: 'Woke tired, skipped the run, did a short walk instead. That was enough. Early night.',
-    mood: 'low',
-    tags: ['rest'],
-  },
-  {
-    id: 'me3',
-    date: '2026-12-13',
-    title: 'Market with Ana',
-    text: 'Bought too many oranges and a small blue bowl. We talked about the ceramics class for an hour.',
-    mood: 'great',
-    tags: ['friends', 'weekend'],
-  },
-  {
-    id: 'me4',
-    date: '2026-12-10',
-    title: 'Chapter 3 draft',
-    text: 'Wrote 1,800 words at the library. The harbour scene still needs a reason to exist.',
-    mood: 'good',
-    tags: ['writing'],
-  },
-  {
-    id: 'me5',
-    date: '2026-12-06',
-    title: 'Saying no',
-    text: 'Turned down the weekend workshop. Felt guilty for ten minutes, then relieved for the rest of the day.',
-    mood: 'okay',
-    tags: ['boundaries'],
-  },
-];
+const SEED_ENTRIES: MoodEntry[] = [];
 
-const SEED_GRAT: Record<string, [string, string, string]> = {
-  '2026-01-02': [
-    'The plants put out new leaves',
-    'Yoga felt easy today',
-    'Fixed the wobbly chair',
-  ],
-};
+const SEED_GRAT: Record<string, [string, string, string]> = {};
 
 function loadEntries(): MoodEntry[] {
   try {
@@ -127,18 +80,8 @@ function loadGrat(): Record<string, [string, string, string]> {
 
 // Deterministic demo fill for days in the current year that aren't logged yet
 // so the year-in-pixels grid feels alive and rich immediately (real user logs always override!)
-function seededDemoMood(year: number, monthIdx: number, day: number): JournalMood | null {
-  const today = new Date();
-  const cellDate = new Date(year, monthIdx, day);
-  if (cellDate > today) return null;
-  const seed = (year * 37 + monthIdx * 31 + day * 17) % 100;
-  if (seed < 9) return null;
-  const wave = Math.sin(((monthIdx * 30 + day - 45) / 365) * Math.PI * 2);
-  const score = Math.max(
-    0,
-    Math.min(4, Math.round(2.4 + wave * 0.65 + ((seed % 7) - 3) * 0.55)),
-  );
-  return MOOD_ORDER[score];
+function seededDemoMood(_year: number, _monthIdx: number, _day: number): JournalMood | null {
+  return null;
 }
 
 function formatLongDate(dateKey: string): string {

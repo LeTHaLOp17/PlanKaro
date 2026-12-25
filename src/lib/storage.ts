@@ -7,27 +7,14 @@ import type {
   Milestone,
   MoneyState,
   PlanKaroData,
-  PlannerItem,
   PurchaseItem,
   StreakTracker,
   Trip,
   WaterSettings,
 } from '../types';
-import { getLocalDateKey, quickChipDate } from './schedule';
+import { getLocalDateKey } from './schedule';
 
 const STORAGE_KEY = 'plankaro_data_v1';
-
-function defaultWater(todayKey: string): WaterSettings {
-  return {
-    bottleSizeL: 4.0,
-    dailyGoalL: 4.0,
-    intervalMinutes: 90,
-    startHour: 8,
-    endHour: 22,
-    todayLiters: 1.5,
-    lastUpdatedDate: todayKey,
-  };
-}
 
 function defaultBirthdays(): BirthdayEntry[] {
   return [
@@ -251,120 +238,56 @@ function defaultAuth(): AuthState {
 
 function createSeedData(): PlanKaroData {
   const now = new Date();
-  const isoNow = now.toISOString();
   const todayKey = getLocalDateKey(now);
-  const evening = quickChipDate('aaj_shaam', now).toISOString();
-  const tomorrowMorning = quickChipDate('kal_subah', now).toISOString();
-  const inThreeDays = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000);
-  inThreeDays.setHours(17, 0, 0, 0);
-
-  const items: PlannerItem[] = [
-    {
-      id: crypto.randomUUID(),
-      type: 'task',
-      title: 'Review weekly goals & clean desk',
-      notes: 'Quick reset before tomorrow starts.',
-      dueAt: evening,
-      repeatRule: 'none',
-      priority: 'medium',
-      status: 'active',
-      createdAt: isoNow,
-      updatedAt: isoNow,
-    },
-    {
-      id: crypto.randomUUID(),
-      type: 'registration',
-      title: 'Tech Meetup / Hackathon Registration',
-      notes: 'Deadline miss mat karna — team name aur GitHub link ready rakhna.',
-      dueAt: inThreeDays.toISOString(),
-      repeatRule: 'none',
-      priority: 'high',
-      status: 'active',
-      registrationFeeInr: 0,
-      registrationDone: false,
-      createdAt: isoNow,
-      updatedAt: isoNow,
-    },
-    {
-      id: crypto.randomUUID(),
-      type: 'assignment',
-      title: 'Data Structures Lab Assignment',
-      course: 'DSA',
-      notes: 'Submit PDF with complexity analysis before 5 PM.',
-      dueAt: tomorrowMorning,
-      repeatRule: 'none',
-      priority: 'high',
-      status: 'active',
-      important: true,
-      createdAt: isoNow,
-      updatedAt: isoNow,
-    },
-    {
-      id: crypto.randomUUID(),
-      type: 'event',
-      title: 'Family Function / College Fest Prep',
-      notes: 'Outfit aur travel timing confirm karni hai.',
-      dueAt: quickChipDate('is_weekend', now).toISOString(),
-      repeatRule: 'none',
-      priority: 'medium',
-      status: 'active',
-      location: 'City Venue',
-      createdAt: isoNow,
-      updatedAt: isoNow,
-    },
-    {
-      id: crypto.randomUUID(),
-      type: 'workout',
-      title: 'Strength Training — Push Day',
-      notes: 'Warmup 10 min, then compound lifts.',
-      dueAt: evening,
-      repeatRule: 'weekdays',
-      priority: 'medium',
-      status: 'active',
-      daysOfWeek: [1, 2, 4, 5],
-      createdAt: isoNow,
-      updatedAt: isoNow,
-    },
-  ];
 
   return {
     version: 3,
-    items,
+    items: [],
     completions: [],
-    captures: [
-      {
-        id: crypto.randomUUID(),
-        source: 'reel',
-        text: 'Study workflow idea: 25/5 focus sprints for DSA practice',
-        url: 'https://www.instagram.com/',
-        note: 'Try this weekend',
-        suggestedType: 'assignment',
-        status: 'inbox',
-        createdAt: isoNow,
-      },
-    ],
-    water: defaultWater(todayKey),
-    fitness: defaultFitness(todayKey, isoNow),
-    journal: [
-      {
-        id: crypto.randomUUID(),
-        date: todayKey,
-        mood: 'good',
-        title: 'Started building PlanKaro',
-        body: 'Tracking 1L bottles, walking steps, running pace, money budget, trips, packing lists & milestones all in one place.',
-        createdAt: isoNow,
-        updatedAt: isoNow,
-      },
-    ],
-    journalStreak: defaultJournalStreak(todayKey),
-    noSugar: defaultNoSugarStreak(todayKey),
-    applications: defaultApplications(),
-    birthdays: defaultBirthdays(),
-    moodLog: defaultMoodLog(),
-    money: defaultMoney(todayKey, isoNow),
-    trips: defaultTrips(),
-    purchases: defaultPurchases(),
-    milestones: defaultMilestones(isoNow),
+    captures: [],
+    water: {
+      bottleSizeL: 4.0,
+      dailyGoalL: 4.0,
+      intervalMinutes: 90,
+      startHour: 8,
+      endHour: 22,
+      todayLiters: 0,
+      lastUpdatedDate: todayKey,
+    },
+    fitness: {
+      todaySteps: 0,
+      stepGoal: 10000,
+      lastStepsDate: todayKey,
+      runs: [],
+    },
+    journal: [],
+    journalStreak: {
+      doneToday: false,
+      lastCheckedDate: '',
+      streak: 0,
+      bestStreak: 0,
+      week: [false, false, false, false, false, false, false],
+    },
+    noSugar: {
+      doneToday: false,
+      lastCheckedDate: '',
+      streak: 0,
+      bestStreak: 0,
+      week: [false, false, false, false, false, false, false],
+    },
+    applications: [],
+    birthdays: [],
+    moodLog: {},
+    money: {
+      monthlyBudgetInr: 15000,
+      savingsGoalName: 'My Savings Goal',
+      savingsGoalInr: 20000,
+      savingsCurrentInr: 0,
+      expenses: [],
+    },
+    trips: [],
+    purchases: [],
+    milestones: [],
     auth: defaultAuth(),
     settings: {
       sleepStartHour: 23,

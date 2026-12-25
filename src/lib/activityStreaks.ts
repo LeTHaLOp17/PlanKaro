@@ -42,11 +42,12 @@ export function loadActivityStreaks(): ActivityStreaksState {
     // ignore storage errors
   }
 
+  const empty = [false, false, false, false, false, false, false];
   return {
-    walking: makeSeed(4, 12, [true, true, true, true, false, false, false]),
-    running: makeSeed(2, 8, [true, false, true, false, false, false, false]),
-    workout: makeSeed(3, 15, [true, true, false, true, false, false, false]),
-    playing: makeSeed(1, 6, [false, false, true, false, false, false, false]),
+    walking: makeSeed(0, 0, [...empty]),
+    running: makeSeed(0, 0, [...empty]),
+    workout: makeSeed(0, 0, [...empty]),
+    playing: makeSeed(0, 0, [...empty]),
   };
 }
 

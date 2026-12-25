@@ -43,35 +43,7 @@ const KIND_META: Record<
   custom: { label: 'Custom', emoji: '🔔', color: '#7c5cff', soft: '#efeaff', Icon: BellRing },
 };
 
-const SEED_REMINDERS: TelegramReminder[] = [
-  {
-    id: 'tg-1',
-    title: 'Creatine + Morning Water',
-    kind: 'medicine',
-    time: '09:00',
-    repeat: 'daily',
-    nagUntilReply: true,
-    active: true,
-  },
-  {
-    id: 'tg-2',
-    title: 'Vitamin D3 after lunch',
-    kind: 'medicine',
-    time: '14:00',
-    repeat: 'daily',
-    nagUntilReply: true,
-    active: true,
-  },
-  {
-    id: 'tg-3',
-    title: 'Check Hackathon / Event registration deadline',
-    kind: 'event',
-    time: '19:30',
-    repeat: 'once',
-    nagUntilReply: true,
-    active: true,
-  },
-];
+const SEED_REMINDERS: TelegramReminder[] = [];
 
 function loadReminders(): TelegramReminder[] {
   try {
