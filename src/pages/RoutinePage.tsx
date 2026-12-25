@@ -1,13 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   Area,
+  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
   Cell,
-  ComposedChart,
-  Line,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
@@ -16,14 +15,17 @@ import {
 } from 'recharts';
 import {
   Activity,
+  Check,
   Droplets,
   Dumbbell,
-  Flame,
   Footprints,
   Minus,
+  Moon,
   Pill,
   Plus,
   RotateCcw,
+  Sun,
+  Timer,
   Trash2,
 } from 'lucide-react';
 import { ItemCard } from '../components/ItemCard';
@@ -47,6 +49,39 @@ interface RoutinePageProps {
   onDelete: (id: string) => void;
 }
 
+type MuscleKey = 'shoulders' | 'chest' | 'arms' | 'core' | 'back' | 'legs';
+
+const MUSCLE_META: Record<MuscleKey, { label: string; color: string; soft: string }> = {
+  shoulders: { label: 'Shoulders', color: '#f59e0b', soft: '#fef3c7' },
+  chest: { label: 'Chest', color: '#e5486a', soft: '#ffe8ee' },
+  arms: { label: 'Arms', color: '#7c5cff', soft: '#efeaff' },
+  core: { label: 'Core', color: '#0e9f6e', soft: '#e0f6ec' },
+  back: { label: 'Back', color: '#1d8fe1', soft: '#e3f1ff' },
+  legs: { label: 'Legs', color: '#3451e8', soft: '#e8ecff' },
+};
+
+const DEFAULT_EXERCISES: {
+  id: string;
+  name: string;
+  detail: string;
+  sets: number;
+  muscles: MuscleKey[];
+  color: string;
+}[] = [
+  { id: 'ex1', name: 'Push-ups', detail: '3 × 12 reps · Chest, Arms', sets: 3, muscles: ['chest', 'arms'], color: '#e5486a' },
+  { id: 'ex2', name: 'Dumbbell press', detail: '3 × 10 × 8 kg · Shoulders, Arms', sets: 3, muscles: ['shoulders', 'arms'], color: '#d48a00' },
+  { id: 'ex3', name: 'Bent-over row', detail: '3 × 10 × 10 kg · Back, Arms', sets: 3, muscles: ['back', 'arms'], color: '#1d8fe1' },
+  { id: 'ex4', name: 'Plank', detail: '3 × 45 sec · Core', sets: 3, muscles: ['core'], color: '#0e9f6e' },
+  { id: 'ex5', name: 'Goblet squat', detail: '2 × 12 × 12 kg · Legs, Core', sets: 2, muscles: ['legs', 'core'], color: '#3451e8' },
+];
+
+const SLEEP_NIGHTS_KEY = 'plankaro_sleep_v1';
+
+function fmtMinutes(total: number): string {
+  const m = ((total % 1440) + 1440) % 1440;
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+}
+
 export function RoutinePage({
   items,
   water,
@@ -65,7 +100,33 @@ export function RoutinePage({
   const [distInput, setDistInput] = useState('5');
   const [timeInput, setTimeInput] = useState('28');
   const [runNote, setRunNote] = useState('');
-  const [stepInput, setStepInput] = useState('');
+  const [stepAdjustInput, setStepAdjustInput] = useState('500');
+
+  // Interactive Gym state
+  const [doneSets, setDoneSets] = useState<Record<string, number>>({ ex1: 3, ex2: 1, ex3: 0, ex4: 0, ex5: 0 });
+  const [hoveredMuscle, setHoveredMuscle] = useState<MuscleKey | null>(null);
+  const [restSec, setRestSec] = useState<number>(0);
+
+  // Interactive Sleep state (minutes from midnight)
+  const [sleepPlan, setSleepPlan] = useState<{ bed: number; wake: number }>(() => {
+    try {
+      const raw = localStorage.getItem(SLEEP_NIGHTS_KEY);
+      if (raw) return JSON.parse(raw) as { bed: number; wake: number };
+    } catch {
+      // ignore
+    }
+    return { bed: 23 * 60 + 15, wake: 6 * 60 + 45 };
+  });
+
+  useEffect(() => {
+    localStorage.setItem(SLEEP_NIGHTS_KEY, JSON.stringify(sleepPlan));
+  }, [sleepPlan]);
+
+  useEffect(() => {
+    if (restSec <= 0) return;
+    const t = window.setInterval(() => setRestSec((s) => Math.max(0, s - 1)), 1000);
+    return () => window.clearInterval(t);
+  }, [restSec]);
 
   const workouts = items.filter((i) => !i.deletedAt && i.status === 'active' && i.type === 'workout');
   const medicines = items.filter(
@@ -74,35 +135,69 @@ export function RoutinePage({
 
   const waterPct = Math.min(100, Math.round((water.todayLiters / Math.max(0.5, water.dailyGoalL)) * 100));
   const stepsPct = Math.min(100, Math.round((fitness.todaySteps / Math.max(1, fitness.stepGoal)) * 100));
-  const readinessPct = Math.round(waterPct * 0.45 + stepsPct * 0.45 + Math.min(100, fitness.runs.length * 35) * 0.1);
+  const totalGymSets = DEFAULT_EXERCISES.reduce((s, e) => s + e.sets, 0);
+  const doneGymSets = DEFAULT_EXERCISES.reduce((s, e) => s + Math.min(e.sets, doneSets[e.id] ?? 0), 0);
+  const gymPct = Math.round((doneGymSets / Math.max(1, totalGymSets)) * 100);
 
-  const weeklyHealthData = useMemo(() => {
+  const sleepMinutes = ((sleepPlan.wake - sleepPlan.bed) + 1440) % 1440;
+  const sleepHrs = sleepMinutes / 60;
+  const sleepLabel = `${Math.floor(sleepMinutes / 60)}h ${sleepMinutes % 60}m`;
+  const sleepGood = sleepHrs >= 7 && sleepHrs <= 9;
+  const readinessPct = Math.round((waterPct + stepsPct + gymPct + (sleepGood ? 100 : 65)) / 4);
+
+  const trainedMuscles = useMemo(() => {
+    const map = new Map<MuscleKey, number>();
+    for (const ex of DEFAULT_EXERCISES) {
+      const n = doneSets[ex.id] ?? 0;
+      if (n <= 0) continue;
+      for (const m of ex.muscles) map.set(m, (map.get(m) ?? 0) + n);
+    }
+    return map;
+  }, [doneSets]);
+
+  const weeklyStepsData = useMemo(() => {
     const todayIdx = (new Date().getDay() + 6) % 7;
     const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    const baseSteps = [6820, 9140, 7420, 10280, 8640, 5910, 7950];
-    const baseWater = [2.75, 3.5, 3.0, 4.0, 3.25, 2.5, 3.0];
+    const seed = [6420, 8950, 5210, 10420, 7820, 6100, 7400];
     return labels.map((day, idx) => ({
       day,
-      steps: idx === todayIdx ? fitness.todaySteps : idx < todayIdx ? baseSteps[idx] : 0,
-      water: idx === todayIdx ? Number(water.todayLiters.toFixed(2)) : idx < todayIdx ? baseWater[idx] : 0,
+      steps: idx === todayIdx ? fitness.todaySteps : idx < todayIdx ? seed[idx] : 0,
       isToday: idx === todayIdx,
     }));
-  }, [fitness.todaySteps, water.todayLiters]);
+  }, [fitness.todaySteps]);
 
-  const runChartData = useMemo(() => {
-    return [...fitness.runs]
-      .slice(0, 8)
-      .reverse()
-      .map((r, idx) => ({
-        name: new Date(r.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) || `Run ${idx + 1}`,
-        km: r.distanceKm,
-        pace: Number((r.durationMinutes / Math.max(0.1, r.distanceKm)).toFixed(2)),
-        mins: r.durationMinutes,
-      }));
-  }, [fitness.runs]);
+  const sleepWeekData = useMemo(
+    () => [
+      { night: 'Sat', hrs: 6.8 },
+      { night: 'Sun', hrs: 7.9 },
+      { night: 'Mon', hrs: 8.2 },
+      { night: 'Tue', hrs: 6.1 },
+      { night: 'Wed', hrs: 7.5 },
+      { night: 'Thu', hrs: 7.0 },
+      { night: 'Tonight', hrs: Number(sleepHrs.toFixed(1)) },
+    ],
+    [sleepHrs],
+  );
+  const avgSleep = (sleepWeekData.reduce((s, d) => s + d.hrs, 0) / sleepWeekData.length).toFixed(1);
+  const goodNights = sleepWeekData.filter((d) => d.hrs >= 7).length;
+
+  const runChartData = useMemo(
+    () =>
+      [...fitness.runs]
+        .slice(0, 8)
+        .reverse()
+        .map((r, idx) => ({
+          name: new Date(r.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) || `Run ${idx + 1}`,
+          km: r.distanceKm,
+          pace: Number((r.durationMinutes / Math.max(0.1, r.distanceKm)).toFixed(2)),
+          mins: r.durationMinutes,
+        })),
+    [fitness.runs],
+  );
 
   const parsedDist = Number.parseFloat(distInput);
   const parsedTime = Number.parseFloat(timeInput);
+  const parsedStepAdj = Number.parseInt(stepAdjustInput, 10);
 
   const handleLogRun = (e: React.FormEvent) => {
     e.preventDefault();
@@ -118,136 +213,163 @@ export function RoutinePage({
     setRunNote('');
   };
 
-  const handleSetCustomSteps = (e: React.FormEvent) => {
-    e.preventDefault();
-    const val = Number.parseInt(stepInput, 10);
-    if (!Number.isNaN(val) && val >= 0) {
-      onSetSteps(val);
-      setStepInput('');
-    }
+  const handleToggleSet = (exId: string, setIndex: number) => {
+    setDoneSets((prev) => {
+      const current = prev[exId] ?? 0;
+      const next = setIndex + 1 === current ? setIndex : setIndex + 1;
+      if (next > current) setRestSec(60);
+      return { ...prev, [exId]: next };
+    });
   };
 
+  // Walker position along SVG trail in Steps card
+  const walkerX = Math.round(28 + (stepsPct / 100) * 356);
+  const walkerY = Math.round(70 - Math.sin((stepsPct / 100) * Math.PI) * 24);
+
+  // Sleep arc calculations
+  const sleepArcPct = Math.min(100, Math.round((sleepHrs / 10) * 100));
+  const arcLen = Math.PI * 76;
+
   return (
-    <div className="animate-page-in space-y-6">
+    <div className="animate-page-in space-y-6 pb-8">
       <PageHeroBanner
         theme="fitness"
         eyebrow="Health & Fitness"
-        title="Routine & Training"
-        subtitle="1L bottles, walking steps, running pace, workouts, and medicines — all in one rhythm."
+        title="Look after you, today"
+        subtitle="4L bottle, interactive workout & muscle map, steps with correction controls, sleep, running & medicines."
         milestones={[
           { label: '4L Bottle', value: `${Math.round(water.todayLiters * 1000)}ml`, pct: waterPct },
+          { label: 'Gym Sets', value: `${doneGymSets}/${totalGymSets}`, pct: gymPct },
           { label: 'Steps', value: `${(fitness.todaySteps / 1000).toFixed(1)}k`, pct: stepsPct },
-          { label: 'Runs logged', value: `${fitness.runs.length}`, pct: Math.min(100, fitness.runs.length * 33) },
+          { label: 'Vitality', value: `${readinessPct}%`, pct: readinessPct },
         ]}
       />
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        {/* Interactive Animated 4L Bottle Card with proper markings & +250ml only */}
-        <section className="dl-card dl-kpi-sky flex flex-col items-center gap-4 p-5 sm:flex-row sm:gap-5">
-          {/* Animated SVG 4L Water Bottle with etched liter markings */}
-          <div className="relative h-44 w-28 shrink-0">
-            <svg viewBox="0 0 116 190" className="h-full w-full drop-shadow-sm">
+      {/* ROW 1: Tall 4L Bottle Card (Left) + Interactive Gym & Muscle Heatmap Card (Right) */}
+      <div className="grid gap-5 lg:grid-cols-12">
+        {/* TALL 4L Interactive Water Bottle Card */}
+        <section className="dl-card flex min-h-[470px] flex-col items-center justify-between p-5 sm:p-6 lg:col-span-4">
+          <div className="flex w-full items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#e3f1ff] text-[#1d8fe1]">
+                <Droplets className="h-4 w-4" />
+              </span>
+              <div>
+                <h2 className="font-serif-display text-[23px] leading-none">Water</h2>
+                <p className="mt-0.5 text-[11.5px] pk-text-muted tabular-nums">
+                  {water.todayLiters.toFixed(2)} L of {water.dailyGoalL.toFixed(0)} L · {waterPct}%
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onResetWater}
+              title="Reset water"
+              className="inline-flex h-8 items-center gap-1 rounded-full border border-[var(--dl-line)] bg-[var(--dl-surface-2)] px-3 text-[11px] font-semibold pk-text-secondary hover:text-[#1d8fe1]"
+            >
+              <RotateCcw className="h-3 w-3" />
+              Reset
+            </button>
+          </div>
+
+          {/* Clickable Tall Animated 4L Bottle */}
+          <button
+            type="button"
+            onClick={() => onAddWater(0.25)}
+            title="Tap the bottle to add +250 ml"
+            className="group relative my-2 flex h-[285px] w-[178px] items-center justify-center transition-transform hover:scale-[1.03] active:scale-[0.98]"
+          >
+            <svg viewBox="0 0 156 260" className="h-full w-full drop-shadow-sm">
               <defs>
-                <clipPath id="bottleClip4L">
-                  <rect x="20" y="36" width="68" height="140" rx="18" />
+                <clipPath id="tallBottleClip4L">
+                  <rect x="26" y="48" width="96" height="196" rx="26" />
                 </clipPath>
+                <linearGradient id="waterFillGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#60c5ff" />
+                  <stop offset="100%" stopColor="#1d8fe1" />
+                </linearGradient>
               </defs>
               {/* Cap & neck */}
-              <rect x="38" y="6" width="32" height="18" rx="6" fill="#1d8fe1" />
-              <rect x="42" y="22" width="24" height="14" rx="4" fill="#bae6fd" />
-              {/* Bottle body */}
+              <rect x="52" y="8" width="44" height="24" rx="7" fill="#2563eb" />
+              <rect x="57" y="30" width="34" height="20" rx="5" fill="#dbeafe" />
+              {/* Bottle shell */}
               <rect
-                x="20"
-                y="36"
-                width="68"
-                height="140"
-                rx="18"
-                fill="rgba(255,255,255,0.8)"
-                stroke="#1d8fe1"
+                x="26"
+                y="48"
+                width="96"
+                height="196"
+                rx="26"
+                fill="#f4f8ff"
+                stroke="#93c5fd"
                 strokeWidth="3"
               />
-              {/* Animated liquid level (0 -> 4L) with rising bubbles */}
-              <g clipPath="url(#bottleClip4L)">
+              {/* Animated liquid + rising bubbles */}
+              <g clipPath="url(#tallBottleClip4L)">
                 <rect
-                  x="18"
-                  y={36 + (1 - waterPct / 100) * 140}
-                  width="72"
-                  height="145"
-                  fill="#38bdf8"
-                  style={{ transition: 'y 480ms cubic-bezier(0.22, 1, 0.36, 1)' }}
+                  x="22"
+                  y={48 + (1 - waterPct / 100) * 196}
+                  width="104"
+                  height="205"
+                  fill="url(#waterFillGrad)"
+                  style={{ transition: 'y 520ms cubic-bezier(0.22, 1, 0.36, 1)' }}
                 />
-                <rect
-                  x="18"
-                  y={36 + (1 - waterPct / 100) * 140 + 7}
-                  width="72"
-                  height="145"
-                  fill="#1d8fe1"
-                  opacity="0.32"
-                  style={{ transition: 'y 580ms cubic-bezier(0.22, 1, 0.36, 1)' }}
-                />
-                {waterPct > 8 &&
-                  [36, 54, 68].map((bx, i) => (
+                {waterPct > 6 &&
+                  [46, 68, 86, 102].map((bx, i) => (
                     <motion.circle
                       key={bx}
                       cx={bx}
-                      r={2.5 + (i % 2)}
+                      r={2.5 + (i % 2) * 1.4}
                       fill="#ffffff"
-                      opacity="0.55"
-                      animate={{ cy: [172, 48 + (1 - waterPct / 100) * 130], opacity: [0.65, 0] }}
-                      transition={{ duration: 2.6 + i * 0.7, repeat: Infinity, ease: 'easeOut', delay: i * 0.5 }}
+                      opacity="0.5"
+                      animate={{ cy: [240, 62 + (1 - waterPct / 100) * 182], opacity: [0.65, 0] }}
+                      transition={{ duration: 2.8 + i * 0.65, repeat: Infinity, ease: 'easeOut', delay: i * 0.4 }}
                     />
                   ))}
               </g>
-              {/* Proper etched liter markings: 4L, 3L, 2L, 1L, 0.5L */}
+              {/* Etched markings */}
               {[
-                { label: '4L', y: 42 },
-                { label: '3L', y: 74 },
-                { label: '2L', y: 106 },
-                { label: '1L', y: 138 },
-                { label: '500', y: 156 },
+                { label: '4L', y: 58 },
+                { label: '3L', y: 102 },
+                { label: '2L', y: 146 },
+                { label: '1L', y: 190 },
+                { label: '500', y: 214 },
               ].map((m) => (
                 <g key={m.label}>
-                  <line x1="72" y1={m.y} x2="88" y2={m.y} stroke="#0e1530" strokeWidth="1.4" opacity="0.45" />
-                  <text x="92" y={m.y + 3} fontSize="8.5" fontWeight="700" fill="#0e1530" opacity="0.65">
+                  <line x1="100" y1={m.y} x2="120" y2={m.y} stroke="#0e1530" strokeWidth="1.6" opacity="0.4" />
+                  <text x="125" y={m.y + 3.5} fontSize="10" fontWeight="700" fill="#4a5272">
                     {m.label}
                   </text>
                 </g>
               ))}
-              {/* Specular reflection */}
-              <line x1="31" y1="52" x2="31" y2="156" stroke="#ffffff" strokeWidth="4" strokeLinecap="round" opacity="0.65" />
+              {/* Gloss highlight */}
+              <line x1="42" y1="68" x2="42" y2="220" stroke="#ffffff" strokeWidth="6" strokeLinecap="round" opacity="0.65" />
             </svg>
-          </div>
+            <span className="pointer-events-none absolute top-[54%] left-[47%] -translate-x-1/2 -translate-y-1/2 font-serif-display text-[28px] font-bold leading-none text-[#0e1530] drop-shadow-[0_1px_4px_rgba(255,255,255,0.9)]">
+              {Math.round(water.todayLiters * 1000)} ml
+            </span>
+          </button>
 
-          <div className="min-w-0 flex-1 space-y-3">
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="dl-eyebrow flex items-center gap-1.5">
-                  <Droplets className="h-3.5 w-3.5 text-[#1d8fe1]" />
-                  4L Water Bottle
-                </p>
-                <p className="mt-1 font-serif-display text-4xl leading-none tabular-nums">
-                  {Math.round(water.todayLiters * 1000)}
-                  <span className="ml-1 font-sans text-sm pk-text-muted">ml / 4000 ml</span>
-                </p>
-                <p className="mt-1 text-xs pk-text-muted tabular-nums">
-                  {water.todayLiters.toFixed(2)} L of {water.dailyGoalL.toFixed(0)} L · {waterPct}%
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={onResetWater}
-                aria-label="Reset water"
-                className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/70 pk-text-muted hover:text-[#1d8fe1]"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-              </button>
+          {/* 8 Droplets (each = 500ml) + +/- 250ml controls */}
+          <div className="w-full space-y-3">
+            <div className="flex items-center justify-center gap-1.5">
+              {Array.from({ length: 8 }, (_, idx) => {
+                const filled = water.todayLiters >= (idx + 1) * 0.5;
+                return (
+                  <Droplets
+                    key={idx}
+                    className={`h-5 w-5 transition-colors ${
+                      filled ? 'fill-[#1d8fe1] text-[#1d8fe1]' : 'fill-[#e4e9f5] text-[#e4e9f5] dark:fill-white/10 dark:text-white/10'
+                    }`}
+                  />
+                );
+              })}
             </div>
-
-            <div className="flex flex-wrap gap-2">
+            <p className="text-center text-[11px] pk-text-muted">Tap the bottle or buttons below</p>
+            <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => onAddWater(0.25)}
-                className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#1d8fe1] px-4 text-xs font-semibold text-white shadow-sm hover:bg-[#1778bf]"
+                className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#1d8fe1] text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#1778bf]"
               >
                 <Plus className="h-4 w-4" />
                 +250 ml
@@ -256,7 +378,7 @@ export function RoutinePage({
                 type="button"
                 onClick={() => onAddWater(-0.25)}
                 aria-label="Subtract 250 ml"
-                className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/75 text-[#4a5272]"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--dl-line)] bg-[var(--dl-surface-2)] text-[var(--dl-ink-2)] hover:text-[#e5486a]"
               >
                 <Minus className="h-4 w-4" />
               </button>
@@ -264,198 +386,459 @@ export function RoutinePage({
           </div>
         </section>
 
-        {/* Walking Steps Card */}
-        <section className="pk-card space-y-4 p-5">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider pk-text-muted">
-                <Footprints className="h-3.5 w-3.5 text-[#007AFF] dark:text-[#0A84FF]" />
-                Walking Steps
-              </p>
-              <p className="mt-2 text-4xl font-semibold tracking-tight tabular-nums">
-                {fitness.todaySteps.toLocaleString('en-IN')}
-                <span className="ml-1.5 text-lg font-normal pk-text-muted">
-                  / {fitness.stepGoal.toLocaleString('en-IN')}
-                </span>
-              </p>
-              <p className="mt-1 text-xs pk-text-muted tabular-nums">
-                ~{((fitness.todaySteps * 0.78) / 1000).toFixed(2)} km walked today
+        {/* Interactive Gym Workout + Body Muscle Map */}
+        <section className="dl-card flex flex-col justify-between gap-4 p-5 sm:p-6 lg:col-span-8">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#ffe8ee] text-[#e5486a]">
+                <Dumbbell className="h-4 w-4" />
+              </span>
+              <div>
+                <h2 className="font-serif-display text-[24px] leading-none">Gym</h2>
+                <p className="mt-1 text-xs pk-text-muted">
+                  Upper body + core · {doneGymSets} of {totalGymSets} sets done
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setRestSec(restSec > 0 ? 0 : 60)}
+              className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[11.5px] font-semibold transition-colors ${
+                restSec > 0
+                  ? 'bg-[#e5486a] text-white'
+                  : 'bg-[var(--dl-surface-2)] text-[var(--dl-ink-2)] hover:bg-[#e8ecff] hover:text-[#3451e8]'
+              }`}
+            >
+              <Timer className="h-3.5 w-3.5" />
+              {restSec > 0 ? `Rest: ${restSec}s` : '60s rest timer'}
+            </button>
+          </div>
+
+          <div className="h-1.5 overflow-hidden rounded-full bg-[var(--dl-surface-2)]">
+            <motion.div
+              initial={{ width: 0 }}
+              animate={{ width: `${gymPct}%` }}
+              transition={{ type: 'spring', stiffness: 200, damping: 24 }}
+              className="h-full rounded-full bg-gradient-to-r from-[#e5486a] to-[#ff7390]"
+            />
+          </div>
+
+          <div className="grid flex-1 gap-4 md:grid-cols-12">
+            {/* Exercise Checklist with Set Circles */}
+            <div className="divide-y divide-[var(--dl-line)] md:col-span-8">
+              {DEFAULT_EXERCISES.map((ex, idx) => {
+                const completed = doneSets[ex.id] ?? 0;
+                const allDone = completed >= ex.sets;
+                return (
+                  <div key={ex.id} className="flex items-center justify-between gap-3 py-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-bold"
+                        style={{ backgroundColor: `${ex.color}18`, color: ex.color }}
+                      >
+                        {allDone ? <Check className="h-4 w-4 stroke-[2.8]" /> : idx + 1}
+                      </span>
+                      <div className="min-w-0">
+                        <p className={`truncate text-[13.5px] font-semibold ${allDone ? 'text-[var(--dl-ink-3)] line-through' : 'text-[var(--dl-ink)]'}`}>
+                          {ex.name}
+                        </p>
+                        <p className="truncate text-[11px] pk-text-muted">{ex.detail}</p>
+                      </div>
+                    </div>
+
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      {Array.from({ length: ex.sets }, (_, sIdx) => {
+                        const on = sIdx < completed;
+                        return (
+                          <button
+                            key={sIdx}
+                            type="button"
+                            onClick={() => handleToggleSet(ex.id, sIdx)}
+                            className="flex h-7 w-7 items-center justify-center rounded-full border text-[11px] font-bold transition-transform hover:scale-110 active:scale-95"
+                            style={
+                              on
+                                ? { backgroundColor: ex.color, borderColor: ex.color, color: '#fff' }
+                                : { borderColor: 'var(--dl-line)', color: 'var(--dl-ink-3)' }
+                            }
+                          >
+                            {on ? <Check className="h-3.5 w-3.5 stroke-[3]" /> : sIdx + 1}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Interactive SVG Body Muscle Map */}
+            <div className="flex flex-col items-center justify-between rounded-2xl bg-[var(--dl-surface-2)] p-3.5 md:col-span-4">
+              <p className="dl-eyebrow">This week</p>
+              <svg viewBox="0 0 120 190" className="my-1 h-[175px] w-full max-w-[130px]">
+                {/* Head */}
+                <circle cx="60" cy="20" r="13" fill="#ffffff" stroke="#cfd5e6" strokeWidth="2" />
+                {/* Shoulders */}
+                <ellipse
+                  cx="33" cy="48" rx="9" ry="9"
+                  fill={hoveredMuscle === 'shoulders' || (trainedMuscles.get('shoulders') ?? 0) > 0 ? '#f59e0b' : '#dbe3f2'}
+                  className="cursor-pointer transition-colors"
+                  onMouseEnter={() => setHoveredMuscle('shoulders')}
+                  onMouseLeave={() => setHoveredMuscle(null)}
+                />
+                <ellipse
+                  cx="87" cy="48" rx="9" ry="9"
+                  fill={hoveredMuscle === 'shoulders' || (trainedMuscles.get('shoulders') ?? 0) > 0 ? '#f59e0b' : '#dbe3f2'}
+                  className="cursor-pointer transition-colors"
+                  onMouseEnter={() => setHoveredMuscle('shoulders')}
+                  onMouseLeave={() => setHoveredMuscle(null)}
+                />
+                {/* Chest */}
+                <rect
+                  x="41" y="42" width="17" height="22" rx="7"
+                  fill={hoveredMuscle === 'chest' || (trainedMuscles.get('chest') ?? 0) > 0 ? '#e5486a' : '#dbe3f2'}
+                  className="cursor-pointer transition-colors"
+                  onMouseEnter={() => setHoveredMuscle('chest')}
+                  onMouseLeave={() => setHoveredMuscle(null)}
+                />
+                <rect
+                  x="62" y="42" width="17" height="22" rx="7"
+                  fill={hoveredMuscle === 'chest' || (trainedMuscles.get('chest') ?? 0) > 0 ? '#e5486a' : '#dbe3f2'}
+                  className="cursor-pointer transition-colors"
+                  onMouseEnter={() => setHoveredMuscle('chest')}
+                  onMouseLeave={() => setHoveredMuscle(null)}
+                />
+                {/* Core */}
+                <rect
+                  x="45" y="68" width="30" height="36" rx="8"
+                  fill={hoveredMuscle === 'core' || (trainedMuscles.get('core') ?? 0) > 0 ? '#0e9f6e' : '#dbe3f2'}
+                  className="cursor-pointer transition-colors"
+                  onMouseEnter={() => setHoveredMuscle('core')}
+                  onMouseLeave={() => setHoveredMuscle(null)}
+                />
+                {/* Arms */}
+                <rect
+                  x="20" y="56" width="10" height="44" rx="5"
+                  fill={hoveredMuscle === 'arms' || (trainedMuscles.get('arms') ?? 0) > 0 ? '#7c5cff' : '#dbe3f2'}
+                  className="cursor-pointer transition-colors"
+                  onMouseEnter={() => setHoveredMuscle('arms')}
+                  onMouseLeave={() => setHoveredMuscle(null)}
+                />
+                <rect
+                  x="90" y="56" width="10" height="44" rx="5"
+                  fill={hoveredMuscle === 'arms' || (trainedMuscles.get('arms') ?? 0) > 0 ? '#7c5cff' : '#dbe3f2'}
+                  className="cursor-pointer transition-colors"
+                  onMouseEnter={() => setHoveredMuscle('arms')}
+                  onMouseLeave={() => setHoveredMuscle(null)}
+                />
+                {/* Legs */}
+                <rect
+                  x="42" y="110" width="15" height="68" rx="7"
+                  fill={hoveredMuscle === 'legs' || (trainedMuscles.get('legs') ?? 0) > 0 ? '#3451e8' : '#dbe3f2'}
+                  className="cursor-pointer transition-colors"
+                  onMouseEnter={() => setHoveredMuscle('legs')}
+                  onMouseLeave={() => setHoveredMuscle(null)}
+                />
+                <rect
+                  x="63" y="110" width="15" height="68" rx="7"
+                  fill={hoveredMuscle === 'legs' || (trainedMuscles.get('legs') ?? 0) > 0 ? '#3451e8' : '#dbe3f2'}
+                  className="cursor-pointer transition-colors"
+                  onMouseEnter={() => setHoveredMuscle('legs')}
+                  onMouseLeave={() => setHoveredMuscle(null)}
+                />
+              </svg>
+              <div className="flex flex-wrap justify-center gap-1">
+                {(Object.keys(MUSCLE_META) as MuscleKey[]).map((m) => (
+                  <span
+                    key={m}
+                    onMouseEnter={() => setHoveredMuscle(m)}
+                    onMouseLeave={() => setHoveredMuscle(null)}
+                    className="cursor-pointer rounded-full px-2 py-0.5 text-[9.5px] font-bold transition-transform hover:scale-105"
+                    style={{ backgroundColor: MUSCLE_META[m].soft, color: MUSCLE_META[m].color }}
+                  >
+                    {MUSCLE_META[m].label}
+                  </span>
+                ))}
+              </div>
+              <p className="mt-1.5 text-center text-[10px] pk-text-muted">
+                {hoveredMuscle
+                  ? `${MUSCLE_META[hoveredMuscle].label}: ${trainedMuscles.get(hoveredMuscle) ?? 0} sets today`
+                  : 'Hover a muscle to inspect'}
               </p>
             </div>
-            <span className="text-xs font-semibold text-[#007AFF] tabular-nums dark:text-[#0A84FF]">
+          </div>
+        </section>
+      </div>
+
+      {/* ROW 2: Enhanced Steps Card (with Minus Input & Trail!) + Interactive Sleep Card */}
+      <div className="grid gap-5 lg:grid-cols-2">
+        {/* Steps Card */}
+        <section className="dl-card flex flex-col justify-between gap-4 p-5 sm:p-6">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#e0f6ec] text-[#0e9f6e]">
+                <Footprints className="h-4 w-4" />
+              </span>
+              <div>
+                <h2 className="font-serif-display text-[24px] leading-none">Steps</h2>
+                <p className="mt-1 text-xs pk-text-muted tabular-nums">
+                  {Math.max(0, fitness.stepGoal - fitness.todaySteps).toLocaleString('en-IN')} to your {fitness.stepGoal.toLocaleString('en-IN')} goal · ~{((fitness.todaySteps * 0.78) / 1000).toFixed(2)} km
+                </p>
+              </div>
+            </div>
+            <span className="rounded-full bg-[#e0f6ec] px-2.5 py-1 text-[11px] font-bold text-[#0e9f6e] tabular-nums">
               {stepsPct}%
             </span>
           </div>
 
-          <div className="h-1.5 overflow-hidden rounded-full bg-black/[0.07] dark:bg-white/10">
-            <div
-              className="h-full rounded-full bg-[#C89F87] transition-all duration-300"
-              style={{ width: `${stepsPct}%` }}
-            />
+          <p className="font-serif-display text-[44px] leading-none tabular-nums text-[var(--dl-ink)]">
+            {fitness.todaySteps.toLocaleString('en-IN')}
+            <span className="ml-2 font-sans text-sm font-medium pk-text-muted">
+              / {fitness.stepGoal.toLocaleString('en-IN')} steps
+            </span>
+          </p>
+
+          {/* Animated Walking Journey Trail */}
+          <div className="overflow-hidden rounded-2xl bg-gradient-to-b from-[#d8f3ec] to-[#e9f8ee]">
+            <svg viewBox="0 0 420 96" className="h-[92px] w-full">
+              {/* Green hills */}
+              <path d="M0 78 Q120 56 260 76 T420 68 L420 96 L0 96 Z" fill="#b7e4c7" opacity="0.8" />
+              {/* Full dashed path */}
+              <path d="M28 70 Q130 34 220 62 T384 52" fill="none" stroke="#ffffff" strokeWidth="6" strokeLinecap="round" strokeDasharray="8 8" />
+              {/* Completed green path */}
+              <path
+                d="M28 70 Q130 34 220 62 T384 52"
+                fill="none"
+                stroke="#0e9f6e"
+                strokeWidth="4"
+                strokeLinecap="round"
+                pathLength={100}
+                strokeDasharray={`${stepsPct} 100`}
+              />
+              {/* Start cabin */}
+              <rect x="64" y="42" width="16" height="14" rx="2" fill="#fff" />
+              <polygon points="60,43 72,32 84,43" fill="#e5486a" />
+              {/* Lighthouse landmark */}
+              <polygon points="318,62 323,28 329,28 334,62" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1" />
+              <rect x="322" y="34" width="8" height="6" fill="#e5486a" />
+              {/* Goal flag */}
+              <line x1="386" y1="54" x2="386" y2="26" stroke="#0e1530" strokeWidth="2" />
+              <polygon points="386,26 404,31 386,36" fill="#ffc53d" />
+              {/* Animated walker dot/person */}
+              <g transform={`translate(${walkerX}, ${walkerY})`}>
+                <motion.g animate={{ y: [0, -3, 0] }} transition={{ duration: 1.1, repeat: Infinity, ease: 'easeInOut' }}>
+                  <circle cx="0" cy="-14" r="4" fill="#3451e8" />
+                  <rect x="-3" y="-10" width="6" height="9" rx="2" fill="#0e9f6e" />
+                </motion.g>
+              </g>
+            </svg>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          {/* Weekly Steps Recharts Bar Chart */}
+          <div className="h-[130px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={weeklyStepsData} margin={{ top: 6, right: 4, left: -24, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="stepsGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#6ee7b7" />
+                    <stop offset="100%" stopColor="#0e9f6e" />
+                  </linearGradient>
+                </defs>
+                <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: '#8a91ab', fontSize: 10.5, fontWeight: 600 }} />
+                <YAxis hide />
+                <ReferenceLine y={fitness.stepGoal} stroke="#0e9f6e" strokeDasharray="4 4" opacity={0.55} />
+                <Tooltip
+                  cursor={{ fill: 'rgba(14, 159, 110, 0.06)', radius: 8 }}
+                  content={({ active, payload }) => {
+                    if (!active || !payload?.length) return null;
+                    const row = payload[0].payload as (typeof weeklyStepsData)[number];
+                    return (
+                      <div className="rounded-xl border border-[#e4e7f1] bg-white/95 px-3 py-1.5 text-xs shadow-lg">
+                        <p className="font-bold text-[#0e1530]">{row.day}</p>
+                        <p className="font-semibold text-[#0e9f6e]">{row.steps.toLocaleString('en-IN')} steps</p>
+                      </div>
+                    );
+                  }}
+                />
+                <Bar dataKey="steps" radius={[8, 8, 4, 4]} maxBarSize={34}>
+                  {weeklyStepsData.map((d) => (
+                    <Cell key={d.day} fill={d.isToday ? '#0e9f6e' : 'url(#stepsGrad)'} opacity={d.isToday ? 1 : 0.65} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+
+          {/* Step Controls including DEDICATED MINUS / SUBTRACT INPUT for wrong entries! */}
+          <div className="flex flex-wrap items-center gap-2 border-t border-[var(--dl-line)] pt-3">
             <button
               type="button"
               onClick={() => onAddSteps(500)}
-              className="pk-subtle h-10 px-3.5 text-xs font-semibold"
+              className="h-9 rounded-full bg-[var(--dl-surface-2)] px-3 text-xs font-semibold text-[var(--dl-ink)] hover:bg-[#e0f6ec] hover:text-[#0e9f6e]"
             >
               +500
             </button>
             <button
               type="button"
               onClick={() => onAddSteps(1000)}
-              className="h-10 rounded-[10px] bg-black px-3.5 text-xs font-semibold text-white dark:bg-white dark:text-black"
+              className="h-9 rounded-full bg-[#0e9f6e] px-3.5 text-xs font-semibold text-white hover:bg-[#0b855c]"
             >
               +1,000
             </button>
-            <form onSubmit={handleSetCustomSteps} className="ml-auto flex min-w-[140px] flex-1 gap-1.5">
+            <div className="ml-auto flex items-center gap-1.5">
               <input
                 type="number"
-                min="0"
-                placeholder="Set total"
-                value={stepInput}
-                onChange={(e) => setStepInput(e.target.value)}
-                className="h-10 w-full rounded-[10px] border px-3 text-xs outline-none"
-                style={{ borderColor: 'var(--border-default)', backgroundColor: 'var(--surface-canvas)' }}
+                min="1"
+                value={stepAdjustInput}
+                onChange={(e) => setStepAdjustInput(e.target.value)}
+                aria-label="Step adjustment amount"
+                placeholder="Amount"
+                className="h-9 w-24 rounded-full border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-xs font-semibold tabular-nums outline-none focus:border-[#3451e8]"
               />
-              <button type="submit" className="pk-subtle h-10 px-3 text-xs font-semibold">
+              <button
+                type="button"
+                onClick={() => {
+                  if (Number.isFinite(parsedStepAdj) && parsedStepAdj > 0) {
+                    onAddSteps(-parsedStepAdj);
+                  }
+                }}
+                className="inline-flex h-9 items-center gap-1 rounded-full bg-[#ffe8ee] px-3 text-xs font-semibold text-[#e5486a] hover:bg-[#ffd4df]"
+              >
+                <Minus className="h-3.5 w-3.5" />
+                Minus
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (Number.isFinite(parsedStepAdj) && parsedStepAdj >= 0) {
+                    onSetSteps(parsedStepAdj);
+                  }
+                }}
+                className="h-9 rounded-full border border-[var(--dl-line)] bg-[var(--dl-surface-2)] px-3 text-xs font-semibold text-[var(--dl-ink)] hover:bg-[#e8ecff]"
+              >
                 Set
               </button>
-            </form>
-          </div>
-        </section>
-      </div>
-
-      {/* Live Health Visualizers: Readiness Ring + Weekly Steps & Hydration Composed Chart */}
-      <div className="grid gap-4 lg:grid-cols-12">
-        <section className="dl-card flex flex-col items-center justify-between gap-4 p-5 sm:flex-row lg:col-span-4">
-          <div className="relative flex h-32 w-32 shrink-0 items-center justify-center">
-            <svg viewBox="0 0 120 120" className="h-32 w-32 -rotate-90">
-              <defs>
-                <linearGradient id="healthRingGrad" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#0e9f6e" />
-                  <stop offset="100%" stopColor="#1d8fe1" />
-                </linearGradient>
-              </defs>
-              <circle cx="60" cy="60" r="48" fill="none" stroke="var(--dl-surface-2)" strokeWidth="12" />
-              <motion.circle
-                cx="60"
-                cy="60"
-                r="48"
-                fill="none"
-                stroke="url(#healthRingGrad)"
-                strokeWidth="12"
-                strokeLinecap="round"
-                strokeDasharray={2 * Math.PI * 48}
-                initial={{ strokeDashoffset: 2 * Math.PI * 48 }}
-                animate={{ strokeDashoffset: 2 * Math.PI * 48 * (1 - readinessPct / 100) }}
-                transition={{ type: 'spring', stiffness: 120, damping: 20 }}
-              />
-            </svg>
-            <div className="absolute flex flex-col items-center text-center">
-              <span className="font-serif-display text-3xl leading-none tabular-nums text-[var(--dl-ink)]">
-                {readinessPct}%
-              </span>
-              <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--dl-ink-3)]">
-                Vitality
-              </span>
             </div>
-          </div>
-
-          <div className="w-full flex-1 space-y-2.5">
-            <div className="flex items-center gap-1.5">
-              <Flame className="h-4 w-4 text-[#0e9f6e]" />
-              <h2 className="font-serif-display text-[22px] leading-none">Daily readiness</h2>
-            </div>
-            {[
-              { label: 'Hydration', pct: waterPct, color: '#1d8fe1' },
-              { label: 'Steps', pct: stepsPct, color: '#0e9f6e' },
-              { label: 'Runs', pct: Math.min(100, fitness.runs.length * 35), color: '#7c5cff' },
-            ].map((row) => (
-              <div key={row.label} className="space-y-1">
-                <div className="flex justify-between text-[11px] font-semibold text-[var(--dl-ink-2)]">
-                  <span>{row.label}</span>
-                  <span className="tabular-nums">{row.pct}%</span>
-                </div>
-                <div className="h-1.5 overflow-hidden rounded-full bg-[var(--dl-surface-2)]">
-                  <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: `${row.pct}%` }}
-                    transition={{ type: 'spring', stiffness: 180, damping: 24 }}
-                    className="h-full rounded-full"
-                    style={{ backgroundColor: row.color }}
-                  />
-                </div>
-              </div>
-            ))}
           </div>
         </section>
 
-        <section className="dl-card p-5 lg:col-span-8">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="font-serif-display text-[23px] leading-none">Weekly Steps &amp; Hydration</h2>
-              <p className="mt-1 text-xs pk-text-muted">Bars: steps · Line: water intake (L)</p>
-            </div>
-            <span className="rounded-full bg-[#e0f6ec] px-2.5 py-1 text-[11px] font-semibold text-[#0e9f6e]">
-              Goal: {(fitness.stepGoal / 1000).toFixed(0)}k steps
+        {/* Interactive Sleep Card with Arc Gauge + Starry 7-Night Graph */}
+        <section className="dl-card flex flex-col justify-between gap-4 p-5 sm:p-6">
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#efeaff] text-[#7c5cff]">
+              <Moon className="h-4 w-4" />
             </span>
+            <div>
+              <h2 className="font-serif-display text-[24px] leading-none">Sleep</h2>
+              <p className="mt-1 text-xs pk-text-muted">Adjust bedtime &amp; wake-up to tune tonight&apos;s plan</p>
+            </div>
           </div>
 
-          <div className="h-[190px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={weeklyHealthData} margin={{ top: 10, right: 8, left: -18, bottom: 0 }}>
+          {/* Semi-circular Sleep Arc Gauge */}
+          <div className="flex flex-col items-center">
+            <div className="relative h-[126px] w-[220px]">
+              <svg viewBox="0 0 200 112" className="h-full w-full">
                 <defs>
-                  <linearGradient id="stepBarGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#34d399" />
-                    <stop offset="100%" stopColor="#0e9f6e" />
-                  </linearGradient>
-                  <linearGradient id="waterAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#1d8fe1" stopOpacity="0.22" />
-                    <stop offset="100%" stopColor="#1d8fe1" stopOpacity="0.02" />
+                  <linearGradient id="sleepArcGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stopColor="#7c5cff" />
+                    <stop offset="55%" stopColor="#e0559b" />
+                    <stop offset="100%" stopColor="#ffc53d" />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 4" vertical={false} stroke="#e4e7f1" />
-                <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: '#8a91ab', fontSize: 11, fontWeight: 600 }} />
-                <YAxis yAxisId="left" axisLine={false} tickLine={false} tick={{ fill: '#8a91ab', fontSize: 10 }} />
-                <YAxis yAxisId="right" orientation="right" domain={[0, 4.5]} hide />
-                <ReferenceLine yAxisId="left" y={fitness.stepGoal} stroke="#0e9f6e" strokeDasharray="4 4" opacity={0.5} />
-                <Tooltip
-                  cursor={{ fill: 'rgba(14, 159, 110, 0.06)', radius: 8 }}
-                  content={({ active, payload }) => {
-                    if (!active || !payload?.length) return null;
-                    const row = payload[0].payload as (typeof weeklyHealthData)[number];
-                    return (
-                      <div className="rounded-xl border border-[#e4e7f1] bg-white/95 px-3 py-2 text-xs shadow-lg backdrop-blur-md">
-                        <p className="font-bold text-[#0e1530]">{row.day} {row.isToday ? '· Today' : ''}</p>
-                        <p className="mt-0.5 font-semibold text-[#0e9f6e]">{row.steps.toLocaleString('en-IN')} steps</p>
-                        <p className="font-semibold text-[#1d8fe1]">{row.water.toFixed(2)} L water</p>
-                      </div>
-                    );
-                  }}
+                <path
+                  d="M24 98 A76 76 0 0 1 176 98"
+                  fill="none"
+                  stroke="var(--dl-surface-2)"
+                  strokeWidth="12"
+                  strokeLinecap="round"
                 />
-                <Bar yAxisId="left" dataKey="steps" radius={[8, 8, 4, 4]} maxBarSize={32}>
-                  {weeklyHealthData.map((d) => (
-                    <Cell key={d.day} fill={d.isToday ? '#3451e8' : 'url(#stepBarGrad)'} />
-                  ))}
-                </Bar>
-                <Area yAxisId="right" type="monotone" dataKey="water" stroke="none" fill="url(#waterAreaGrad)" />
-                <Line
-                  yAxisId="right"
-                  type="monotone"
-                  dataKey="water"
-                  stroke="#1d8fe1"
-                  strokeWidth={2.5}
-                  dot={{ r: 3.5, fill: '#fff', stroke: '#1d8fe1', strokeWidth: 2 }}
+                <motion.path
+                  d="M24 98 A76 76 0 0 1 176 98"
+                  fill="none"
+                  stroke="url(#sleepArcGrad)"
+                  strokeWidth="12"
+                  strokeLinecap="round"
+                  strokeDasharray={arcLen}
+                  initial={{ strokeDashoffset: arcLen }}
+                  animate={{ strokeDashoffset: arcLen * (1 - sleepArcPct / 100) }}
+                  transition={{ type: 'spring', stiffness: 120, damping: 20 }}
                 />
-              </ComposedChart>
-            </ResponsiveContainer>
+              </svg>
+              <div className="absolute inset-x-0 bottom-3 text-center">
+                <p className="font-serif-display text-[36px] leading-none tabular-nums text-[var(--dl-ink)]">
+                  {sleepLabel}
+                </p>
+                <p className="mt-1 text-[11px] font-medium pk-text-muted tabular-nums">
+                  {fmtMinutes(sleepPlan.bed)} → {fmtMinutes(sleepPlan.wake)}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
+              <div className="inline-flex items-center gap-1 rounded-full bg-[#efeaff] px-2.5 py-1 text-[11px] font-semibold text-[#7c5cff]">
+                <Moon className="h-3 w-3" />
+                <button type="button" onClick={() => setSleepPlan((s) => ({ ...s, bed: s.bed - 15 }))} className="px-0.5 hover:opacity-70">−</button>
+                <span>Bed {fmtMinutes(sleepPlan.bed)}</span>
+                <button type="button" onClick={() => setSleepPlan((s) => ({ ...s, bed: s.bed + 15 }))} className="px-0.5 hover:opacity-70">+</button>
+              </div>
+              <div className="inline-flex items-center gap-1 rounded-full bg-[#fff3d1] px-2.5 py-1 text-[11px] font-semibold text-[#b87600]">
+                <Sun className="h-3 w-3" />
+                <button type="button" onClick={() => setSleepPlan((s) => ({ ...s, wake: s.wake - 15 }))} className="px-0.5 hover:opacity-70">−</button>
+                <span>Wake {fmtMinutes(sleepPlan.wake)}</span>
+                <button type="button" onClick={() => setSleepPlan((s) => ({ ...s, wake: s.wake + 15 }))} className="px-0.5 hover:opacity-70">+</button>
+              </div>
+              <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${sleepGood ? 'bg-[#e0f6ec] text-[#0e9f6e]' : 'bg-[#ffe8ee] text-[#e5486a]'}`}>
+                {sleepGood ? 'On target' : sleepHrs < 7 ? 'Short sleep' : 'Extra rest'}
+              </span>
+            </div>
+          </div>
+
+          {/* Deep-Navy Starry 7-Night Recharts Area Graph */}
+          <div className="rounded-2xl bg-gradient-to-b from-[#0e1530] to-[#1b254a] p-4 text-white">
+            <div className="mb-2 flex items-center justify-between text-[11px]">
+              <span className="font-semibold text-white/80">Last 7 nights</span>
+              <span className="font-semibold text-white/90 tabular-nums">
+                avg {avgSleep}h · {goodNights} good
+              </span>
+            </div>
+            <div className="h-[135px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={sleepWeekData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="nightSleepFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#a78bfa" stopOpacity="0.38" />
+                      <stop offset="100%" stopColor="#0e1530" stopOpacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <XAxis dataKey="night" axisLine={false} tickLine={false} tick={{ fill: 'rgba(255,255,255,0.65)', fontSize: 10 }} />
+                  <YAxis domain={[5, 9.5]} hide />
+                  <Tooltip
+                    content={({ active, payload }) => {
+                      if (!active || !payload?.length) return null;
+                      const d = payload[0].payload as { night: string; hrs: number };
+                      return (
+                        <div className="rounded-xl bg-white/95 px-2.5 py-1.5 text-xs text-[#0e1530] shadow-lg">
+                          <span className="font-bold">{d.night}:</span> {d.hrs}h
+                        </div>
+                      );
+                    }}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="hrs"
+                    stroke="#c4b5fd"
+                    strokeWidth={2}
+                    fill="url(#nightSleepFill)"
+                    dot={{ r: 4.5, fill: '#fde047', stroke: '#ffffff', strokeWidth: 1.5 }}
+                    activeDot={{ r: 6.5, fill: '#fde047', stroke: '#7c5cff', strokeWidth: 2 }}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
           </div>
         </section>
       </div>
 
-      {/* Running Log */}
+      {/* ROW 3: Running Log & Pace Graph + Form */}
       <section className="pk-card space-y-4 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -539,34 +922,31 @@ export function RoutinePage({
           <div className="flex items-end">
             <button
               type="submit"
-              className="h-10 w-full rounded-[10px] bg-[#007AFF] text-xs font-semibold text-white hover:bg-[#0066D6] dark:bg-[#0A84FF]"
+              className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-[#3451e8] text-xs font-semibold text-white hover:bg-[#2238c2]"
             >
-              Log Run
+              <Plus className="h-4 w-4" />
+              Log run
             </button>
           </div>
         </form>
 
         {fitness.runs.length > 0 && (
-          <div className="divide-y rounded-[12px] border" style={{ borderColor: 'var(--border-default)' }}>
-            {fitness.runs.map((run) => (
-              <div key={run.id} className="flex items-center justify-between px-4 py-3">
+          <div className="divide-y divide-[var(--dl-line)]">
+            {fitness.runs.slice(0, 5).map((r) => (
+              <div key={r.id} className="flex items-center justify-between py-2.5 text-xs">
                 <div>
-                  <p className="text-sm font-semibold tabular-nums">
-                    {run.distanceKm.toFixed(1)} km · {run.durationMinutes} min
+                  <p className="font-semibold text-[var(--dl-ink)]">
+                    {r.distanceKm} km · {r.durationMinutes} min ({formatPace(r.distanceKm, r.durationMinutes)})
                   </p>
-                  <p className="text-xs pk-text-muted tabular-nums">
-                    {formatPace(run.distanceKm, run.durationMinutes)} ·{' '}
-                    {formatSpeedKmh(run.distanceKm, run.durationMinutes)}
-                    {run.notes ? ` · ${run.notes}` : ''}
-                  </p>
+                  <p className="pk-text-muted">{r.notes || new Date(r.date).toLocaleDateString('en-IN')}</p>
                 </div>
                 <button
                   type="button"
-                  onClick={() => onDeleteRun(run.id)}
+                  onClick={() => onDeleteRun(r.id)}
+                  className="rounded-lg p-1.5 pk-text-muted hover:text-[#e5486a]"
                   aria-label="Delete run"
-                  className="rounded-lg p-1.5 text-[#8E8E93] hover:text-[#FF3B30]"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-3.5 w-3.5" />
                 </button>
               </div>
             ))}
@@ -574,68 +954,53 @@ export function RoutinePage({
         )}
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className="space-y-2.5">
-          <div className="flex items-center justify-between px-1">
-            <h2 className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] pk-text-muted">
-              <Dumbbell className="h-3.5 w-3.5" />
-              Workouts · {workouts.length}
+      {/* ROW 4: Scheduled Workouts & Medicines */}
+      <div className="grid gap-5 lg:grid-cols-2">
+        <section className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="font-serif-display flex items-center gap-2 text-xl">
+              <Dumbbell className="h-4 w-4 text-[#0e9f6e]" />
+              Scheduled Workouts
             </h2>
             <button
               type="button"
               onClick={() => onQuickAdd('workout')}
-              className="text-xs font-semibold text-[#007AFF] dark:text-[#0A84FF]"
+              className="rounded-full bg-[var(--dl-surface-2)] px-3 py-1 text-xs font-semibold text-[var(--dl-ink)] hover:bg-[#e0f6ec] hover:text-[#0e9f6e]"
             >
-              + Add
+              + Workout
             </button>
           </div>
           {workouts.length === 0 ? (
-            <div className="pk-card p-6 text-center text-xs pk-text-muted">No workouts scheduled.</div>
+            <div className="pk-card p-6 text-center text-xs pk-text-muted">No workouts scheduled yet.</div>
           ) : (
-            <div className="space-y-2">
-              {workouts.map((item) => (
-                <ItemCard
-                  key={item.id}
-                  item={item}
-                  isOverdue={new Date(item.dueAt).getTime() < Date.now()}
-                  onDone={onDone}
-                  onSnooze={onSnooze}
-                  onDelete={onDelete}
-                />
+            <div className="space-y-2.5">
+              {workouts.map((w) => (
+                <ItemCard key={w.id} item={w} compact onDone={onDone} onSnooze={onSnooze} onDelete={onDelete} />
               ))}
             </div>
           )}
         </section>
 
-        <section className="space-y-2.5">
-          <div className="flex items-center justify-between px-1">
-            <h2 className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] pk-text-muted">
-              <Pill className="h-3.5 w-3.5" />
-              Medicines · {medicines.length}
+        <section className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="font-serif-display flex items-center gap-2 text-xl">
+              <Pill className="h-4 w-4 text-[#e5486a]" />
+              Medicines
             </h2>
             <button
               type="button"
               onClick={() => onQuickAdd('medicine')}
-              className="text-xs font-semibold text-[#007AFF] dark:text-[#0A84FF]"
+              className="rounded-full bg-[var(--dl-surface-2)] px-3 py-1 text-xs font-semibold text-[var(--dl-ink)] hover:bg-[#ffe8ee] hover:text-[#e5486a]"
             >
-              + Add
+              + Medicine
             </button>
           </div>
           {medicines.length === 0 ? (
-            <div className="pk-card p-6 text-center text-xs pk-text-muted">
-              No medicines added yet. Keep your iPhone Clock alarm for critical doses.
-            </div>
+            <div className="pk-card p-6 text-center text-xs pk-text-muted">No medicines added yet.</div>
           ) : (
-            <div className="space-y-2">
-              {medicines.map((item) => (
-                <ItemCard
-                  key={item.id}
-                  item={item}
-                  isOverdue={new Date(item.dueAt).getTime() < Date.now()}
-                  onDone={onDone}
-                  onSnooze={onSnooze}
-                  onDelete={onDelete}
-                />
+            <div className="space-y-2.5">
+              {medicines.map((m) => (
+                <ItemCard key={m.id} item={m} compact onDone={onDone} onSnooze={onSnooze} onDelete={onDelete} />
               ))}
             </div>
           )}
