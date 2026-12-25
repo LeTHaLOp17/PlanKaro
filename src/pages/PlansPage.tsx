@@ -338,33 +338,22 @@ export function PlansPage({
             />
           ))}
 
-          {/* Glowing rising sun + halo rings */}
+          {/* Glowing rising sun + halo rings (locked cleanly to cx=620, cy=196) */}
           <motion.circle
             cx="620"
             cy="196"
-            r="96"
             fill="#fef08a"
-            animate={{ scale: [1, 1.12, 1], opacity: [0.12, 0.24, 0.12] }}
+            animate={{ r: [92, 108, 92], opacity: [0.12, 0.24, 0.12] }}
             transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
-            style={{ transformOrigin: '620px 196px' }}
           />
           <motion.circle
             cx="620"
             cy="196"
-            r="58"
             fill="#fef08a"
-            animate={{ scale: [1, 1.1, 1], opacity: [0.22, 0.35, 0.22] }}
+            animate={{ r: [56, 66, 56], opacity: [0.22, 0.35, 0.22] }}
             transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
-            style={{ transformOrigin: '620px 196px' }}
           />
-          <motion.circle
-            cx="620"
-            cy="196"
-            r="30"
-            fill="#fde047"
-            animate={{ y: [0, -5, 0] }}
-            transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-          />
+          <circle cx="620" cy="196" r="30" fill="#fde047" />
 
           {/* Drifting clouds */}
           <motion.g
@@ -433,15 +422,17 @@ export function PlansPage({
           <polygon points="940,224 1005,126 1070,224" fill="#334155" opacity="0.78" />
           <polygon points="1005,126 986,154 1005,160 1024,154" fill="#fff" />
 
-          {/* Waving summit flag */}
-          <motion.g
-            animate={{ rotate: [-4, 5, -4] }}
-            transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
-            style={{ transformOrigin: '890px 84px' }}
-          >
-            <line x1="890" y1="84" x2="890" y2="54" stroke="#fff" strokeWidth="2.2" />
-            <polygon points="890,54 918,62 890,70" fill="#facc15" />
-          </motion.g>
+          {/* Anchored summit flag (local coords + CSS transformBox on cloth only) */}
+          <g transform="translate(890, 84)">
+            <line x1="0" y1="0" x2="0" y2="-30" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" />
+            <motion.polygon
+              points="0,-30 28,-22 0,-14"
+              fill="#facc15"
+              animate={{ scaleX: [1, 0.86, 1] }}
+              transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+              style={{ transformBox: 'fill-box', transformOrigin: 'left center' }}
+            />
+          </g>
 
           {/* Green rolling ridges & winding trail */}
           <path d="M0,208 Q280,180 560,210 T1100,196 L1100,300 L0,300 Z" fill="#86efac" opacity="0.72" />
@@ -457,19 +448,21 @@ export function PlansPage({
             <rect x="333" y="222" width="5" height="5" fill="#fde047" />
           </g>
 
-          {/* Swaying pine trees */}
+          {/* Anchored pine trees sitting firmly on the green ridge */}
           {[70, 145, 225, 285, 415, 470, 685, 755, 835, 925, 1020].map((tx, i) => {
             const base = i % 2 === 0 ? 248 : 254;
             const h = i % 3 === 0 ? 28 : 22;
             return (
-              <motion.polygon
-                key={tx}
-                points={`${tx},${base - h} ${tx - 8},${base} ${tx + 8},${base}`}
-                fill={i % 2 === 0 ? '#065f46' : '#047857'}
-                animate={{ rotate: [-2.5, 2.5, -2.5] }}
-                transition={{ duration: 3.4 + (i % 3) * 0.6, repeat: Infinity, ease: 'easeInOut' }}
-                style={{ transformOrigin: `${tx}px ${base}px` }}
-              />
+              <g key={tx} transform={`translate(${tx}, ${base})`}>
+                <rect x="-1.5" y="-4" width="3" height="6" fill="#78350f" />
+                <motion.polygon
+                  points={`0,${-h} -9,-2 9,-2`}
+                  fill={i % 2 === 0 ? '#065f46' : '#047857'}
+                  animate={{ scaleY: [1, 1.04, 1] }}
+                  transition={{ duration: 3.4 + (i % 3) * 0.6, repeat: Infinity, ease: 'easeInOut' }}
+                  style={{ transformBox: 'fill-box', transformOrigin: 'center bottom' }}
+                />
+              </g>
             );
           })}
         </svg>
@@ -625,28 +618,32 @@ export function PlansPage({
                       {/* Head */}
                       <circle cx={hx} cy={hy - 26} r="4.5" fill="#f1c27d" />
                       <path d={`M${hx - 4.5},${hy - 27} Q${hx},${hy - 32} ${hx + 4.5},${hy - 27}`} fill="#1e293b" />
-                      {/* Little waving pennant flag */}
-                      <motion.g
-                        animate={{ rotate: [-6, 8, -6] }}
-                        transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-                        style={{ transformOrigin: `${hx + 6}px ${hy - 14}px` }}
-                      >
-                        <line x1={hx + 6} y1={hy - 14} x2={hx + 11} y2={hy - 31} stroke="#0e1530" strokeWidth="1.8" />
-                        <polygon points={`${hx + 11},${hy - 31} ${hx + 25},${hy - 26} ${hx + 11},${hy - 21}`} fill="#7c5cff" />
-                      </motion.g>
+                      {/* Little waving pennant flag anchored to hiker hand */}
+                      <g transform={`translate(${hx + 6}, ${hy - 14})`}>
+                        <line x1="0" y1="0" x2="4" y2="-18" stroke="#0e1530" strokeWidth="1.8" strokeLinecap="round" />
+                        <motion.polygon
+                          points="4,-18 18,-13 4,-8"
+                          fill="#7c5cff"
+                          animate={{ scaleX: [1, 0.82, 1] }}
+                          transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+                          style={{ transformBox: 'fill-box', transformOrigin: 'left center' }}
+                        />
+                      </g>
                     </motion.g>
                   );
                 })()}
 
-                {/* 2027 peak flag */}
-                <motion.g
-                  animate={{ rotate: [-3, 4, -3] }}
-                  transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
-                  style={{ transformOrigin: '475px 36px' }}
-                >
-                  <line x1="475" y1="36" x2="475" y2="10" stroke="#0e1530" strokeWidth="2.5" />
-                  <polygon points="475,10 500,18 475,26" fill="#ffc53d" />
-                </motion.g>
+                {/* 2027 peak flag anchored firmly to the snowy summit */}
+                <g transform="translate(475, 36)">
+                  <line x1="0" y1="0" x2="0" y2="-26" stroke="#0e1530" strokeWidth="2.5" strokeLinecap="round" />
+                  <motion.polygon
+                    points="0,-26 26,-18 0,-10"
+                    fill="#ffc53d"
+                    animate={{ scaleX: [1, 0.85, 1] }}
+                    transition={{ duration: 2.3, repeat: Infinity, ease: 'easeInOut' }}
+                    style={{ transformBox: 'fill-box', transformOrigin: 'left center' }}
+                  />
+                </g>
                 <text x="442" y="24" fontSize="11" fontWeight="700" fill="#0e1530">
                   2027
                 </text>

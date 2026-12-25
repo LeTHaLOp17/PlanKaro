@@ -130,15 +130,13 @@ export function PageHeroBanner({
         </defs>
         <rect width="1000" height="260" fill={`url(#${gradId})`} />
 
-        {/* Pulsing glowing sun/moon */}
+        {/* Pulsing glowing sun/moon locked cleanly to center */}
         <motion.circle
           cx="840"
           cy="72"
-          r="54"
           fill={t.orb}
-          animate={{ scale: [1, 1.16, 1], opacity: [0.2, 0.34, 0.2] }}
+          animate={{ r: [52, 64, 52], opacity: [0.2, 0.34, 0.2] }}
           transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-          style={{ transformOrigin: '840px 72px' }}
         />
         <motion.circle
           cx="840"
@@ -177,15 +175,17 @@ export function PageHeroBanner({
           <>
             <path d="M0,260 L200,120 L380,220 L590,85 L810,210 L1000,130 L1000,260 Z" fill={t.h1} />
             <path d="M0,260 L260,165 L490,235 L720,125 L1000,200 L1000,260 Z" fill={t.h2} />
-            {/* Waving peak flag */}
-            <motion.g
-              animate={{ rotate: [-3, 4, -3] }}
-              transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
-              style={{ transformOrigin: '588px 85px' }}
-            >
-              <line x1="588" y1="85" x2="588" y2="50" stroke="#fff" strokeWidth="2.5" />
-              <path d="M588,50 L622,60 L588,70 Z" fill="#facc15" />
-            </motion.g>
+            {/* Anchored waving peak flag */}
+            <g transform="translate(588, 85)">
+              <line x1="0" y1="0" x2="0" y2="-35" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" />
+              <motion.path
+                d="M0,-35 L34,-25 L0,-15 Z"
+                fill="#facc15"
+                animate={{ scaleX: [1, 0.85, 1] }}
+                transition={{ duration: 2.3, repeat: Infinity, ease: 'easeInOut' }}
+                style={{ transformBox: 'fill-box', transformOrigin: 'left center' }}
+              />
+            </g>
             <path d="M0,235 Q300,205 600,230 T1000,215 L1000,260 L0,260 Z" fill={t.h3} />
           </>
         ) : theme === 'trips' ? (
