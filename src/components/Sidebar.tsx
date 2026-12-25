@@ -52,8 +52,6 @@ export function Sidebar({
     { key: 'family', label: 'Family & Festivals', icon: Users },
     { key: 'journal', label: 'Streaks', icon: Flame },
     { key: 'heatmap', label: 'Journal', icon: BookHeart },
-    { key: 'inbox', label: 'Reels & Inbox', icon: Inbox, badge: inboxCount },
-    { key: 'reminders', label: 'Telegram Alerts', icon: BellRing },
   ];
 
   return (
@@ -102,29 +100,53 @@ export function Sidebar({
           </nav>
         </div>
 
-        <div className="flex flex-col items-center gap-2">
+        <div className="flex flex-col items-center gap-1.5">
+          {/* Quick-open Right Drawers: Inbox, Reminders & Settings */}
+          <button
+            type="button"
+            onClick={() => onChange('inbox')}
+            title="Reels & Inbox (Drawer)"
+            aria-label="Reels & Inbox"
+            className="group relative flex h-9 w-9 items-center justify-center rounded-xl text-[#8a91ab] transition-colors hover:bg-[#f7f8fc] hover:text-[#ec4899] dark:hover:bg-white/[0.06]"
+          >
+            <Inbox className="h-[17px] w-[17px]" />
+            {inboxCount > 0 && (
+              <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#ec4899]" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onChange('reminders')}
+            title="Telegram Alerts (Drawer)"
+            aria-label="Telegram Alerts"
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-[#8a91ab] transition-colors hover:bg-[#f7f8fc] hover:text-[#0ea5e9] dark:hover:bg-white/[0.06]"
+          >
+            <BellRing className="h-[17px] w-[17px]" />
+          </button>
+
           <button
             type="button"
             onClick={onToggleDark}
             title={isDark ? 'Light mode' : 'Dark mode'}
             aria-label="Toggle theme"
-            className="flex h-10 w-10 items-center justify-center rounded-2xl text-[#8a91ab] transition-colors hover:bg-[#f7f8fc] hover:text-[#3451e8] dark:hover:bg-white/[0.06]"
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-[#8a91ab] transition-colors hover:bg-[#f7f8fc] hover:text-[#3451e8] dark:hover:bg-white/[0.06]"
           >
-            {isDark ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
+            {isDark ? <Sun className="h-[17px] w-[17px]" /> : <Moon className="h-[17px] w-[17px]" />}
           </button>
 
           <button
             type="button"
             onClick={() => onChange('settings')}
-            title="Settings"
+            title="Settings (Drawer)"
             aria-label="Settings"
-            className={`flex h-10 w-10 items-center justify-center rounded-2xl transition-colors ${
+            className={`flex h-9 w-9 items-center justify-center rounded-xl transition-colors ${
               active === 'settings'
                 ? 'bg-[#e8ecff] text-[#3451e8]'
                 : 'text-[#8a91ab] hover:bg-[#f7f8fc] hover:text-[#3451e8] dark:hover:bg-white/[0.06]'
             }`}
           >
-            <Settings className="h-[18px] w-[18px]" />
+            <Settings className="h-[17px] w-[17px]" />
           </button>
 
           {/* Mini circular daily score ring */}
