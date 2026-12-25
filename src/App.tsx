@@ -58,6 +58,7 @@ const VALID_TABS: TabKey[] = [
   'journal',
   'heatmap',
   'inbox',
+  'reminders',
   'settings',
 ];
 const STAGE_ORDER: LinkedInStage[] = ['idea', 'draft', 'scheduled', 'posted'];
