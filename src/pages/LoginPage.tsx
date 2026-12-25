@@ -1,17 +1,24 @@
 import { useState } from 'react';
-import { ArrowRight, Clock, Lock, Mail, ShieldCheck, User } from 'lucide-react';
+import { ArrowRight, Clock, KeyRound, Lock, Mail, ShieldCheck, User } from 'lucide-react';
 import DayScene from '../components/planner/DayScene';
-import { isSupabaseConfigured, signInWithEmail, signUpWithEmail } from '../lib/supabase';
+import {
+  isSupabaseConfigured,
+  signInWithEmail,
+  signUpWithEmail,
+  verifyEmailOtp,
+} from '../lib/supabase';
 
 interface LoginPageProps {
-  onSignIn: (name: string, email: string) => void;
+  onSignIn: (name: string, email: string, displayName?: string) => void;
 }
 
 export function LoginPage({ onSignIn }: LoginPageProps) {
   const [name, setName] = useState('');
+  const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [mode, setMode] = useState<'login' | 'signup'>('login');
+  const [otpCode, setOtpCode] = useState('');
+  const [mode, setMode] = useState<'login' | 'signup' | 'verify'>('login');
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [infoMsg, setInfoMsg] = useState('');
@@ -27,7 +34,27 @@ export function LoginPage({ onSignIn }: LoginPageProps) {
       onSignIn(
         name.trim() || cleanEmail.split('@')[0] || 'Friend',
         cleanEmail || 'local@plankaro.app',
+        displayName.trim() || name.trim() || cleanEmail.split('@')[0] || 'Friend',
       );
+      return;
+    }
+
+    if (mode === 'verify') {
+      if (otpCode.trim().length < 6) {
+        setErrorMsg('Please enter the 6-digit verification code sent to your email.');
+        return;
+      }
+      setBusy(true);
+      try {
+        const res = await verifyEmailOtp(cleanEmail, otpCode);
+        if (!res.ok) {
+          setErrorMsg(res.error ?? 'Invalid or expired code. Please check your inbox.');
+          return;
+        }
+        onSignIn(res.name ?? 'Friend', res.email ?? cleanEmail, res.displayName);
+      } finally {
+        setBusy(false);
+      }
       return;
     }
 
@@ -40,18 +67,20 @@ export function LoginPage({ onSignIn }: LoginPageProps) {
     try {
       const res =
         mode === 'signup'
-          ? await signUpWithEmail(cleanEmail, password, name)
+          ? await signUpWithEmail(cleanEmail, password, name, displayName)
           : await signInWithEmail(cleanEmail, password);
       if (!res.ok) {
         setErrorMsg(res.error ?? 'Authentication failed. Please try again.');
         return;
       }
       if ('needsConfirm' in res && res.needsConfirm) {
-        setInfoMsg('Check your email to confirm your account, then sign in.');
-        setMode('login');
+        setInfoMsg(
+          `We sent a verification code to ${cleanEmail}. Enter the 6-digit code below (or click the link in your email) to verify your account.`,
+        );
+        setMode('verify');
         return;
       }
-      onSignIn(res.name ?? 'Friend', res.email ?? cleanEmail);
+      onSignIn(res.name ?? 'Friend', res.email ?? cleanEmail, res.displayName);
     } finally {
       setBusy(false);
     }
@@ -98,7 +127,11 @@ export function LoginPage({ onSignIn }: LoginPageProps) {
           </div>
 
           <h1 className="font-serif-display text-[38px] leading-none">
-            {mode === 'login' ? 'Welcome back.' : 'Create your space.'}
+            {mode === 'verify'
+              ? 'Verify your email.'
+              : mode === 'login'
+                ? 'Welcome back.'
+                : 'Create your space.'}
           </h1>
           <p className="mt-2 flex items-center gap-1.5 text-sm pk-text-muted">
             <ShieldCheck className="h-4 w-4 shrink-0 text-[#0e9f6e]" />
@@ -119,56 +152,99 @@ export function LoginPage({ onSignIn }: LoginPageProps) {
           )}
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-3.5">
-            {mode === 'signup' && (
+            {mode === 'verify' ? (
               <label className="block">
-                <span className="dl-eyebrow">Your name</span>
+                <span className="dl-eyebrow">6-digit email verification code</span>
                 <span className="relative mt-1.5 block">
-                  <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8a91ab]" />
+                  <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8a91ab]" />
                   <input
                     type="text"
-                    placeholder="e.g. Ayush"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="h-11 w-full rounded-xl border border-[#e4e7f1] bg-[#f7f8fc] pl-10 pr-4 text-sm outline-none focus:border-[#3451e8] dark:border-white/10 dark:bg-white/[0.05]"
+                    inputMode="numeric"
+                    maxLength={8}
+                    placeholder="123456"
+                    value={otpCode}
+                    onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
+                    className="h-12 w-full rounded-xl border border-[#e4e7f1] bg-[#f7f8fc] pl-10 pr-4 text-center text-lg font-bold tracking-[0.35em] outline-none focus:border-[#3451e8] dark:border-white/10 dark:bg-white/[0.05]"
                   />
                 </span>
               </label>
+            ) : (
+              <>
+                {mode === 'signup' && (
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <label className="block">
+                      <span className="dl-eyebrow">Full name</span>
+                      <span className="relative mt-1.5 block">
+                        <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8a91ab]" />
+                        <input
+                          type="text"
+                          required
+                          placeholder="e.g. Ayush Kumar"
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                          className="h-11 w-full rounded-xl border border-[#e4e7f1] bg-[#f7f8fc] pl-10 pr-3 text-sm outline-none focus:border-[#3451e8] dark:border-white/10 dark:bg-white/[0.05]"
+                        />
+                      </span>
+                    </label>
+                    <label className="block">
+                      <span className="dl-eyebrow">Display name</span>
+                      <span className="relative mt-1.5 block">
+                        <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8a91ab]" />
+                        <input
+                          type="text"
+                          required
+                          placeholder="Shown on app & cards"
+                          value={displayName}
+                          onChange={(e) => setDisplayName(e.target.value)}
+                          className="h-11 w-full rounded-xl border border-[#e4e7f1] bg-[#f7f8fc] pl-10 pr-3 text-sm outline-none focus:border-[#3451e8] dark:border-white/10 dark:bg-white/[0.05]"
+                        />
+                      </span>
+                    </label>
+                  </div>
+                )}
+
+                <label className="block">
+                  <span className="dl-eyebrow">Email</span>
+                  <span className="relative mt-1.5 block">
+                    <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8a91ab]" />
+                    <input
+                      type="email"
+                      placeholder="you@example.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="h-11 w-full rounded-xl border border-[#e4e7f1] bg-[#f7f8fc] pl-10 pr-4 text-sm outline-none focus:border-[#3451e8] dark:border-white/10 dark:bg-white/[0.05]"
+                    />
+                  </span>
+                </label>
+
+                <label className="block">
+                  <span className="dl-eyebrow">Password</span>
+                  <span className="relative mt-1.5 block">
+                    <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8a91ab]" />
+                    <input
+                      type="password"
+                      placeholder="••••••••"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="h-11 w-full rounded-xl border border-[#e4e7f1] bg-[#f7f8fc] pl-10 pr-4 text-sm outline-none focus:border-[#3451e8] dark:border-white/10 dark:bg-white/[0.05]"
+                    />
+                  </span>
+                </label>
+              </>
             )}
-
-            <label className="block">
-              <span className="dl-eyebrow">Email</span>
-              <span className="relative mt-1.5 block">
-                <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8a91ab]" />
-                <input
-                  type="email"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="h-11 w-full rounded-xl border border-[#e4e7f1] bg-[#f7f8fc] pl-10 pr-4 text-sm outline-none focus:border-[#3451e8] dark:border-white/10 dark:bg-white/[0.05]"
-                />
-              </span>
-            </label>
-
-            <label className="block">
-              <span className="dl-eyebrow">Password</span>
-              <span className="relative mt-1.5 block">
-                <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8a91ab]" />
-                <input
-                  type="password"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="h-11 w-full rounded-xl border border-[#e4e7f1] bg-[#f7f8fc] pl-10 pr-4 text-sm outline-none focus:border-[#3451e8] dark:border-white/10 dark:bg-white/[0.05]"
-                />
-              </span>
-            </label>
 
             <button
               type="submit"
               disabled={busy}
               className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#3451e8] text-sm font-semibold text-white shadow-md shadow-[#3451e8]/25 transition-colors hover:bg-[#2238c2] disabled:opacity-60"
             >
-              {busy ? 'Working...' : mode === 'login' ? 'Sign in' : 'Create account'}
+              {busy
+                ? 'Working...'
+                : mode === 'verify'
+                  ? 'Verify & continue'
+                  : mode === 'login'
+                    ? 'Sign in'
+                    : 'Create account'}
               <ArrowRight className="h-4 w-4" />
             </button>
           </form>

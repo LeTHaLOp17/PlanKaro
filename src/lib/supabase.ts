@@ -67,30 +67,66 @@ export async function signUpWithEmail(
   email: string,
   password: string,
   name: string,
-): Promise<{ ok: boolean; email?: string; name?: string; needsConfirm?: boolean; error?: string }> {
+  displayName?: string,
+): Promise<{
+  ok: boolean;
+  email?: string;
+  name?: string;
+  displayName?: string;
+  needsConfirm?: boolean;
+  error?: string;
+}> {
   const client = getSupabaseClient();
-  if (!client) return { ok: false, error: 'Supabase is not configured yet. Add keys in Settings or .env.local.' };
+  if (!client) return { ok: false, error: 'Supabase is not configured yet. Add keys in .env.local.' };
+
+  const fullName = name.trim() || email.split('@')[0];
+  const shownName = (displayName ?? '').trim() || fullName.split(' ')[0];
 
   const { data, error } = await client.auth.signUp({
     email: email.trim(),
     password,
-    options: { data: { full_name: name.trim() || email.split('@')[0] } },
+    options: { data: { full_name: fullName, display_name: shownName } },
   });
   if (error) return { ok: false, error: error.message };
   return {
     ok: true,
     email: data.user?.email ?? email.trim(),
-    name: name.trim() || email.split('@')[0],
+    name: fullName,
+    displayName: shownName,
     needsConfirm: Boolean(data.user && !data.session),
+  };
+}
+
+export async function verifyEmailOtp(
+  email: string,
+  token: string,
+): Promise<{ ok: boolean; email?: string; name?: string; displayName?: string; error?: string }> {
+  const client = getSupabaseClient();
+  if (!client) return { ok: false, error: 'Supabase is not configured yet.' };
+
+  const { data, error } = await client.auth.verifyOtp({
+    email: email.trim(),
+    token: token.trim(),
+    type: 'signup',
+  });
+  if (error) return { ok: false, error: error.message };
+  const metaName = (data.user?.user_metadata?.full_name as string | undefined)?.trim();
+  const metaDisplay = (data.user?.user_metadata?.display_name as string | undefined)?.trim();
+  const fallback = email.split('@')[0] || 'Friend';
+  return {
+    ok: true,
+    email: data.user?.email ?? email.trim(),
+    name: metaName || fallback,
+    displayName: metaDisplay || metaName?.split(' ')[0] || fallback,
   };
 }
 
 export async function signInWithEmail(
   email: string,
   password: string,
-): Promise<{ ok: boolean; email?: string; name?: string; error?: string }> {
+): Promise<{ ok: boolean; email?: string; name?: string; displayName?: string; error?: string }> {
   const client = getSupabaseClient();
-  if (!client) return { ok: false, error: 'Supabase is not configured yet. Add keys in Settings or .env.local.' };
+  if (!client) return { ok: false, error: 'Supabase is not configured yet. Add keys in .env.local.' };
 
   const { data, error } = await client.auth.signInWithPassword({
     email: email.trim(),
@@ -98,10 +134,13 @@ export async function signInWithEmail(
   });
   if (error) return { ok: false, error: error.message };
   const metaName = (data.user?.user_metadata?.full_name as string | undefined)?.trim();
+  const metaDisplay = (data.user?.user_metadata?.display_name as string | undefined)?.trim();
+  const fallback = email.split('@')[0] || 'Friend';
   return {
     ok: true,
     email: data.user?.email ?? email.trim(),
-    name: metaName || email.split('@')[0] || 'Friend',
+    name: metaName || fallback,
+    displayName: metaDisplay || metaName?.split(' ')[0] || fallback,
   };
 }
 

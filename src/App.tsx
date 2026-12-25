@@ -755,8 +755,11 @@ export default function App() {
     }));
   };
 
-  const handleSignIn = (name: string, email: string) => {
-    setData((prev) => ({ ...prev, auth: { signedIn: true, name, email } }));
+  const handleSignIn = (name: string, email: string, displayName?: string) => {
+    setData((prev) => ({
+      ...prev,
+      auth: { signedIn: true, name, displayName: displayName || name, email },
+    }));
   };
 
   // Inbox captures

@@ -20,6 +20,28 @@ export interface ShareCardPayload {
   footer?: string;
 }
 
+function getUserDisplayName(): string {
+  try {
+    const raw = localStorage.getItem('plankaro_data_v1');
+    if (raw) {
+      const parsed = JSON.parse(raw) as { auth?: { displayName?: string; name?: string } };
+      const picked = parsed.auth?.displayName?.trim() || parsed.auth?.name?.trim();
+      if (picked) return picked;
+    }
+  } catch {
+    // ignore
+  }
+  return '';
+}
+
+function getFooterText(payload: ShareCardPayload): string {
+  if (payload.footer) return payload.footer;
+  const userName = getUserDisplayName();
+  if (payload.kind === 'birthday') return userName ? `Sent with love from ${userName} 🎂` : 'Sent with love 🎂';
+  if (payload.kind === 'split') return userName ? `From ${userName} ✨` : 'Friendly reminder ✨';
+  return userName ? `Reminder from ${userName}` : 'Friendly reminder';
+}
+
 const CARD_THEME: Record<
   ShareCardPayload['kind'],
   { bgA: string; bgB: string; bgC: string; accent: string; chipBg: string; label: string; emoji: string }
@@ -168,7 +190,7 @@ async function renderShareCardBlob(payload: ShareCardPayload): Promise<Blob | nu
     // Footer
     ctx.fillStyle = '#94a3b8';
     ctx.font = 'bold 24px system-ui, sans-serif';
-    ctx.fillText(payload.footer ?? 'Sent with love · PlanKaro', 540, 900);
+    ctx.fillText(getFooterText(payload), 540, 900);
   } else if (payload.kind === 'split') {
     // Sleek Modern Fintech Split Receipt Card
     ctx.fillStyle = 'rgba(255,255,255,0.08)';
@@ -247,7 +269,7 @@ async function renderShareCardBlob(payload: ShareCardPayload): Promise<Blob | nu
     ctx.fill();
     ctx.fillStyle = '#047857';
     ctx.font = 'bold 26px system-ui, sans-serif';
-    ctx.fillText(payload.footer ?? 'Tracked cleanly in PlanKaro ✨', 540, 876);
+    ctx.fillText(getFooterText(payload), 540, 876);
   } else {
     // Sleek Reminder Ticket
     ctx.fillStyle = 'rgba(255,255,255,0.96)';
@@ -278,7 +300,7 @@ async function renderShareCardBlob(payload: ShareCardPayload): Promise<Blob | nu
 
     ctx.fillStyle = '#94a3b8';
     ctx.font = 'bold 24px system-ui, sans-serif';
-    ctx.fillText(payload.footer ?? 'PlanKaro Auto-Reminder ✨', 540, 852);
+    ctx.fillText(getFooterText(payload), 540, 852);
   }
 
   return new Promise((resolve) => canvas.toBlob(resolve, 'image/png', 1));
@@ -424,7 +446,7 @@ export function ShareCardModal({
                     {payload.message}
                   </p>
                   <p className="mt-4 text-[10.5px] font-bold text-[#94a3b8]">
-                    {payload.footer ?? 'Sent with love · PlanKaro'}
+                    {getFooterText(payload)}
                   </p>
                 </div>
               </div>
@@ -456,7 +478,7 @@ export function ShareCardModal({
                     No rush — send whenever you get a chance 😊
                   </p>
                   <div className="mt-4 rounded-full bg-[#ecfdf5] px-4 py-1.5 text-[10.5px] font-extrabold text-[#047857]">
-                    {payload.footer ?? 'Tracked cleanly in PlanKaro ✨'}
+                    {getFooterText(payload)}
                   </div>
                 </div>
               </div>
@@ -475,7 +497,7 @@ export function ShareCardModal({
                 </h3>
                 <p className="mt-2 text-xs leading-relaxed text-[#475569]">{payload.message}</p>
                 <p className="mt-4 text-[10.5px] font-bold text-[#94a3b8]">
-                  {payload.footer ?? 'PlanKaro Auto-Reminder ✨'}
+                  {getFooterText(payload)}
                 </p>
               </div>
             )}

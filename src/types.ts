@@ -212,6 +212,7 @@ export interface ApplicationEntry {
 export interface AuthState {
   signedIn: boolean;
   name: string;
+  displayName?: string;
   email: string;
 }
 

@@ -121,8 +121,13 @@ export function TodayPage({
   }, [focusRunning]);
 
   const hour = clock.getHours();
+  const displayName = data.auth.displayName?.trim() || data.auth.name?.trim();
   const greeting =
-    hour < 12 ? 'Good morning,' : hour < 17 ? 'Good afternoon,' : 'Good evening,';
+    hour < 12
+      ? `Good morning${displayName ? `, ${displayName}` : ''},`
+      : hour < 17
+        ? `Good afternoon${displayName ? `, ${displayName}` : ''},`
+        : `Good evening${displayName ? `, ${displayName}` : ''},`;
   const liveDate = clock.toLocaleDateString('en-IN', {
     weekday: 'short',
     day: 'numeric',
