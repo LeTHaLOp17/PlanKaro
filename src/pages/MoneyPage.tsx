@@ -374,7 +374,7 @@ export function MoneyPage({
         subtitle="Track today's spend, 3 savings accounts, shaking glass coin jars, and split bills via WhatsApp."
         milestones={[
           { label: 'Today', value: `₹${todaySpent.toLocaleString('en-IN')}`, pct: Math.min(100, (todaySpent / Math.max(1, money.monthlyBudgetInr / 30)) * 100) },
-          { label: 'Budget used', value: `${spentPct}%`, pct: spentPct },
+          { label: 'Spent so far', value: `${spentPct}%`, pct: spentPct },
           { label: 'Savings goal', value: `${savingsPct}%`, pct: savingsPct },
           { label: 'Accounts', value: `₹${(totalAccountsBalance / 1000).toFixed(1)}k`, pct: 100 },
         ]}
@@ -390,19 +390,19 @@ export function MoneyPage({
               }`}
             >
               {isOver || isTight ? <AlertCircle className="h-3.5 w-3.5" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
-              {isOver ? 'Over monthly budget' : isTight ? 'Approaching limit' : 'Safe to spend'}
+              {isOver ? 'Spent over budget' : isTight ? 'Almost at budget' : 'Left to spend'}
             </p>
             <p className="mt-2.5 font-serif-display text-[48px] leading-none tabular-nums text-[var(--dl-ink)] sm:text-[56px]">
               ₹{Math.abs(remaining).toLocaleString('en-IN')}
             </p>
             <p className="mt-1.5 text-sm pk-text-muted tabular-nums">
               {isOver
-                ? `Over your ₹${money.monthlyBudgetInr.toLocaleString('en-IN')} monthly cap.`
-                : `Left this month · Safe daily ₹${safePerDay.toLocaleString('en-IN')}/day (${daysLeft} days left)`}
+                ? `Over your ₹${money.monthlyBudgetInr.toLocaleString('en-IN')} monthly budget.`
+                : `Left this month · About ₹${safePerDay.toLocaleString('en-IN')}/day (${daysLeft} days left)`}
             </p>
             {monthReimbursed > 0 && (
               <p className="mt-1 text-xs font-semibold text-[#0e9f6e] tabular-nums">
-                Gross paid ₹{grossMonthSpent.toLocaleString('en-IN')} · Repaid ₹{monthReimbursed.toLocaleString('en-IN')} → Net ₹{monthSpent.toLocaleString('en-IN')}
+                You paid ₹{grossMonthSpent.toLocaleString('en-IN')} · Friends paid back ₹{monthReimbursed.toLocaleString('en-IN')} → Your real spend ₹{monthSpent.toLocaleString('en-IN')}
               </p>
             )}
             <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -431,7 +431,7 @@ export function MoneyPage({
                   }}
                   className="rounded-full border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--dl-ink-2)] hover:border-[#d48a00] hover:text-[#b87600]"
                 >
-                  Cap: ₹{money.monthlyBudgetInr.toLocaleString('en-IN')} · Edit
+                  Budget: ₹{money.monthlyBudgetInr.toLocaleString('en-IN')} · Edit
                 </button>
               )}
             </div>
@@ -603,13 +603,13 @@ export function MoneyPage({
             setCoinDropCount((c) => c + 1);
           }}
         >
-          <span className="text-[11px] font-semibold uppercase tracking-wider pk-text-muted">Add money / income:</span>
+          <span className="text-[11px] font-semibold uppercase tracking-wider pk-text-muted">Add money:</span>
           <input type="number" min="1" placeholder="Amount ₹" value={depositAmt} onChange={(e) => setDepositAmt(e.target.value)} className="h-9 w-28 rounded-full border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-xs font-semibold tabular-nums outline-none" />
           <select value={depositAccId} onChange={(e) => setDepositAccId(e.target.value)} className="h-9 rounded-full border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-xs font-semibold outline-none">
             {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
           </select>
           <button type="submit" className="inline-flex h-9 items-center gap-1 rounded-full bg-[#0e9f6e] px-4 text-xs font-semibold text-white hover:bg-[#0b855c]">
-            <Plus className="h-3.5 w-3.5" /> Deposit
+            <Plus className="h-3.5 w-3.5" /> Add money
           </button>
         </form>
       </section>
@@ -776,7 +776,7 @@ export function MoneyPage({
                     <p className="font-serif-display mt-1 text-[26px] leading-none tabular-nums">
                       ₹{perDay.toLocaleString('en-IN')}
                     </p>
-                    <p className="mt-0.5 text-[10.5px] pk-text-muted">on average</p>
+                    <p className="mt-0.5 text-[10.5px] pk-text-muted">per day</p>
                   </div>
                 </div>
               </>
