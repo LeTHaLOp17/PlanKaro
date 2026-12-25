@@ -1003,7 +1003,7 @@ export function TodayPage({
           />
         </div>
         <div className="min-w-0">
-          <HabitsBoardCard data={data} />
+          <HabitsBoardCard data={data} onNavigate={onNavigate} />
         </div>
       </section>
 

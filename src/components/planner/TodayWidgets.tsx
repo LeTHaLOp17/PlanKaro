@@ -530,93 +530,94 @@ export function NeedsAttentionCard({
   );
 }
 
-export function HabitsBoardCard({ data }: { data: PlanKaroData }) {
-  const [habits, setHabits] = useState(() => {
-    const waterDone = data.water.todayLiters >= data.water.dailyGoalL;
-    const stepsDone = data.fitness.todaySteps >= data.fitness.stepGoal;
-    const runDone = data.fitness.runs.length > 0;
-    const journalDone = data.journal.length > 0;
-    return [
-      { id: 'h1', name: 'Water 3L', streak: 12, color: '#1d8fe1', soft: '#e3f1ff', done: waterDone, week: [true, true, true, waterDone, false, false, false] },
-      { id: 'h2', name: 'Walk 10k', streak: 4, color: '#0e9f6e', soft: '#e0f6ec', done: stepsDone, week: [true, true, false, stepsDone, false, false, false] },
-      { id: 'h3', name: 'Run / Lift', streak: 3, color: '#3451e8', soft: '#e8ecff', done: runDone, week: [true, false, true, runDone, false, false, false] },
-      { id: 'h4', name: 'Study', streak: 2, color: '#7c5cff', soft: '#efeaff', done: false, week: [true, false, true, false, false, false, false] },
-      { id: 'h5', name: 'Journal', streak: 5, color: '#e5486a', soft: '#ffe8ee', done: journalDone, week: [true, true, true, journalDone, false, false, false] },
-      { id: 'h6', name: 'Sleep by 11', streak: 1, color: '#d48a00', soft: '#fff3d1', done: false, week: [false, true, false, false, false, false, false] },
-    ];
-  });
-
-  const toggleHabit = (id: string) => {
-    setHabits((prev) =>
-      prev.map((h) => {
-        if (h.id !== id) return h;
-        const nextDone = !h.done;
-        const nextWeek = [...h.week];
-        nextWeek[3] = nextDone;
-        return { ...h, done: nextDone, streak: nextDone ? h.streak + 1 : Math.max(0, h.streak - 1), week: nextWeek };
-      }),
-    );
-  };
-
-  const doneCount = habits.filter((h) => h.done).length;
+export function HabitsBoardCard({
+  data,
+  onNavigate,
+}: {
+  data: PlanKaroData;
+  onNavigate: (tab: TabKey) => void;
+}) {
+  const streaks = [
+    {
+      id: 'journal',
+      name: 'Journal check-in',
+      subtitle: 'Daily reflection streak',
+      tracker: data.journalStreak,
+      color: '#7c5cff',
+      soft: '#efeaff',
+    },
+    {
+      id: 'nosugar',
+      name: 'No Sugar',
+      subtitle: 'Clean eating streak',
+      tracker: data.noSugar,
+      color: '#e5486a',
+      soft: '#ffe8ee',
+    },
+  ];
+  const doneCount = streaks.filter((s) => s.tracker.doneToday).length;
 
   return (
-    <section className="dl-card h-full space-y-4 p-5 sm:p-6">
-      <div className="flex items-start justify-between">
+    <section className="dl-card flex h-full flex-col justify-between gap-4 p-5 sm:p-6">
+      <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-3">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#ffe8ee]">
             <FlameIcon size={20} active />
           </span>
           <div>
-            <h2 className="font-serif-display text-[24px] leading-none">Habits</h2>
+            <h2 className="font-serif-display text-[24px] leading-none">Streaks</h2>
             <p className="mt-1 text-xs pk-text-muted">
-              {doneCount} of {habits.length} done today · tap a habit to tick it
+              {doneCount} of 2 done today · synced live with Streaks
             </p>
           </div>
         </div>
-        <span className="font-serif-display text-2xl tabular-nums">
-          {doneCount}/{habits.length}
-        </span>
+        <button
+          type="button"
+          onClick={() => onNavigate('journal')}
+          className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-[#efeaff] px-3 text-[11px] font-bold text-[#7c5cff] transition hover:bg-[#e1d7ff]"
+        >
+          Open Streaks ↗
+        </button>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {habits.map((h) => (
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {streaks.map((s) => (
           <button
-            key={h.id}
+            key={s.id}
             type="button"
-            onClick={() => toggleHabit(h.id)}
-            style={h.done ? { backgroundColor: h.soft, borderColor: `${h.color}33` } : undefined}
-            className={`rounded-2xl border p-3.5 text-left transition-all hover:-translate-y-0.5 ${
-              h.done ? '' : 'border-[#e4e7f1] bg-[#f7f8fc]/70 dark:border-white/10 dark:bg-white/[0.04]'
+            onClick={() => onNavigate('journal')}
+            style={
+              s.tracker.doneToday
+                ? { backgroundColor: s.soft, borderColor: `${s.color}44` }
+                : undefined
+            }
+            className={`group rounded-2xl border p-4 text-left transition-all hover:-translate-y-0.5 hover:shadow-md ${
+              s.tracker.doneToday
+                ? ''
+                : 'border-[#e4e7f1] bg-[#f7f8fc]/70 dark:border-white/10 dark:bg-white/[0.04]'
             }`}
           >
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-2 text-[13.5px] font-semibold">
-                <span
-                  className="flex h-5 w-5 items-center justify-center rounded-[6px] border"
-                  style={
-                    h.done
-                      ? { backgroundColor: h.color, borderColor: h.color, color: '#fff' }
-                      : { borderColor: '#cfd5e6' }
-                  }
-                >
-                  {h.done && <Check className="h-3 w-3 stroke-[3]" />}
-                </span>
-                {h.name}
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex items-center gap-2 text-[14px] font-bold">
+                <FlameIcon size={18} active={s.tracker.streak > 0} />
+                {s.name}
               </span>
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold" style={{ color: h.color }}>
-                <FlameIcon size={15} active={h.streak > 0} />
-                {h.streak}d
+              <span
+                className="rounded-full px-2 py-0.5 text-[10.5px] font-extrabold tabular-nums text-white"
+                style={{ backgroundColor: s.color }}
+              >
+                {s.tracker.streak}d
               </span>
             </div>
+            <p className="mt-1 text-[11px] pk-text-muted">{s.subtitle}</p>
             <div className="mt-3 grid grid-cols-7 gap-1">
               {DAY_LETTERS.map((l, idx) => (
                 <span
                   key={idx}
                   className="flex h-5 items-center justify-center rounded-md text-[10px] font-bold"
                   style={
-                    h.week[idx]
-                      ? { backgroundColor: h.color, color: '#fff' }
+                    s.tracker.week[idx]
+                      ? { backgroundColor: s.color, color: '#fff' }
                       : { backgroundColor: 'rgba(138,145,171,0.14)', color: 'var(--dl-ink-3)' }
                   }
                 >
@@ -624,9 +625,21 @@ export function HabitsBoardCard({ data }: { data: PlanKaroData }) {
                 </span>
               ))}
             </div>
+            <p className="mt-2.5 text-[10.5px] font-bold" style={{ color: s.color }}>
+              {s.tracker.doneToday ? 'Done today ✓' : 'Tap to check in →'}
+            </p>
           </button>
         ))}
       </div>
+
+      <button
+        type="button"
+        onClick={() => onNavigate('journal')}
+        className="flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#7c5cff] to-[#e5486a] text-xs font-extrabold text-white shadow-sm transition hover:opacity-95"
+      >
+        <FlameIcon size={15} active />
+        View all streaks &amp; trophies →
+      </button>
     </section>
   );
 }
