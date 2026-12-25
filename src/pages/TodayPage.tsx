@@ -500,7 +500,7 @@ export function TodayPage({
                         : selectedMood === 'low'
                           ? 'Slow days count too. Pick one small win.'
                           : selectedMood === 'stressed'
-                            ? 'Easy does it. Protect your energy today.'
+                            ? 'Rough days happen. Keep the list to one thing.'
                             : 'One tap logs your mood in Journal.'}
                 </p>
               </div>
@@ -575,25 +575,14 @@ export function TodayPage({
             <div className="grid grid-cols-7 gap-2">
               {lastSevenDays.map((d) => {
                 const moodOrder: JournalMood[] = ['stressed', 'low', 'okay', 'good', 'great'];
-                const moodLabelMap: Record<JournalMood, string> = {
-                  stressed: 'Rough',
-                  low: 'Low',
-                  okay: 'Okay',
-                  good: 'Good',
-                  great: 'Great',
+                const moodFillMap: Record<JournalMood, { pct: number; color: string; label: string }> = {
+                  stressed: { pct: 20, color: '#e5486a', label: 'Rough' },
+                  low: { pct: 40, color: '#ff8a65', label: 'Low' },
+                  okay: { pct: 60, color: '#ffc53d', label: 'Okay' },
+                  good: { pct: 80, color: '#1d8fe1', label: 'Good' },
+                  great: { pct: 100, color: '#0e9f6e', label: 'Great' },
                 };
-                const moodColor =
-                  d.mood === 'great'
-                    ? '#0e9f6e'
-                    : d.mood === 'good'
-                      ? '#1d8fe1'
-                      : d.mood === 'okay'
-                        ? '#ffc53d'
-                        : d.mood === 'low'
-                          ? '#ff8a65'
-                          : d.mood === 'stressed'
-                            ? '#e5486a'
-                            : undefined;
+                const moodInfo = d.mood ? moodFillMap[d.mood] : null;
 
                 const handleCycleDayMood = () => {
                   const currentIdx = d.mood ? moodOrder.indexOf(d.mood) : -1;
@@ -611,17 +600,20 @@ export function TodayPage({
                     key={d.key}
                     type="button"
                     onClick={handleCycleDayMood}
-                    title={`${d.label} (${d.key}): ${d.mood ? moodLabelMap[d.mood] : 'Not logged'} — click to cycle mood`}
+                    title={`${d.label} (${d.key}): ${moodInfo ? `${moodInfo.label} (${moodInfo.pct}%)` : 'Not logged'} — click to cycle mood`}
                     className="group flex flex-col items-center gap-1.5"
                   >
-                    <motion.span
-                      whileHover={{ y: -2, scale: 1.03 }}
-                      whileTap={{ scale: 0.96 }}
-                      className={`h-[64px] w-full rounded-[14px] transition-colors sm:h-[70px] ${
-                        !moodColor ? 'bg-[#f4f6fc] group-hover:bg-[#e8ecf7] dark:bg-white/[0.06]' : ''
-                      }`}
-                      style={moodColor ? { backgroundColor: moodColor } : undefined}
-                    />
+                    <span className="relative flex h-[64px] w-full items-end overflow-hidden rounded-[14px] bg-[#f4f6fc] transition-colors group-hover:bg-[#eaedf7] sm:h-[72px] dark:bg-white/[0.06]">
+                      {moodInfo && (
+                        <motion.span
+                          initial={{ height: 0 }}
+                          animate={{ height: `${moodInfo.pct}%` }}
+                          transition={{ type: 'spring', stiffness: 280, damping: 24 }}
+                          className="w-full rounded-[12px]"
+                          style={{ backgroundColor: moodInfo.color }}
+                        />
+                      )}
+                    </span>
                     <span
                       className={`text-[11px] font-semibold ${
                         d.isToday ? 'text-[#3451e8]' : 'text-[var(--dl-ink-3)]'
@@ -935,27 +927,38 @@ export function TodayPage({
         </div>
       </section>
 
-      {/* 5. EXACT BELOW-THE-FOLD DAY PLANNER PRO STACK */}
-      <TodaysListCard
-        items={data.items}
-        onAddQuickTask={onAddQuickTask}
-        onUpdateItemNote={onUpdateItemNote}
-        onAddItemStep={onAddItemStep}
-        onToggleItemStep={onToggleItemStep}
-        onDone={onDone}
-        onDelete={onDelete}
-      />
+      {/* 5. TODAY'S LIST + FOCUS TIMER (SIDE-BY-SIDE) */}
+      <section className="grid items-stretch gap-4 lg:grid-cols-12">
+        <div className="min-w-0 lg:col-span-7">
+          <TodaysListCard
+            items={data.items}
+            onAddQuickTask={onAddQuickTask}
+            onUpdateItemNote={onUpdateItemNote}
+            onAddItemStep={onAddItemStep}
+            onToggleItemStep={onToggleItemStep}
+            onDone={onDone}
+            onDelete={onDelete}
+          />
+        </div>
+        <div className="min-w-0 lg:col-span-5">
+          <FocusTimerCard items={timelineItems} />
+        </div>
+      </section>
 
-      <FocusTimerCard items={timelineItems} />
-
-      <NeedsAttentionCard
-        data={data}
-        onNavigate={onNavigate}
-        onAddWater={onAddWater}
-        onToggleRegistration={onToggleRegistration}
-      />
-
-      <HabitsBoardCard data={data} />
+      {/* 6. NEEDS ATTENTION + HABITS (SIDE-BY-SIDE) */}
+      <section className="grid items-stretch gap-4 lg:grid-cols-2">
+        <div className="min-w-0">
+          <NeedsAttentionCard
+            data={data}
+            onNavigate={onNavigate}
+            onAddWater={onAddWater}
+            onToggleRegistration={onToggleRegistration}
+          />
+        </div>
+        <div className="min-w-0">
+          <HabitsBoardCard data={data} />
+        </div>
+      </section>
     </div>
   );
 }

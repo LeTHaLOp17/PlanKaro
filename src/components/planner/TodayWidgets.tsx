@@ -179,7 +179,7 @@ export function TodaysListCard({
   };
 
   return (
-    <section className="dl-card space-y-4 p-5 sm:p-6">
+    <section className="dl-card h-full space-y-4 p-5 sm:p-6">
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-3">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#efeaff] text-[#7c5cff]">
@@ -272,7 +272,7 @@ export function FocusTimerCard({ items }: { items: PlannerItem[] }) {
   const progress = 1 - secondsLeft / (mode * 60);
 
   return (
-    <section className="dl-card flex flex-col justify-between gap-4 p-5 sm:p-6">
+    <section className="dl-card flex h-full flex-col justify-between gap-4 p-5 sm:p-6">
       <div className="flex items-center gap-3">
         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#e0f6ec] text-[#0e9f6e]">
           <Timer className="h-4 w-4" />
@@ -480,7 +480,7 @@ export function NeedsAttentionCard({
   }
 
   return (
-    <section className="dl-card space-y-3 p-5 sm:p-6">
+    <section className="dl-card h-full space-y-3 p-5 sm:p-6">
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-3">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#ffe8ee] text-[#e5486a]">
@@ -561,7 +561,7 @@ export function HabitsBoardCard({ data }: { data: PlanKaroData }) {
   const doneCount = habits.filter((h) => h.done).length;
 
   return (
-    <section className="dl-card space-y-4 p-5 sm:p-6">
+    <section className="dl-card h-full space-y-4 p-5 sm:p-6">
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-3">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#ffe8ee]">
