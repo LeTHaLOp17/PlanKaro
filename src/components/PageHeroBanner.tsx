@@ -97,6 +97,7 @@ export function PageHeroBanner({
   subtitle,
   milestones = [],
   action,
+  tall = false,
 }: {
   theme: HeroTheme;
   eyebrow: string;
@@ -104,6 +105,7 @@ export function PageHeroBanner({
   subtitle: string;
   milestones?: HeroMilestoneChip[];
   action?: React.ReactNode;
+  tall?: boolean;
 }) {
   const t = THEMES[theme];
   const gradId = `pkHero-${theme}`;
@@ -114,7 +116,9 @@ export function PageHeroBanner({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
       whileHover={{ y: -2 }}
-      className="group relative flex min-h-[240px] flex-col justify-between overflow-hidden rounded-[26px] shadow-[0_20px_44px_-22px_rgba(14,21,48,0.45)] transition-shadow duration-300 hover:shadow-[0_26px_52px_-20px_rgba(52,81,232,0.42)] sm:min-h-[285px]"
+      className={`group relative flex flex-col justify-between overflow-hidden rounded-[26px] shadow-[0_20px_44px_-22px_rgba(14,21,48,0.45)] transition-shadow duration-300 hover:shadow-[0_26px_52px_-20px_rgba(52,81,232,0.42)] ${
+        tall ? 'min-h-[290px] sm:min-h-[330px]' : 'min-h-[240px] sm:min-h-[285px]'
+      }`}
     >
       <svg
         viewBox="0 0 1000 260"
@@ -247,6 +251,43 @@ export function PageHeroBanner({
               <line x1="715" y1="77" x2="713" y2="85" stroke="#fff" strokeWidth="1.5" opacity="0.8" />
               <rect x="706" y="85" width="8" height="6" rx="1.5" fill="#fde68a" />
             </motion.g>
+          </>
+        ) : theme === 'money' ? (
+          <>
+            <motion.path
+              d="M0,175 Q260,126 520,168 T1000,140 L1000,260 L0,260 Z"
+              fill={t.h1}
+              opacity="0.88"
+              animate={{ y: [0, -3, 0] }}
+              transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
+            />
+            <path d="M0,206 Q320,166 640,208 T1000,185 L1000,260 L0,260 Z" fill={t.h2} opacity="0.94" />
+            {/* Floating golden coins across the golden sky */}
+            {[
+              { x: 180, y: 128, r: 10, d: 3.4 },
+              { x: 460, y: 96, r: 12, d: 4.1 },
+              { x: 640, y: 138, r: 9, d: 3.8 },
+              { x: 750, y: 112, r: 11, d: 4.5 },
+            ].map((coin, i) => (
+              <motion.g
+                key={coin.x}
+                transform={`translate(${coin.x}, ${coin.y})`}
+                animate={{ y: [0, -14, 0] }}
+                transition={{ duration: coin.d, repeat: Infinity, ease: 'easeInOut', delay: i * 0.4 }}
+              >
+                <circle r={coin.r} fill="#fde047" stroke="#b45309" strokeWidth="1.6" />
+                <text
+                  y={coin.r * 0.36}
+                  textAnchor="middle"
+                  fontSize={coin.r * 1.1}
+                  fontWeight="800"
+                  fill="#92400e"
+                >
+                  ₹
+                </text>
+              </motion.g>
+            ))}
+            <path d="M0,234 Q360,210 700,238 T1000,222 L1000,260 L0,260 Z" fill={t.h3} />
           </>
         ) : theme === 'fitness' ? (
           <>

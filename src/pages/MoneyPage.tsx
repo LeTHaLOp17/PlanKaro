@@ -19,6 +19,7 @@ import {
   Building2,
   Check,
   CheckCircle2,
+  MessageCircle,
   PiggyBank,
   Plus,
   ShoppingBag,
@@ -142,6 +143,7 @@ export function MoneyPage({
   const [editingBudget, setEditingBudget] = useState(false);
   const [budgetDraft, setBudgetDraft] = useState(String(money.monthlyBudgetInr));
   const [coinDropCount, setCoinDropCount] = useState(0);
+  const [jarCoinBurst, setJarCoinBurst] = useState<Record<string, number>>({});
   const [piggyCustomAmt, setPiggyCustomAmt] = useState('250');
   const [goalCustomAmt, setGoalCustomAmt] = useState<Record<string, string>>({});
 
@@ -388,6 +390,9 @@ export function MoneyPage({
 
   const handleTopUpGoal = (id: string, delta: number) => {
     setCoinDropCount((c) => c + 1);
+    if (delta > 0) {
+      setJarCoinBurst((prev) => ({ ...prev, [id]: (prev[id] ?? 0) + 1 }));
+    }
     setGoals((prev) =>
       prev.map((g) =>
         g.id === id ? { ...g, saved: Math.max(0, Math.min(g.target, g.saved + delta)) } : g,
@@ -435,9 +440,10 @@ export function MoneyPage({
     <div className="animate-page-in space-y-6 pb-8">
       <PageHeroBanner
         theme="money"
+        tall
         eyebrow="Finance & Spending"
         title="Money & Goals"
-        subtitle="Track today's spend, last 6 months trends, and fill glass savings jars for your purchases."
+        subtitle="Track today's spend, last 6 months trends, drop coins into glass savings jars, and split bills via WhatsApp."
         milestones={[
           { label: 'Today', value: `₹${todaySpent.toLocaleString('en-IN')}`, pct: Math.min(100, (todaySpent / Math.max(1, money.monthlyBudgetInr / 30)) * 100) },
           { label: 'Budget used', value: `${spentPct}%`, pct: spentPct },
@@ -954,14 +960,16 @@ export function MoneyPage({
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {goals.map((g) => {
             const pct = Math.min(100, Math.round((g.saved / Math.max(1, g.target)) * 100));
+            const coinCount = Math.min(9, Math.max(0, Math.round((pct / 100) * 9)));
+            const burstTick = jarCoinBurst[g.id] ?? 0;
             return (
               <div
                 key={g.id}
-                className="group relative flex flex-col justify-between gap-4 rounded-2xl border border-[var(--dl-line)] bg-[var(--dl-surface-2)]/65 p-4 transition-all hover:border-[#cfd5e6]"
+                className="group relative flex flex-col justify-between gap-3 rounded-2xl border border-[var(--dl-line)] bg-gradient-to-b from-[var(--dl-surface)] to-[var(--dl-surface-2)] p-4 transition-all hover:border-[#cfd5e6]"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--dl-surface)] text-xl shadow-sm">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--dl-surface-2)] text-lg shadow-sm">
                       {g.emoji}
                     </span>
                     <div>
@@ -981,22 +989,94 @@ export function MoneyPage({
                   </button>
                 </div>
 
-                {/* Animated liquid-fill jar bar */}
-                <div className="relative h-14 overflow-hidden rounded-2xl border border-[var(--dl-line)] bg-[var(--dl-surface)]">
-                  <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: `${pct}%` }}
-                    transition={{ type: 'spring', stiffness: 160, damping: 22 }}
-                    className="absolute inset-y-0 left-0 opacity-85"
-                    style={{ background: `linear-gradient(90deg, ${g.color}bb, ${g.color})` }}
-                  />
-                  <div className="relative z-10 flex h-full items-center justify-between px-4 text-xs font-bold">
-                    <span className={pct > 45 ? 'text-white' : 'text-[var(--dl-ink)]'}>
-                      {pct}% saved
-                    </span>
-                    <span className={pct > 80 ? 'text-white' : 'text-[var(--dl-ink-2)]'}>
+                {/* Illustrated Glass Savings Jar with Falling Coin & Liquid Fill */}
+                <div className="relative flex flex-col items-center justify-center py-1">
+                  <AnimatePresence>
+                    {burstTick > 0 && (
+                      <motion.div
+                        key={burstTick}
+                        initial={{ y: -16, opacity: 1, scale: 1.05 }}
+                        animate={{ y: 54, opacity: 0, scale: 0.7 }}
+                        transition={{ duration: 0.62, ease: 'easeIn' }}
+                        className="pointer-events-none absolute top-0 z-20 flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#b87600] bg-[#fde047] text-[10px] font-extrabold text-[#92400e] shadow-sm"
+                      >
+                        ₹
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                  <svg viewBox="0 0 110 118" className="h-[118px] w-[110px] drop-shadow-sm">
+                    <defs>
+                      <clipPath id={`jarClip-${g.id}`}>
+                        <rect x="22" y="26" width="66" height="82" rx="18" />
+                      </clipPath>
+                    </defs>
+                    {/* Cork/gold lid */}
+                    <rect x="33" y="8" width="44" height="12" rx="4" fill="#d97706" />
+                    <rect x="38" y="18" width="34" height="10" rx="3" fill="#e2e8f0" />
+                    {/* Glass jar shell */}
+                    <rect
+                      x="22"
+                      y="26"
+                      width="66"
+                      height="82"
+                      rx="18"
+                      fill="rgba(255,255,255,0.85)"
+                      stroke="#cbd5e1"
+                      strokeWidth="2.5"
+                    />
+                    {/* Liquid fill */}
+                    <g clipPath={`url(#jarClip-${g.id})`}>
+                      <rect
+                        x="20"
+                        y={26 + (1 - pct / 100) * 82}
+                        width="70"
+                        height="86"
+                        fill={g.color}
+                        opacity="0.28"
+                        style={{ transition: 'y 480ms cubic-bezier(0.22, 1, 0.36, 1)' }}
+                      />
+                      {/* Stacked golden coins inside the jar */}
+                      {Array.from({ length: coinCount }, (_, ci) => {
+                        const row = Math.floor(ci / 3);
+                        const col = ci % 3;
+                        const cx = 37 + col * 18 + (row % 2 === 0 ? 0 : 2);
+                        const cy = 96 - row * 12;
+                        return (
+                          <motion.g
+                            key={ci}
+                            initial={{ scale: 0, y: -12 }}
+                            animate={{ scale: 1, y: 0 }}
+                            transition={{ type: 'spring', stiffness: 280, damping: 20, delay: ci * 0.03 }}
+                          >
+                            <circle cx={cx} cy={cy} r="7.5" fill="#fde047" stroke="#b45309" strokeWidth="1.2" />
+                            <text x={cx} y={cy + 3} textAnchor="middle" fontSize="8" fontWeight="800" fill="#92400e">
+                              ₹
+                            </text>
+                          </motion.g>
+                        );
+                      })}
+                    </g>
+                    {/* Specular glass reflection */}
+                    <line x1="32" y1="38" x2="32" y2="94" stroke="#ffffff" strokeWidth="4" strokeLinecap="round" opacity="0.7" />
+                  </svg>
+                </div>
+
+                {/* Thin crisp progress bar */}
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-[11px] font-bold">
+                    <span style={{ color: g.color }}>{pct}% saved</span>
+                    <span className="pk-text-muted tabular-nums">
                       {pct >= 100 ? 'Ready to buy! 🎉' : `₹${(g.target - g.saved).toLocaleString('en-IN')} left`}
                     </span>
+                  </div>
+                  <div className="h-1.5 overflow-hidden rounded-full bg-[var(--dl-line)]">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: `${pct}%` }}
+                      transition={{ type: 'spring', stiffness: 180, damping: 24 }}
+                      className="h-full rounded-full"
+                      style={{ backgroundColor: g.color }}
+                    />
                   </div>
                 </div>
 
@@ -1060,8 +1140,8 @@ export function MoneyPage({
         </div>
       </section>
 
-      {/* ROW 4: Split / Paid for Someone Else Tracker */}
-      <section className="dl-card space-y-4 p-5 sm:p-6">
+      {/* ROW 4: Colorful Split / Paid for Someone Else Tracker with WhatsApp Share! */}
+      <section className="dl-card space-y-4 bg-gradient-to-br from-[#fff5fa] via-[var(--dl-surface)] to-[#f5f3ff] p-5 sm:p-6 dark:from-[#2a1728] dark:via-[#141a2e] dark:to-[#1e1b38]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#ffe6f3] text-[#e0559b]">
@@ -1158,10 +1238,24 @@ export function MoneyPage({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className={`text-sm font-bold tabular-nums ${s.settled ? 'text-[#0e9f6e] line-through' : 'text-[var(--dl-ink)]'}`}>
                     ₹{s.amount.toLocaleString('en-IN')}
                   </span>
+                  {!s.settled && (
+                    <a
+                      href={`https://wa.me/?text=${encodeURIComponent(
+                        `Hey ${s.person}! Friendly reminder — ₹${s.amount.toLocaleString('en-IN')} is pending for ${s.note}. Let me know once you send it 😊`,
+                      )}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      title={`Remind ${s.person} on WhatsApp`}
+                      className="inline-flex h-8 items-center gap-1 rounded-full bg-[#25D366] px-3 text-[11px] font-bold text-white shadow-sm transition-transform hover:scale-105 hover:bg-[#1fb85a]"
+                    >
+                      <MessageCircle className="h-3.5 w-3.5" />
+                      WhatsApp
+                    </a>
+                  )}
                   <button
                     type="button"
                     onClick={() => {
@@ -1205,7 +1299,7 @@ export function MoneyPage({
 
       {/* ROW 5: Log Expense + Recent Expenses */}
       <div className="grid gap-5 lg:grid-cols-2">
-        <form onSubmit={handleAdd} className="dl-card space-y-3 p-5">
+        <form onSubmit={handleAdd} className="dl-card space-y-3 bg-gradient-to-br from-[#f0f7ff] via-[var(--dl-surface)] to-[#ecfdf5] p-5 dark:from-[#13223b] dark:via-[#141a2e] dark:to-[#112922]">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-serif-display flex items-center gap-2 text-[22px] leading-none">
               <PiggyBank className="h-4 w-4 text-[#0e9f6e]" />
