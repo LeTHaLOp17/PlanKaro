@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BellRing, Calendar, Clock, Inbox, Plus, RotateCcw, Settings } from 'lucide-react';
+import { Calendar, Clock, Inbox, Plus, RotateCcw, Settings } from 'lucide-react';
 import { BottomNav } from './components/BottomNav';
 import { DayNotesRail } from './components/DayNotesRail';
 import { PwaInstallBanner } from './components/PwaInstallBanner';
 import { QuickAddSheet } from './components/QuickAddSheet';
-import { RightDrawer } from './components/RightDrawer';
 import { Sidebar } from './components/Sidebar';
 import { getLocalDateKey, getNextOccurrence, groupItemsByBucket } from './lib/schedule';
 import { loadData, saveData } from './lib/storage';
@@ -77,15 +76,9 @@ export default function App() {
   const [quickAddNotes, setQuickAddNotes] = useState('');
   const [quickAddDueAt, setQuickAddDueAt] = useState<string | undefined>(undefined);
   const [undoState, setUndoState] = useState<{ label: string; prev: PlanKaroData } | null>(null);
-  const [activeDrawer, setActiveDrawer] = useState<'inbox' | 'reminders' | 'settings' | null>(null);
   const undoTimerRef = useRef<number | null>(null);
 
   const navigate = (next: TabKey) => {
-    if (next === 'inbox' || next === 'reminders' || next === 'settings') {
-      setActiveDrawer(next);
-      return;
-    }
-    setActiveDrawer(null);
     setTab(next);
     window.location.hash = `#/${next}`;
   };
@@ -1102,53 +1095,6 @@ export default function App() {
       )}
 
       <PwaInstallBanner />
-
-      {/* Sleek slide-over Right Drawers for Inbox, Telegram Reminders & Settings */}
-      <RightDrawer
-        open={activeDrawer === 'inbox'}
-        title="Reels & Ideas Inbox"
-        subtitle="Capture, filter & schedule without leaving your page"
-        accent="linear-gradient(135deg, #ec4899, #7c5cff)"
-        badge={<Inbox className="h-4 w-4" />}
-        onClose={() => setActiveDrawer(null)}
-      >
-        <InboxPage
-          captures={data.captures}
-          onAddCapture={handleAddCapture}
-          onScheduleCapture={handleScheduleCapture}
-          onDiscardCapture={handleDiscardCapture}
-        />
-      </RightDrawer>
-
-      <RightDrawer
-        open={activeDrawer === 'reminders'}
-        title="Telegram Alerts"
-        subtitle="Medicines, event registrations & auto-scheduled birthdays"
-        accent="linear-gradient(135deg, #0ea5e9, #3451e8)"
-        badge={<BellRing className="h-4 w-4" />}
-        onClose={() => setActiveDrawer(null)}
-      >
-        <RemindersPage
-          items={data.items}
-          birthdays={data.birthdays}
-          onNavigate={navigate}
-        />
-      </RightDrawer>
-
-      <RightDrawer
-        open={activeDrawer === 'settings'}
-        title="Settings & Cloud Sync"
-        subtitle="Supabase auth, Telegram bot, theme & backups"
-        accent="linear-gradient(135deg, #334155, #0f172a)"
-        badge={<Settings className="h-4 w-4" />}
-        onClose={() => setActiveDrawer(null)}
-      >
-        <SettingsPage
-          data={data}
-          onUpdateSettings={handleUpdateSettings}
-          onImportData={(imported) => setData(imported)}
-        />
-      </RightDrawer>
 
       <button
         type="button"
