@@ -28,6 +28,7 @@ import {
   Users,
 } from 'lucide-react';
 import { PageHeroBanner } from '../components/PageHeroBanner';
+import { ShareCardModal, type ShareCardPayload } from '../components/ShareCardModal';
 import { SavingsJar, type PurchaseGoal } from '../components/planner/SavingsJar';
 import { getLocalDateKey } from '../lib/schedule';
 import type { Expense, ExpenseCategory, MoneyState } from '../types';
@@ -140,6 +141,7 @@ export function MoneyPage({
   const [splitAmount, setSplitAmount] = useState('');
   const [splitNote, setSplitNote] = useState('');
   const [splitFilter, setSplitFilter] = useState<'pending' | 'settled' | 'all'>('pending');
+  const [sharePayload, setSharePayload] = useState<ShareCardPayload | null>(null);
   const [enableInlineSplit, setEnableInlineSplit] = useState(false);
   const [includeMe, setIncludeMe] = useState(true);
   const [splitMembers, setSplitMembers] = useState<string[]>([]);
@@ -512,6 +514,8 @@ export function MoneyPage({
           </div>
         </div>
       </section>
+
+      <ShareCardModal payload={sharePayload} onClose={() => setSharePayload(null)} />
 
       {/* ROW 2: 3 Editable Savings Accounts */}
       <section className="dl-card space-y-4 p-5 sm:p-6">
@@ -963,14 +967,21 @@ export function MoneyPage({
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className={`text-xs font-bold tabular-nums ${s.settled ? 'text-[#0e9f6e] line-through' : ''}`}>₹{s.amount.toLocaleString('en-IN')}</span>
                     {!s.settled && (
-                      <a
-                        href={`https://wa.me/?text=${encodeURIComponent(`Hey ${s.person}! Friendly reminder — ₹${s.amount.toLocaleString('en-IN')} is pending for ${s.note}. Let me know once you send it 😊`)}`}
-                        target="_blank"
-                        rel="noreferrer"
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSharePayload({
+                            kind: 'split',
+                            title: `Hey ${s.person}!`,
+                            subtitle: `${s.note} · ${s.date}`,
+                            highlight: `₹${s.amount.toLocaleString('en-IN')}`,
+                            message: `Friendly split reminder — ₹${s.amount.toLocaleString('en-IN')} is pending for ${s.note}. Ping me once you send it 😊`,
+                          })
+                        }
                         className="inline-flex h-7 items-center gap-1 rounded-full bg-[#25D366] px-2.5 text-[10.5px] font-bold text-white hover:bg-[#1fb85a]"
                       >
-                        <MessageCircle className="h-3 w-3" /> WA
-                      </a>
+                        <MessageCircle className="h-3 w-3" /> Share Card
+                      </button>
                     )}
                     <button
                       type="button"

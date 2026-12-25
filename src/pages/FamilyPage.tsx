@@ -13,6 +13,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { PageHeroBanner } from '../components/PageHeroBanner';
+import { ShareCardModal, type ShareCardPayload } from '../components/ShareCardModal';
 import type { BirthdayEntry, TabKey } from '../types';
 
 export interface IndianFestival {
@@ -398,12 +399,14 @@ function BirthdayFlipCard({
   entry,
   styleId,
   onCelebrate,
+  onShareCard,
   onDelete,
   onOpenCalendar,
 }: {
   entry: BirthdayEntry & { days: number };
   styleId: CharacterStyle;
   onCelebrate: (msg: string) => void;
+  onShareCard: () => void;
   onDelete: () => void;
   onOpenCalendar?: () => void;
 }) {
@@ -411,9 +414,6 @@ function BirthdayFlipCard({
   const isToday = entry.days === 0;
   const isSoon = entry.days <= 14;
   const preset = CHARACTER_PRESETS.find((c) => c.id === styleId) ?? CHARACTER_PRESETS[0];
-  const waText = encodeURIComponent(
-    `Happy Birthday ${entry.name}! 🎉🎂 Wishing you the happiest year ahead packed with good vibes and great memories!`,
-  );
 
   return (
     <div
@@ -524,15 +524,15 @@ function BirthdayFlipCard({
               <PartyPopper className="h-4 w-4" />
               Confetti!
             </motion.button>
-            <a
-              href={`https://wa.me/?text=${waText}`}
-              target="_blank"
-              rel="noreferrer"
+            <motion.button
+              whileTap={{ scale: 0.93 }}
+              type="button"
+              onClick={onShareCard}
               className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#0e9f6e] text-xs font-bold text-white shadow-sm hover:bg-[#0b855c]"
             >
               <MessageCircle className="h-4 w-4" />
-              WhatsApp
-            </a>
+              Share Card
+            </motion.button>
           </div>
 
           <div className="flex items-center justify-between pt-1">
@@ -624,6 +624,7 @@ export function FamilyPage({
   const [pinnedFests, setPinnedFests] = useState<Record<string, boolean>>({});
   const [confettiId, setConfettiId] = useState(0);
   const [toast, setToast] = useState('');
+  const [sharePayload, setSharePayload] = useState<ShareCardPayload | null>(null);
 
   const fireParty = (message: string) => {
     setConfettiId((k) => k + 1);
@@ -681,6 +682,7 @@ export function FamilyPage({
 
   return (
     <div className="animate-page-in space-y-6 pb-10">
+      <ShareCardModal payload={sharePayload} onClose={() => setSharePayload(null)} />
       <PartyConfetti burstId={confettiId} />
 
       <PageHeroBanner
@@ -853,6 +855,15 @@ export function FamilyPage({
                 entry={b}
                 styleId={styleId}
                 onCelebrate={fireParty}
+                onShareCard={() =>
+                  setSharePayload({
+                    kind: 'birthday',
+                    title: `Happy Birthday, ${b.name}!`,
+                    subtitle: `${b.relation} · ${formatMmDdPretty(b.date)}`,
+                    highlight: formatMmDdPretty(b.date),
+                    message: `Wishing you the happiest year ahead packed with laughs, adventures, and good vibes!`,
+                  })
+                }
                 onDelete={() => onDeleteBirthday(b.id)}
                 onOpenCalendar={onNavigate ? () => onNavigate('calendar') : undefined}
               />

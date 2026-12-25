@@ -12,6 +12,7 @@ export type HeroTheme =
   | 'streaks'
   | 'journal'
   | 'inbox'
+  | 'reminders'
   | 'settings';
 
 export interface HeroMilestoneChip {
@@ -86,6 +87,13 @@ const THEMES: Record<
     h2: '#475569',
     h3: '#1e293b',
     orb: '#e0e7ff',
+  },
+  reminders: {
+    sky: ['#0f766e', '#22d3ee'],
+    h1: '#14b8a6',
+    h2: '#0d9488',
+    h3: '#115e59',
+    orb: '#fef08a',
   },
   settings: {
     sky: ['#1e293b', '#475569'],

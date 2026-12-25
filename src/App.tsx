@@ -18,6 +18,7 @@ import { MilestonesPage } from './pages/MilestonesPage';
 import { MoneyPage } from './pages/MoneyPage';
 import { MoodHeatmapPage } from './pages/MoodHeatmapPage';
 import { PlansPage } from './pages/PlansPage';
+import { RemindersPage } from './pages/RemindersPage';
 import { RoutinePage } from './pages/RoutinePage';
 import { SettingsPage } from './pages/SettingsPage';
 import { TodayPage } from './pages/TodayPage';
@@ -1044,6 +1045,14 @@ export default function App() {
               onAddCapture={handleAddCapture}
               onScheduleCapture={handleScheduleCapture}
               onDiscardCapture={handleDiscardCapture}
+            />
+          )}
+
+          {tab === 'reminders' && (
+            <RemindersPage
+              items={data.items}
+              birthdays={data.birthdays}
+              onNavigate={navigate}
             />
           )}
 

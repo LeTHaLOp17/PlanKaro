@@ -1,4 +1,5 @@
 import {
+  BellRing,
   BookHeart,
   Calendar,
   Flag,
@@ -52,6 +53,7 @@ export function Sidebar({
     { key: 'journal', label: 'Streaks', icon: Flame },
     { key: 'heatmap', label: 'Journal', icon: BookHeart },
     { key: 'inbox', label: 'Reels & Inbox', icon: Inbox, badge: inboxCount },
+    { key: 'reminders', label: 'Telegram Alerts', icon: BellRing },
   ];
 
   return (

@@ -256,4 +256,5 @@ export type TabKey =
   | 'journal'
   | 'heatmap'
   | 'inbox'
+  | 'reminders'
   | 'settings';
