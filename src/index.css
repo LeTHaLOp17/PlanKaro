@@ -67,8 +67,10 @@
 
 @layer base {
   html,
-  body {
-    height: 100%;
+  body,
+  #root {
+    min-height: 100%;
+    max-width: 100%;
     overflow-x: clip;
     font-family: 'Geist', system-ui, -apple-system, sans-serif;
     font-size: 14px;
