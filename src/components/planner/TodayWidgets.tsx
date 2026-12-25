@@ -475,7 +475,7 @@ export function NeedsAttentionCard({
       tone: '#7c5cff',
       bg: '#efeaff',
       Icon: BookOpen,
-      onAction: () => onNavigate('journal'),
+      onAction: () => onNavigate('heatmap'),
     });
   }
 

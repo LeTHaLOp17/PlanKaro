@@ -1,8 +1,8 @@
 import {
-  BookText,
+  BookHeart,
   Calendar,
   Flag,
-  Grid3X3,
+  Flame,
   HeartPulse,
   Home,
   Inbox,
@@ -49,8 +49,8 @@ export function Sidebar({
     { key: 'money', label: 'Money', icon: Wallet },
     { key: 'trips', label: 'Trips & Packing', icon: Luggage },
     { key: 'family', label: 'Family & Festivals', icon: Users },
-    { key: 'journal', label: 'Streaks', icon: BookText },
-    { key: 'heatmap', label: 'Year Heatmap', icon: Grid3X3 },
+    { key: 'journal', label: 'Streaks', icon: Flame },
+    { key: 'heatmap', label: 'Journal', icon: BookHeart },
     { key: 'inbox', label: 'Reels & Inbox', icon: Inbox, badge: inboxCount },
   ];
 

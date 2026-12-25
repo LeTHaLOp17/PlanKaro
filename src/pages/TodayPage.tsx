@@ -512,7 +512,7 @@ export function TodayPage({
             </div>
             <button
               type="button"
-              onClick={() => onNavigate('journal')}
+              onClick={() => onNavigate('heatmap')}
               className="shrink-0 rounded-full bg-[#f4f6fc] px-3 py-1.5 text-[11.5px] font-semibold text-[var(--dl-ink-2)] transition-colors hover:bg-[#e8ecff] hover:text-[#3451e8] dark:bg-white/[0.06]"
             >
               Journal ↗
