@@ -99,23 +99,68 @@
 
 .pk-card,
 .dl-card {
+  --rx: 0deg;
+  --ry: 0deg;
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
   background-color: var(--dl-surface);
   border: 1px solid var(--dl-line);
   border-radius: 22px;
   box-shadow: var(--dl-shadow);
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, box-shadow 220ms ease;
+  transform-style: preserve-3d;
+  transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, box-shadow 240ms ease;
+  will-change: transform;
+}
+
+.pk-card::after,
+.dl-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    420px circle at var(--mx) var(--my),
+    rgba(255, 255, 255, 0.28),
+    rgba(52, 81, 232, 0.05) 38%,
+    transparent 70%
+  );
+  transition: opacity 220ms ease;
+}
+
+.dark .pk-card::after,
+.dark .dl-card::after {
+  background: radial-gradient(
+    420px circle at var(--mx) var(--my),
+    rgba(130, 150, 255, 0.16),
+    transparent 65%
+  );
+}
+
+.pk-card[data-tilting='true'],
+.dl-card[data-tilting='true'] {
+  transition: transform 90ms linear, border-color 180ms ease, box-shadow 200ms ease;
 }
 
 .pk-card:hover,
 .dl-card:hover {
-  transform: translateY(-2px);
-  border-color: #d4daf0;
-  box-shadow: var(--dl-shadow-hover);
+  transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(-3px);
+  border-color: #cbd3ee;
+  box-shadow: 0 2px 4px rgba(14, 21, 48, 0.04), 0 26px 48px -22px rgba(52, 81, 232, 0.32);
+}
+
+.pk-card:hover::after,
+.dl-card:hover::after {
+  opacity: 1;
 }
 
 .dark .pk-card:hover,
 .dark .dl-card:hover {
-  border-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(130, 150, 255, 0.28);
+  box-shadow: 0 28px 52px -22px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(130, 150, 255, 0.12);
 }
 
 .animate-page-in {

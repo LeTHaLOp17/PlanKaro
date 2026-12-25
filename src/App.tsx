@@ -7,6 +7,7 @@ import { Sidebar } from './components/Sidebar';
 import { getLocalDateKey, getNextOccurrence, groupItemsByBucket } from './lib/schedule';
 import { loadData, saveData } from './lib/storage';
 import { isSupabaseConfigured, pullCloudState, pushCloudState } from './lib/supabase';
+import { initCardTilt3D } from './lib/tilt3d';
 import { CalendarPage } from './pages/CalendarPage';
 import { EventsPage } from './pages/EventsPage';
 import { FamilyPage } from './pages/FamilyPage';
@@ -85,6 +86,8 @@ export default function App() {
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
+
+  useEffect(() => initCardTilt3D(), []);
 
   useEffect(() => {
     saveData(data);
