@@ -193,7 +193,6 @@ export function MoneyPage({
 
   const sixMonthData = useMemo(() => {
     const out: { month: string; spent: number; budget: number; isCurr: boolean }[] = [];
-    const baseRatios = [0.76, 0.92, 0.68, 0.84, 0.72];
     for (let i = 5; i >= 0; i--) {
       const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
       const prefix = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
@@ -202,11 +201,7 @@ export function MoneyPage({
         .filter((e) => e.date.startsWith(prefix))
         .reduce((sum, e) => sum + e.amountInr, 0);
       const isCurr = i === 0;
-      const spent = isCurr
-        ? monthSpent
-        : realTotal > 0
-          ? realTotal
-          : Math.round(money.monthlyBudgetInr * baseRatios[5 - i]);
+      const spent = isCurr ? monthSpent : realTotal;
       out.push({ month: label, spent, budget: money.monthlyBudgetInr, isCurr });
     }
     return out;
