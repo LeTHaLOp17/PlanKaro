@@ -16,6 +16,7 @@ import {
 } from 'recharts';
 import {
   AlertCircle,
+  Building2,
   Check,
   CheckCircle2,
   PiggyBank,
@@ -47,6 +48,13 @@ interface PurchaseGoal {
   emoji: string;
 }
 
+interface BankAccount {
+  id: string;
+  name: string;
+  balance: number;
+  color: string;
+}
+
 interface SplitEntry {
   id: string;
   person: string;
@@ -54,10 +62,29 @@ interface SplitEntry {
   note: string;
   date: string;
   settled: boolean;
+  accountId?: string;
 }
 
 const GOALS_KEY = 'plankaro_purchase_goals_v1';
 const SPLITS_KEY = 'plankaro_splits_v1';
+const ACCOUNTS_KEY = 'plankaro_accounts_v1';
+
+function loadAccounts(): BankAccount[] {
+  try {
+    const raw = localStorage.getItem(ACCOUNTS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as BankAccount[];
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch {
+    // ignore
+  }
+  return [
+    { id: 'acc-1', name: 'Primary Savings', balance: 15000, color: '#3451e8' },
+    { id: 'acc-2', name: 'UPI / Everyday', balance: 5000, color: '#0e9f6e' },
+    { id: 'acc-3', name: 'Emergency Savings', balance: 25000, color: '#7c5cff' },
+  ];
+}
 
 function loadSplits(): SplitEntry[] {
   try {
@@ -125,6 +152,19 @@ export function MoneyPage({
   const [goalTarget, setGoalTarget] = useState('');
   const [goalEmoji, setGoalEmoji] = useState('🛍️');
 
+  // 3 Savings Accounts state
+  const [accounts, setAccounts] = useState<BankAccount[]>(loadAccounts);
+  const [selectedPayAccId, setSelectedPayAccId] = useState<string>(() => loadAccounts()[0]?.id ?? 'acc-1');
+  const [depositAmt, setDepositAmt] = useState('');
+  const [depositAccId, setDepositAccId] = useState<string>(() => loadAccounts()[0]?.id ?? 'acc-1');
+  const [editingAccId, setEditingAccId] = useState<string | null>(null);
+  const [editAccName, setEditAccName] = useState('');
+  const [editAccBal, setEditAccBal] = useState('');
+
+  useEffect(() => {
+    localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+  }, [accounts]);
+
   // Split / Paid for someone else state + saved friend names
   const [splits, setSplits] = useState<SplitEntry[]>(loadSplits);
   const [splitPerson, setSplitPerson] = useState('');
@@ -179,9 +219,22 @@ export function MoneyPage({
         .reduce((sum, e) => sum + e.amountInr, 0),
     [money.expenses, todayKey],
   );
-  const monthSpent = useMemo(
+  const grossMonthSpent = useMemo(
     () => monthExpenses.reduce((sum, e) => sum + e.amountInr, 0),
     [monthExpenses],
+  );
+  // Any split reimbursed THIS month reduces your Net Monthly Spend automatically!
+  const monthReimbursed = useMemo(
+    () =>
+      splits
+        .filter((s) => s.settled && s.date.startsWith(monthPrefix))
+        .reduce((sum, s) => sum + s.amount, 0),
+    [splits, monthPrefix],
+  );
+  const monthSpent = Math.max(0, grossMonthSpent - monthReimbursed);
+  const totalAccountsBalance = useMemo(
+    () => accounts.reduce((sum, a) => sum + a.balance, 0),
+    [accounts],
   );
 
   const remaining = money.monthlyBudgetInr - monthSpent;
@@ -253,7 +306,7 @@ export function MoneyPage({
     const roundedTotal = Math.round(val);
     const expenseNote = note.trim() || CATEGORIES.find((c) => c.key === category)?.label || 'Expense';
 
-    // Always log the FULL expense you paid (leaves your account/budget accurately)
+    // Always log the FULL expense you paid (leaves your account accurately)
     onAddExpense({
       date: todayKey,
       amountInr: roundedTotal,
@@ -264,7 +317,14 @@ export function MoneyPage({
           : expenseNote,
     });
 
-    // Automatically create equal-share split reminders for each other person
+    // Deduct full paid amount from the selected savings account
+    setAccounts((prev) =>
+      prev.map((a) =>
+        a.id === selectedPayAccId ? { ...a, balance: Math.max(0, a.balance - roundedTotal) } : a,
+      ),
+    );
+
+    // Automatically create equal-share split reminders linked to that account
     if (enableInlineSplit && splitMembers.length > 0) {
       const headcount = splitMembers.length + (includeMe ? 1 : 0);
       const perPerson = Math.round(roundedTotal / Math.max(1, headcount));
@@ -275,6 +335,7 @@ export function MoneyPage({
         note: `${expenseNote} (${roundedTotal.toLocaleString('en-IN')} ÷ ${headcount})`,
         date: todayKey,
         settled: false,
+        accountId: selectedPayAccId,
       }));
       setSplits((prev) => [...newEntries, ...prev]);
       setSavedNames((prev) => {
@@ -409,6 +470,11 @@ export function MoneyPage({
                 ? `Over your ₹${money.monthlyBudgetInr.toLocaleString('en-IN')} monthly cap.`
                 : `Left this month · Safe daily ₹${safePerDay.toLocaleString('en-IN')}/day (${daysLeft} days left)`}
             </p>
+            {monthReimbursed > 0 && (
+              <p className="mt-1 text-xs font-semibold text-[#0e9f6e] tabular-nums">
+                Gross paid ₹{grossMonthSpent.toLocaleString('en-IN')} · Repaid ₹{monthReimbursed.toLocaleString('en-IN')} → Net ₹{monthSpent.toLocaleString('en-IN')}
+              </p>
+            )}
 
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <div className="rounded-xl bg-[var(--dl-surface)] px-3.5 py-2 shadow-sm">
@@ -527,6 +593,157 @@ export function MoneyPage({
             </form>
           </div>
         </div>
+      </section>
+
+      {/* ROW 1.5: 3 Editable Savings Accounts with Deposit/Income Bar */}
+      <section className="dl-card space-y-4 p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#e8ecff] text-[#3451e8]">
+              <Building2 className="h-4 w-4" />
+            </span>
+            <div>
+              <h2 className="font-serif-display text-[24px] leading-none">Your 3 Savings Accounts</h2>
+              <p className="mt-1 text-xs pk-text-muted">
+                Expenses deduct automatically · Settled splits refund right back to the account.
+              </p>
+            </div>
+          </div>
+          <div className="text-right">
+            <p className="text-[10px] font-bold uppercase tracking-wider pk-text-muted">Total Balance</p>
+            <p className="font-serif-display text-[30px] leading-none tabular-nums text-[var(--dl-ink)]">
+              ₹{totalAccountsBalance.toLocaleString('en-IN')}
+            </p>
+          </div>
+        </div>
+
+        <div className="grid gap-3 md:grid-cols-3">
+          {accounts.map((acc) => {
+            const isEditing = editingAccId === acc.id;
+            return (
+              <div
+                key={acc.id}
+                className="flex flex-col justify-between gap-3 rounded-2xl border border-[var(--dl-line)] bg-[var(--dl-surface-2)]/70 p-4"
+              >
+                {isEditing ? (
+                  <form
+                    className="space-y-2"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const bal = Number.parseInt(editAccBal, 10);
+                      setAccounts((prev) =>
+                        prev.map((a) =>
+                          a.id === acc.id
+                            ? {
+                                ...a,
+                                name: editAccName.trim() || a.name,
+                                balance: Number.isFinite(bal) && bal >= 0 ? bal : a.balance,
+                              }
+                            : a,
+                        ),
+                      );
+                      setEditingAccId(null);
+                    }}
+                  >
+                    <input
+                      type="text"
+                      value={editAccName}
+                      onChange={(e) => setEditAccName(e.target.value)}
+                      className="h-8 w-full rounded-lg border border-[var(--dl-line)] bg-[var(--dl-surface)] px-2.5 text-xs font-semibold outline-none focus:border-[#3451e8]"
+                    />
+                    <input
+                      type="number"
+                      min="0"
+                      value={editAccBal}
+                      onChange={(e) => setEditAccBal(e.target.value)}
+                      className="h-8 w-full rounded-lg border border-[var(--dl-line)] bg-[var(--dl-surface)] px-2.5 text-xs font-semibold tabular-nums outline-none focus:border-[#3451e8]"
+                    />
+                    <div className="flex gap-1.5">
+                      <button type="submit" className="h-7 flex-1 rounded-full bg-[#3451e8] text-[11px] font-bold text-white">
+                        Save
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingAccId(null)}
+                        className="h-7 rounded-full border border-[var(--dl-line)] px-3 text-[11px] font-semibold"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </form>
+                ) : (
+                  <>
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: acc.color }} />
+                        <p className="text-xs font-bold text-[var(--dl-ink)]">{acc.name}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingAccId(acc.id);
+                          setEditAccName(acc.name);
+                          setEditAccBal(String(acc.balance));
+                        }}
+                        className="text-[10.5px] font-semibold text-[#3451e8] hover:underline"
+                      >
+                        Edit
+                      </button>
+                    </div>
+                    <p className="font-serif-display text-[32px] leading-none tabular-nums text-[var(--dl-ink)]">
+                      ₹{acc.balance.toLocaleString('en-IN')}
+                    </p>
+                  </>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Quick Deposit / Income bar */}
+        <form
+          className="flex flex-wrap items-center gap-2 border-t border-[var(--dl-line)] pt-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const val = Number.parseInt(depositAmt, 10);
+            if (!Number.isFinite(val) || val <= 0) return;
+            setAccounts((prev) =>
+              prev.map((a) => (a.id === depositAccId ? { ...a, balance: a.balance + val } : a)),
+            );
+            setDepositAmt('');
+            setCoinDropCount((c) => c + 1);
+          }}
+        >
+          <span className="text-[11px] font-semibold uppercase tracking-wider pk-text-muted">
+            Add money / income:
+          </span>
+          <input
+            type="number"
+            min="1"
+            placeholder="Amount ₹"
+            value={depositAmt}
+            onChange={(e) => setDepositAmt(e.target.value)}
+            className="h-9 w-28 rounded-full border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-xs font-semibold tabular-nums outline-none focus:border-[#0e9f6e]"
+          />
+          <select
+            value={depositAccId}
+            onChange={(e) => setDepositAccId(e.target.value)}
+            className="h-9 rounded-full border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-xs font-semibold outline-none"
+          >
+            {accounts.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.name}
+              </option>
+            ))}
+          </select>
+          <button
+            type="submit"
+            className="inline-flex h-9 items-center gap-1 rounded-full bg-[#0e9f6e] px-4 text-xs font-semibold text-white hover:bg-[#0b855c]"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Deposit
+          </button>
+        </form>
       </section>
 
       {/* ROW 2: Last 6 Months Expense Graph + Category Donut Graph */}
@@ -947,11 +1164,22 @@ export function MoneyPage({
                   </span>
                   <button
                     type="button"
-                    onClick={() =>
+                    onClick={() => {
+                      const targetAccId = s.accountId ?? accounts[0]?.id;
+                      const delta = s.settled ? -s.amount : s.amount;
+                      if (targetAccId) {
+                        setAccounts((prev) =>
+                          prev.map((a) =>
+                            a.id === targetAccId
+                              ? { ...a, balance: Math.max(0, a.balance + delta) }
+                              : a,
+                          ),
+                        );
+                      }
                       setSplits((prev) =>
                         prev.map((x) => (x.id === s.id ? { ...x, settled: !x.settled } : x)),
-                      )
-                    }
+                      );
+                    }}
                     className={`h-8 rounded-full px-3 text-[11px] font-semibold transition-colors ${
                       s.settled
                         ? 'bg-[var(--dl-surface-2)] text-[var(--dl-ink-2)] hover:text-[var(--dl-ink)]'
@@ -996,7 +1224,7 @@ export function MoneyPage({
               {enableInlineSplit ? 'Split ON' : 'Split equally'}
             </button>
           </div>
-          <div className="grid gap-2.5 sm:grid-cols-3">
+          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
             <input
               type="number"
               min="1"
@@ -1013,6 +1241,18 @@ export function MoneyPage({
               {CATEGORIES.map((c) => (
                 <option key={c.key} value={c.key}>
                   {c.label}
+                </option>
+              ))}
+            </select>
+            <select
+              value={selectedPayAccId}
+              onChange={(e) => setSelectedPayAccId(e.target.value)}
+              aria-label="Paid from account"
+              className="h-10 rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-xs font-semibold outline-none focus:border-[#3451e8]"
+            >
+              {accounts.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name}
                 </option>
               ))}
             </select>
