@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react';
 import {
-  CheckCircle2,
   Cloud,
   Database,
   Download,
@@ -18,11 +17,9 @@ import { PageHeroBanner } from '../components/PageHeroBanner';
 import { exportDataAsJson } from '../lib/storage';
 import {
   deleteCloudState,
-  getSupabaseConfig,
   isSupabaseConfigured,
   pullCloudState,
   pushCloudState,
-  saveSupabaseConfig,
   signOutCloud,
 } from '../lib/supabase';
 import type { AppSettings, PlanKaroData } from '../types';
@@ -44,10 +41,6 @@ export function SettingsPage({
 }: SettingsPageProps) {
   const fileRef = useRef<HTMLInputElement>(null);
   const { settings } = data;
-  const initialSb = getSupabaseConfig();
-  const [sbUrl, setSbUrl] = useState(initialSb.url);
-  const [sbKey, setSbKey] = useState(initialSb.anonKey);
-  const [sbWorkspace, setSbWorkspace] = useState(initialSb.workspaceId);
   const [sbStatus, setSbStatus] = useState<string>('');
   const [sbBusy, setSbBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -82,26 +75,24 @@ export function SettingsPage({
 
   const handleSaveAndPush = async () => {
     setSbBusy(true);
-    setSbStatus('Connecting…');
-    saveSupabaseConfig({ url: sbUrl, anonKey: sbKey, workspaceId: sbWorkspace });
+    setSbStatus('Syncing…');
     const res = await pushCloudState(data);
     setSbBusy(false);
-    setSbStatus(res.ok ? 'Synced to Supabase ✓' : `Error: ${res.error}`);
+    setSbStatus(res.ok ? 'Synced to your private cloud account ✓' : `Error: ${res.error}`);
   };
 
   const handlePull = async () => {
     setSbBusy(true);
-    setSbStatus('Pulling…');
-    saveSupabaseConfig({ url: sbUrl, anonKey: sbKey, workspaceId: sbWorkspace });
+    setSbStatus('Restoring…');
     const res = await pullCloudState();
     setSbBusy(false);
     if (!res.ok) {
       setSbStatus(`Error: ${res.error}`);
     } else if (!res.data) {
-      setSbStatus('Connected — no cloud snapshot yet. Click Save & Sync.');
+      setSbStatus('Connected — no cloud backup yet. Click Sync Now.');
     } else {
       onImportData(res.data);
-      setSbStatus('Pulled latest snapshot from Supabase ✓');
+      setSbStatus('Restored latest backup from cloud ✓');
     }
   };
 
@@ -235,20 +226,15 @@ export function SettingsPage({
             className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-900"
           />
 
-          <ul className="space-y-2 text-xs pk-text-secondary">
-            <li className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
-              SQL schema with RLS ready in <code className="font-mono">supabase/migrations/</code>
-            </li>
-            <li className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
-              Webhook &amp; cron Edge Functions ready in{' '}
-              <code className="font-mono">supabase/functions/</code>
-            </li>
-          </ul>
+          <ol className="space-y-1.5 rounded-xl bg-slate-50 p-3 text-[11.5px] pk-text-secondary dark:bg-white/[0.04]">
+            <li><strong>1.</strong> Open Telegram → search <strong>@BotFather</strong> → send <code className="font-mono">/newbot</code>.</li>
+            <li><strong>2.</strong> Copy your Bot username (ends in <code className="font-mono">bot</code>) and save it above.</li>
+            <li><strong>3.</strong> Open your new bot, tap <strong>Start</strong>, and send <code className="font-mono">Hi</code> once.</li>
+            <li><strong>4.</strong> Search <strong>@userinfobot</strong> → tap <strong>Start</strong> to copy your numeric Chat ID.</li>
+          </ol>
         </section>
 
-        {/* Supabase Cloud Database */}
+        {/* Private Cloud Sync Status (configured project-wide via .env — no raw keys exposed) */}
         <section className="pk-card space-y-4 p-5 lg:col-span-2">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="flex items-center gap-2.5">
@@ -256,9 +242,9 @@ export function SettingsPage({
                 <Database className="h-5 w-5" />
               </span>
               <div>
-                <h2 className="font-display text-base font-bold">Supabase Cloud Database</h2>
+                <h2 className="font-display text-base font-bold">Private Cloud Sync</h2>
                 <p className="text-xs pk-text-muted">
-                  Sync all pages, mood heatmap, 4L water, birthdays, tasks &amp; money across PC &amp; iPhone 14.
+                  Your data is isolated per account with Row-Level Security across PC &amp; iPhone 14.
                 </p>
               </div>
             </div>
@@ -274,66 +260,29 @@ export function SettingsPage({
             </span>
           </div>
 
-          <div className="grid gap-3 md:grid-cols-3">
-            <label className="text-xs font-semibold pk-text-secondary md:col-span-1">
-              Project URL
-              <input
-                type="url"
-                placeholder="https://xxxx.supabase.co"
-                value={sbUrl}
-                onChange={(e) => setSbUrl(e.target.value)}
-                className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs outline-none focus:border-emerald-500 dark:border-slate-700 dark:bg-slate-900"
-              />
-            </label>
-            <label className="text-xs font-semibold pk-text-secondary md:col-span-1">
-              Anon / Publishable Key
-              <input
-                type="password"
-                placeholder="eyJhbGciOiJIUzI1NiIs…"
-                value={sbKey}
-                onChange={(e) => setSbKey(e.target.value)}
-                className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs outline-none focus:border-emerald-500 dark:border-slate-700 dark:bg-slate-900"
-              />
-            </label>
-            <label className="text-xs font-semibold pk-text-secondary md:col-span-1">
-              Workspace ID
-              <input
-                type="text"
-                placeholder="default"
-                value={sbWorkspace}
-                onChange={(e) => setSbWorkspace(e.target.value)}
-                className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs outline-none focus:border-emerald-500 dark:border-slate-700 dark:bg-slate-900"
-              />
-            </label>
-          </div>
-
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
-              disabled={sbBusy || !sbUrl.trim() || !sbKey.trim()}
+              disabled={sbBusy || !sbConnected}
               onClick={() => void handleSaveAndPush()}
               className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white transition-colors hover:bg-emerald-700 disabled:opacity-50"
             >
               <Cloud className="h-3.5 w-3.5" />
-              Save &amp; Sync Now
+              Sync Now
             </button>
             <button
               type="button"
-              disabled={sbBusy || !sbUrl.trim() || !sbKey.trim()}
+              disabled={sbBusy || !sbConnected}
               onClick={() => void handlePull()}
               className="pk-subtle inline-flex h-10 items-center gap-1.5 px-4 text-xs font-bold hover:bg-slate-200 disabled:opacity-50 dark:hover:bg-slate-700"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${sbBusy ? 'animate-spin' : ''}`} />
-              Pull from Cloud
+              Restore from Cloud
             </button>
             {sbStatus && (
               <span className="text-xs font-semibold pk-text-secondary">{sbStatus}</span>
             )}
           </div>
-
-          <p className="text-[11px] pk-text-muted">
-            Run <code className="font-mono">supabase/migrations/004_plankaro_cloud_state.sql</code> in your Supabase SQL Editor once (or set <code className="font-mono">VITE_SUPABASE_URL</code> &amp; <code className="font-mono">VITE_SUPABASE_ANON_KEY</code> in <code className="font-mono">.env</code>). Never put your <code className="font-mono">service_role</code> key in the browser.
-          </p>
         </section>
 
         {/* Offline Backup */}

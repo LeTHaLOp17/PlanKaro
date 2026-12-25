@@ -173,14 +173,6 @@ export function LoginPage({ onSignIn }: LoginPageProps) {
             </button>
           </form>
 
-          <button
-            type="button"
-            onClick={() => onSignIn(name.trim() || 'Friend', '')}
-            className="mt-3 h-11 w-full rounded-full border border-[#e4e7f1] bg-white text-sm font-semibold text-[#0e1530] transition-colors hover:bg-[#f7f8fc] dark:border-white/15 dark:bg-white/[0.05] dark:text-white"
-          >
-            Continue offline on this device
-          </button>
-
           <p className="mt-5 text-center text-xs pk-text-muted">
             {mode === 'login' ? 'New here?' : 'Already have an account?'}{' '}
             <button
