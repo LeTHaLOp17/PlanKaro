@@ -834,6 +834,7 @@ export default function App() {
               onAddWater={handleAddWater}
               onDone={handleDone}
               onQuickMood={handleQuickMood}
+              onSetMoodForDate={handleSetMoodForDate}
               onSnooze={handleSnooze}
               onDelete={handleDelete}
               onToggleRegistration={handleToggleRegistration}

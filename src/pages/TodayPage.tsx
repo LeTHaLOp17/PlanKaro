@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { BookOpen, Cake, CalendarClock, Cloud, CloudRain, CloudSnow, Droplets, Flag, Footprints, Moon, Plane, Plus, Smile, Sun, Sunrise, Sunset, Wallet } from 'lucide-react';
 import { daysUntilMmDd } from './FamilyPage';
 import DayDial from '../components/planner/DayDial';
@@ -41,6 +42,7 @@ interface TodayPageProps {
   onAddWater: (liters: number) => void;
   onDone: (id: string) => void;
   onQuickMood: (mood: JournalMood) => void;
+  onSetMoodForDate?: (dateKey: string, mood: JournalMood) => void;
   onSnooze: (id: string, minutes?: number) => void;
   onDelete: (id: string) => void;
   onToggleRegistration: (id: string) => void;
@@ -73,6 +75,7 @@ export function TodayPage({
   onAddWater,
   onDone,
   onQuickMood,
+  onSetMoodForDate,
   onSnooze,
   onDelete,
   onToggleRegistration,
@@ -84,7 +87,8 @@ export function TodayPage({
   const [focusRunning, setFocusRunning] = useState(false);
   const [focusSeconds, setFocusSeconds] = useState(24 * 60);
   const [activeBlockId, setActiveBlockId] = useState<string | null>(null);
-  const [selectedWeekDayIdx, setSelectedWeekDayIdx] = useState<number>((new Date().getDay() + 6) % 7);
+  const [selectedWeekDayIdx, setSelectedWeekDayIdx] = useState<number | null>(null);
+  const [hoveredWeekDayIdx, setHoveredWeekDayIdx] = useState<number | null>(null);
   const [selectedMood, setSelectedMood] = useState<JournalMood | null>(
     data.moodLog[getLocalDateKey()] ?? data.journal[0]?.mood ?? null,
   );
@@ -208,7 +212,6 @@ export function TodayPage({
       pct: Math.min(100, Math.round((focusHrs / 4) * 100)),
     };
   });
-  const activeWeekDay = weekStats[selectedWeekDayIdx] ?? weekStats[dow];
 
   return (
     <div className="animate-page-in space-y-5">
@@ -476,33 +479,49 @@ export function TodayPage({
 
       {/* 3. MOOD CHECK-IN + THIS WEEK BAR CHART */}
       <section className="grid gap-4 lg:grid-cols-2">
-        <div className="dl-card p-5">
-          <div className="flex items-start justify-between">
+        {/* How are you today? */}
+        <div className="dl-card p-5 sm:p-6">
+          <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#ffe8ee] text-[#e5486a]">
-                <Smile className="h-4 w-4" />
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#ffe6f3] text-[#e0559b] dark:bg-[#3a1f38] dark:text-[#f283ba]">
+                <Smile className="h-[18px] w-[18px]" />
               </span>
               <div>
-                <h2 className="font-serif-display text-[22px] leading-none">How are you today?</h2>
-                <p className="mt-1 text-xs pk-text-muted">One tap logs your mood in Journal.</p>
+                <h2 className="font-serif-display text-[25px] leading-none text-[var(--dl-ink)]">
+                  How are you today?
+                </h2>
+                <p className="mt-1 text-[12.5px] text-[var(--dl-ink-2)]">
+                  {selectedMood === 'great'
+                    ? 'Love that. Ride it, and save some for your workout.'
+                    : selectedMood === 'good'
+                      ? 'Good momentum. Keep the afternoon light.'
+                      : selectedMood === 'okay'
+                        ? 'Steady ground. A short walk might lift it.'
+                        : selectedMood === 'low'
+                          ? 'Slow days count too. Pick one small win.'
+                          : selectedMood === 'stressed'
+                            ? 'Easy does it. Protect your energy today.'
+                            : 'One tap logs your mood in Journal.'}
+                </p>
               </div>
             </div>
             <button
               type="button"
-              onClick={() => onNavigate('heatmap')}
-              className="rounded-full bg-[#f7f8fc] px-3 py-1 text-[11px] font-semibold pk-text-secondary hover:text-[#3451e8] dark:bg-white/[0.06]"
+              onClick={() => onNavigate('journal')}
+              className="shrink-0 rounded-full bg-[#f4f6fc] px-3 py-1.5 text-[11.5px] font-semibold text-[var(--dl-ink-2)] transition-colors hover:bg-[#e8ecff] hover:text-[#3451e8] dark:bg-white/[0.06]"
             >
-              Year heatmap ↗
+              Journal ↗
             </button>
           </div>
 
-          <div className="mt-5 grid grid-cols-5 gap-2 rounded-2xl bg-[#f7f8fc] p-2 dark:bg-white/[0.04]">
+          {/* 5-bar signal meter mood selector */}
+          <div className="mt-5 grid grid-cols-5 gap-1 rounded-[18px] bg-[#f4f6fc] p-1.5 dark:bg-white/[0.04]">
             {(
               [
                 ['stressed', 'Rough', '#e5486a'],
-                ['low', 'Low', '#f5a700'],
-                ['okay', 'Okay', '#1d8fe1'],
-                ['good', 'Good', '#7c5cff'],
+                ['low', 'Low', '#ff8a65'],
+                ['okay', 'Okay', '#ffc53d'],
+                ['good', 'Good', '#1d8fe1'],
                 ['great', 'Great', '#0e9f6e'],
               ] as const
             ).map(([key, label, color], idx) => {
@@ -515,23 +534,25 @@ export function TodayPage({
                     setSelectedMood(key);
                     onQuickMood(key);
                   }}
-                  className={`flex flex-col items-center gap-1.5 rounded-xl py-2.5 text-[11px] font-semibold transition-all ${
-                    active ? 'bg-white shadow-sm dark:bg-[#19213c]' : 'hover:bg-white/60 dark:hover:bg-white/[0.04]'
+                  className={`relative flex flex-col items-center gap-1.5 rounded-[14px] py-2.5 text-[11.5px] font-semibold transition-all ${
+                    active
+                      ? 'border border-[#e4e7f1] bg-white text-[var(--dl-ink)] shadow-[0_2px_8px_rgba(14,21,48,0.08)] dark:border-white/15 dark:bg-[#19213c]'
+                      : 'text-[var(--dl-ink-2)] hover:bg-white/60 dark:hover:bg-white/[0.04]'
                   }`}
                 >
-                  <span className="flex items-end gap-0.5 h-3.5">
-                    {[1, 2, 3, 4].map((b) => (
+                  <span className="flex h-3.5 items-end gap-[2.5px]">
+                    {[1, 2, 3, 4, 5].map((b) => (
                       <span
                         key={b}
-                        className="w-1 rounded-full"
+                        className="w-[3.5px] rounded-full transition-colors"
                         style={{
-                          height: `${b * 3 + 2}px`,
-                          backgroundColor: b <= idx + 1 ? color : 'rgba(138,145,171,0.25)',
+                          height: `${b * 2.1 + 3}px`,
+                          backgroundColor: b <= idx + 1 ? color : 'rgba(138,145,171,0.28)',
                         }}
                       />
                     ))}
                   </span>
-                  <span className={active ? 'text-[#0e1530] dark:text-white' : 'pk-text-muted'}>
+                  <span className={active ? 'font-bold text-[var(--dl-ink)]' : 'font-medium text-[var(--dl-ink-2)]'}>
                     {label}
                   </span>
                 </button>
@@ -539,10 +560,28 @@ export function TodayPage({
             })}
           </div>
 
-          <div className="mt-4">
-            <p className="dl-eyebrow mb-2">Last seven days</p>
-            <div className="grid grid-cols-7 gap-1.5">
+          {/* LAST SEVEN DAYS tall tiles — interactive click cycles mood */}
+          <div className="mt-5">
+            <div className="mb-2.5 flex items-center justify-between">
+              <p className="dl-eyebrow">Last seven days</p>
+              <button
+                type="button"
+                onClick={() => onNavigate('heatmap')}
+                className="text-[11px] font-semibold text-[var(--dl-ink-3)] transition-colors hover:text-[#3451e8]"
+              >
+                Year heatmap ↗
+              </button>
+            </div>
+            <div className="grid grid-cols-7 gap-2">
               {lastSevenDays.map((d) => {
+                const moodOrder: JournalMood[] = ['stressed', 'low', 'okay', 'good', 'great'];
+                const moodLabelMap: Record<JournalMood, string> = {
+                  stressed: 'Rough',
+                  low: 'Low',
+                  okay: 'Okay',
+                  good: 'Good',
+                  great: 'Great',
+                };
                 const moodColor =
                   d.mood === 'great'
                     ? '#0e9f6e'
@@ -555,22 +594,37 @@ export function TodayPage({
                           : d.mood === 'stressed'
                             ? '#e5486a'
                             : undefined;
+
+                const handleCycleDayMood = () => {
+                  const currentIdx = d.mood ? moodOrder.indexOf(d.mood) : -1;
+                  const nextMood = moodOrder[(currentIdx + 1) % moodOrder.length];
+                  if (d.isToday) {
+                    setSelectedMood(nextMood);
+                    onQuickMood(nextMood);
+                  } else if (onSetMoodForDate) {
+                    onSetMoodForDate(d.key, nextMood);
+                  }
+                };
+
                 return (
                   <button
                     key={d.key}
                     type="button"
-                    onClick={() => onNavigate('heatmap')}
-                    className="flex flex-col items-center gap-1"
+                    onClick={handleCycleDayMood}
+                    title={`${d.label} (${d.key}): ${d.mood ? moodLabelMap[d.mood] : 'Not logged'} — click to cycle mood`}
+                    className="group flex flex-col items-center gap-1.5"
                   >
-                    <span
-                      className="h-10 w-full rounded-xl transition-transform hover:scale-105"
-                      style={{
-                        backgroundColor: moodColor ?? 'rgba(138, 145, 171, 0.14)',
-                      }}
+                    <motion.span
+                      whileHover={{ y: -2, scale: 1.03 }}
+                      whileTap={{ scale: 0.96 }}
+                      className={`h-[64px] w-full rounded-[14px] transition-colors sm:h-[70px] ${
+                        !moodColor ? 'bg-[#f4f6fc] group-hover:bg-[#e8ecf7] dark:bg-white/[0.06]' : ''
+                      }`}
+                      style={moodColor ? { backgroundColor: moodColor } : undefined}
                     />
                     <span
-                      className={`text-[10.5px] font-semibold ${
-                        d.isToday ? 'text-[#3451e8]' : 'pk-text-muted'
+                      className={`text-[11px] font-semibold ${
+                        d.isToday ? 'text-[#3451e8]' : 'text-[var(--dl-ink-3)]'
                       }`}
                     >
                       {d.label}
@@ -582,73 +636,131 @@ export function TodayPage({
           </div>
         </div>
 
-        <div className="dl-card p-5">
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#e3f1ff] text-[#1d8fe1]">
-                <CalendarClock className="h-4 w-4" />
-              </span>
-              <div>
-                <h2 className="font-serif-display text-[22px] leading-none">This week</h2>
-                <p className="mt-1 text-xs pk-text-muted">
-                  Tap a day to inspect focus, tasks, spend &amp; health
-                </p>
+        {/* This week — tall rounded bars + dashed avg line + hover/click interactive popover */}
+        {(() => {
+          const activeDays = weekStats.filter((w) => w.focusHrs > 0);
+          const totalFocus = weekStats.reduce((s, w) => s + w.focusHrs, 0);
+          const avgFocus = activeDays.length > 0 ? totalFocus / activeDays.length : 0;
+          const maxFocus = Math.max(4, ...weekStats.map((w) => w.focusHrs));
+          const avgLinePct = Math.min(90, Math.max(10, Math.round((avgFocus / maxFocus) * 100)));
+          const inspectIdx = hoveredWeekDayIdx ?? selectedWeekDayIdx;
+          const inspectedDay = inspectIdx !== null ? weekStats[inspectIdx] : null;
+
+          return (
+            <div className="dl-card relative flex flex-col justify-between p-5 sm:p-6">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#e3f1ff] text-[#1d8fe1] dark:bg-[#15304c] dark:text-[#4aaef5]">
+                    <CalendarClock className="h-[18px] w-[18px]" />
+                  </span>
+                  <div>
+                    <h2 className="font-serif-display text-[25px] leading-none text-[var(--dl-ink)]">
+                      This week
+                    </h2>
+                    <p className="mt-1 text-[12.5px] text-[var(--dl-ink-2)] tabular-nums">
+                      {totalFocus.toFixed(1)}h of focus · {avgFocus.toFixed(1)}h a day
+                    </p>
+                  </div>
+                </div>
+
+                {/* Live floating stat pill appears smoothly on hover or click */}
+                <AnimatePresence mode="wait">
+                  {inspectedDay && (
+                    <motion.div
+                      key={inspectedDay.key}
+                      initial={{ opacity: 0, y: -4, scale: 0.96 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -4, scale: 0.96 }}
+                      transition={{ duration: 0.16 }}
+                      className="flex flex-wrap items-center gap-2 rounded-full border border-[var(--dl-line)] bg-[var(--dl-surface-2)] px-3 py-1 text-[11px] font-semibold text-[var(--dl-ink)] shadow-sm"
+                    >
+                      <span className="text-[#3451e8]">
+                        {inspectedDay.day} {inspectedDay.dateNum}
+                      </span>
+                      <span className="text-[var(--dl-ink-3)]">·</span>
+                      <span>{inspectedDay.focusHrs.toFixed(1)}h</span>
+                      <span className="text-[var(--dl-ink-3)]">·</span>
+                      <span>{inspectedDay.tasksDone} tasks</span>
+                      <span className="text-[var(--dl-ink-3)]">·</span>
+                      <span>₹{inspectedDay.spent}</span>
+                      <span className="text-[var(--dl-ink-3)]">·</span>
+                      <span className="text-[#0e9f6e]">{inspectedDay.healthPct}%</span>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              <div className="relative mt-6">
+                {/* Dashed horizontal average guide line */}
+                <div
+                  className="pointer-events-none absolute right-0 left-0 border-t border-dashed border-[#d8dfef] dark:border-white/15"
+                  style={{ bottom: `calc(${avgLinePct}% * 0.72 + 52px)` }}
+                />
+
+                <div className="relative grid grid-cols-7 gap-2 sm:gap-2.5">
+                  {weekStats.map((b, idx) => {
+                    const barHeightPct = b.focusHrs > 0 ? Math.max(14, Math.round((b.focusHrs / maxFocus) * 100)) : 0;
+                    const isFocused = inspectIdx === idx;
+                    return (
+                      <button
+                        key={b.key}
+                        type="button"
+                        onMouseEnter={() => setHoveredWeekDayIdx(idx)}
+                        onMouseLeave={() => setHoveredWeekDayIdx(null)}
+                        onClick={() => setSelectedWeekDayIdx(selectedWeekDayIdx === idx ? null : idx)}
+                        className="group flex flex-col items-center gap-2 focus:outline-none"
+                      >
+                        <div
+                          className={`relative flex h-[150px] w-full items-end overflow-hidden rounded-[14px] bg-[#f4f6fc] transition-colors sm:h-[164px] dark:bg-white/[0.05] ${
+                            isFocused ? 'ring-1 ring-[#3451e8]/30' : ''
+                          }`}
+                        >
+                          {barHeightPct > 0 ? (
+                            <motion.div
+                              initial={{ height: 0 }}
+                              animate={{ height: `${barHeightPct}%` }}
+                              transition={{ type: 'spring', stiffness: 260, damping: 26, delay: idx * 0.04 }}
+                              className={`w-full rounded-[12px] transition-colors ${
+                                b.isToday
+                                  ? 'bg-[#3451e8] group-hover:bg-[#2238c2]'
+                                  : 'bg-[#7dc4ff] group-hover:bg-[#57aff8]'
+                              }`}
+                            />
+                          ) : (
+                            <div className="h-[3px] w-full rounded-full bg-[#e2e6f2] dark:bg-white/10" />
+                          )}
+                        </div>
+
+                        <span
+                          className={`text-[11px] font-semibold ${
+                            b.isToday
+                              ? 'text-[#3451e8]'
+                              : isFocused
+                                ? 'text-[var(--dl-ink)]'
+                                : 'text-[var(--dl-ink-3)]'
+                          }`}
+                        >
+                          {b.day}
+                        </span>
+                        <span
+                          className={`flex h-6 w-6 items-center justify-center rounded-full text-[11.5px] font-bold tabular-nums transition-colors ${
+                            b.isToday
+                              ? 'bg-[#3451e8] text-white'
+                              : isFocused
+                                ? 'bg-[#e8ecff] text-[#3451e8] dark:bg-[#222c58]'
+                                : 'text-[var(--dl-ink-2)]'
+                          }`}
+                        >
+                          {b.dateNum}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
-          </div>
-
-          <div className="mt-4 grid h-[92px] grid-cols-7 items-end gap-2">
-            {weekStats.map((b, idx) => (
-              <button
-                key={b.key}
-                type="button"
-                onClick={() => setSelectedWeekDayIdx(idx)}
-                className="flex h-full flex-col items-center justify-end gap-1"
-              >
-                <div className="flex h-full w-full items-end overflow-hidden rounded-xl bg-[#f2f4fa] dark:bg-white/[0.05]">
-                  {b.pct > 0 && (
-                    <div
-                      className={`w-full rounded-xl transition-all ${
-                        b.isToday ? 'bg-[#3451e8]' : 'bg-[#7dc4ff]'
-                      }`}
-                      style={{ height: `${b.pct}%` }}
-                    />
-                  )}
-                </div>
-                <span className={`text-[10px] font-semibold ${b.isToday ? 'text-[#3451e8]' : 'pk-text-muted'}`}>
-                  {b.day}
-                </span>
-                <span
-                  className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold tabular-nums ${
-                    b.isToday ? 'bg-[#3451e8] text-white' : 'pk-text-muted'
-                  }`}
-                >
-                  {b.dateNum}
-                </span>
-              </button>
-            ))}
-          </div>
-
-          {/* Selected Day Breakdown */}
-          <div className="mt-3 grid grid-cols-4 gap-2 rounded-2xl bg-[#f7f8fc] p-2.5 text-center dark:bg-white/[0.04]">
-            <div>
-              <p className="text-[9.5px] font-bold uppercase pk-text-muted">Focus</p>
-              <p className="text-xs font-bold tabular-nums">{activeWeekDay.focusHrs.toFixed(1)}h</p>
-            </div>
-            <div>
-              <p className="text-[9.5px] font-bold uppercase pk-text-muted">Tasks</p>
-              <p className="text-xs font-bold tabular-nums">{activeWeekDay.tasksDone}</p>
-            </div>
-            <div>
-              <p className="text-[9.5px] font-bold uppercase pk-text-muted">Spent</p>
-              <p className="text-xs font-bold tabular-nums">₹{activeWeekDay.spent}</p>
-            </div>
-            <div>
-              <p className="text-[9.5px] font-bold uppercase pk-text-muted">Health</p>
-              <p className="text-xs font-bold tabular-nums">{activeWeekDay.healthPct}%</p>
-            </div>
-          </div>
-        </div>
+          );
+        })()}
       </section>
 
       {/* 4. "YOUR DAY" GLOSSY PILL TIMELINE */}
