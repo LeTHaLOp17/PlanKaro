@@ -1023,6 +1023,7 @@ export default function App() {
             <MoodHeatmapPage
               moodLog={data.moodLog}
               onSetMoodForDate={handleSetMoodForDate}
+              onNavigate={navigate}
             />
           )}
 
