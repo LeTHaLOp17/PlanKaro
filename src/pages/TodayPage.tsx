@@ -18,6 +18,7 @@ import {
   TodaysListCard,
 } from '../components/planner/TodayWidgets';
 import { getLocalDateKey, type GroupedItems } from '../lib/schedule';
+import { setSharedDayPhase } from '../lib/dayPhase';
 import type { ItemType, JournalMood, PlanKaroData, PlannerItem, TabKey } from '../types';
 
 type SkyMode = Phase;
@@ -106,6 +107,10 @@ export function TodayPage({
     const t = window.setInterval(() => setClock(new Date()), 1000);
     return () => window.clearInterval(t);
   }, []);
+
+  useEffect(() => {
+    setSharedDayPhase(sky);
+  }, [sky]);
 
   useEffect(() => {
     if (!focusRunning) return;

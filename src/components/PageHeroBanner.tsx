@@ -1,4 +1,6 @@
 import { motion } from 'framer-motion';
+import { Moon, Sun, Sunrise, Sunset } from 'lucide-react';
+import { useSharedDayPhase } from '../lib/dayPhase';
 
 export type HeroTheme =
   | 'calendar'
@@ -109,6 +111,23 @@ export function PageHeroBanner({
 }) {
   const t = THEMES[theme];
   const gradId = `pkHero-${theme}`;
+  const phase = useSharedDayPhase();
+  const isNight = phase === 'night';
+  const isDusk = phase === 'dusk';
+  const isDawn = phase === 'dawn';
+
+  const orbY = isDawn ? 112 : isDusk ? 124 : isNight ? 66 : 70;
+  const orbColor = isNight ? '#f8fafc' : isDusk ? '#ff9e74' : isDawn ? '#ffd59a' : t.orb;
+  const skyOverlay = isNight
+    ? 'linear-gradient(180deg, rgba(10,14,38,0.72) 0%, rgba(28,32,78,0.52) 100%)'
+    : isDusk
+      ? 'linear-gradient(180deg, rgba(120,42,102,0.34) 0%, rgba(255,122,72,0.34) 100%)'
+      : isDawn
+        ? 'linear-gradient(180deg, rgba(255,159,194,0.30) 0%, rgba(255,220,170,0.22) 100%)'
+        : 'none';
+  const PhaseIcon = isNight ? Moon : isDusk ? Sunset : isDawn ? Sunrise : Sun;
+  const phaseLabel = isNight ? 'Night' : isDusk ? 'Dusk' : isDawn ? 'Dawn' : 'Day';
+  const moonCutId = `pkHeroMoonCut-${theme}`;
 
   return (
     <motion.section
@@ -134,42 +153,85 @@ export function PageHeroBanner({
         </defs>
         <rect width="1000" height="260" fill={`url(#${gradId})`} />
 
-        {/* Faint twinkling stars */}
-        {[[120, 32], [290, 24], [520, 36], [710, 26], [920, 38]].map(([cx, cy], i) => (
+        {/* Live Day/Night phase atmospheric overlay synced from Home Day Dial */}
+        {skyOverlay !== 'none' && (
+          <foreignObject x="0" y="0" width="1000" height="260">
+            <div style={{ width: '100%', height: '100%', background: skyOverlay, transition: 'background 0.6s ease' }} />
+          </foreignObject>
+        )}
+
+        {/* Twinkling stars (bright & plentiful at night/dusk!) */}
+        {[
+          [120, 32],
+          [240, 56],
+          [290, 24],
+          [420, 48],
+          [520, 36],
+          [635, 22],
+          [710, 26],
+          [785, 42],
+          [920, 38],
+        ].map(([cx, cy], i) => (
           <motion.circle
             key={cx}
             cx={cx}
             cy={cy}
-            r={i % 2 === 0 ? 1.8 : 1.3}
+            r={isNight ? (i % 2 === 0 ? 2.4 : 1.6) : i % 2 === 0 ? 1.8 : 1.3}
             fill="#ffffff"
-            animate={{ opacity: [0.18, 0.88, 0.18] }}
-            transition={{ duration: 2.8 + i * 0.5, repeat: Infinity, ease: 'easeInOut' }}
+            animate={{
+              opacity: isNight
+                ? [0.45, 1, 0.45]
+                : isDusk
+                  ? [0.22, 0.68, 0.22]
+                  : [0.1, 0.45, 0.1],
+            }}
+            transition={{ duration: 2.6 + i * 0.4, repeat: Infinity, ease: 'easeInOut' }}
           />
         ))}
 
-        {/* Pulsing glowing sun/moon locked cleanly to center */}
+        {/* Pulsing glowing Sun / Crescent Moon synced to Home Day Dial */}
         <motion.circle
           cx="840"
-          cy="72"
-          fill={t.orb}
-          animate={{ r: [76, 90, 76], opacity: [0.1, 0.22, 0.1] }}
+          cy={orbY}
+          fill={orbColor}
+          animate={{ r: [74, 88, 74], opacity: [isNight ? 0.08 : 0.12, isNight ? 0.18 : 0.24, isNight ? 0.08 : 0.12] }}
           transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
         />
         <motion.circle
           cx="840"
-          cy="72"
-          fill={t.orb}
-          animate={{ r: [52, 64, 52], opacity: [0.2, 0.34, 0.2] }}
+          cy={orbY}
+          fill={orbColor}
+          animate={{ r: [50, 62, 50], opacity: [isNight ? 0.16 : 0.22, isNight ? 0.28 : 0.34, isNight ? 0.16 : 0.22] }}
           transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
         />
-        <motion.circle
-          cx="840"
-          cy="72"
-          r="24"
-          fill={t.orb}
-          animate={{ opacity: [0.9, 1, 0.9] }}
-          transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }}
-        />
+        {isNight ? (
+          <g>
+            <defs>
+              <mask id={moonCutId}>
+                <rect x="790" y="16" width="100" height="100" fill="#ffffff" />
+                <circle cx="852" cy={orbY - 7} r="20" fill="#000000" />
+              </mask>
+            </defs>
+            <motion.circle
+              cx="840"
+              cy={orbY}
+              r="24"
+              fill={orbColor}
+              mask={`url(#${moonCutId})`}
+              animate={{ opacity: [0.92, 1, 0.92] }}
+              transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }}
+            />
+          </g>
+        ) : (
+          <motion.circle
+            cx="840"
+            cy={orbY}
+            r="24"
+            fill={orbColor}
+            animate={{ opacity: [0.9, 1, 0.9] }}
+            transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }}
+          />
+        )}
 
         {/* Gliding birds */}
         <motion.g
@@ -340,6 +402,15 @@ export function PageHeroBanner({
           </>
         )}
       </svg>
+
+      {/* Small live Day/Night sync badge in top-right */}
+      <span
+        className="pointer-events-none absolute top-4 right-5 z-20 hidden items-center gap-1 rounded-full bg-white/18 px-2.5 py-1 text-[10.5px] font-bold text-white backdrop-blur-md sm:inline-flex"
+        title="Synced with your Home Day Dial"
+      >
+        <PhaseIcon className="h-3 w-3" />
+        {phaseLabel}
+      </span>
 
       <div className="relative z-10 flex flex-col gap-4 p-5 text-white sm:flex-row sm:items-end sm:justify-between sm:p-7">
         <div className="min-w-0">
