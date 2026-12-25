@@ -110,6 +110,7 @@ export function RemindersPage({
   const [title, setTitle] = useState('');
   const [kind, setKind] = useState<RemKind>('medicine');
   const [time, setTime] = useState('09:00');
+  const [dateHint, setDateHint] = useState('');
   const [repeat, setRepeat] = useState<'daily' | 'once' | 'yearly'>('daily');
   const [nag, setNag] = useState(true);
   const [toast, setToast] = useState('');
@@ -136,10 +137,14 @@ export function RemindersPage({
       repeat,
       nagUntilReply: nag,
       active: true,
+      dateHint: dateHint || undefined,
     };
     commit([item, ...reminders]);
     setTitle('');
-    showToast(`${KIND_META[kind].emoji} Reminder scheduled for ${time}!`);
+    setDateHint('');
+    showToast(
+      `${KIND_META[kind].emoji} Reminder scheduled${dateHint ? ` for ${dateHint}` : ''} at ${time}!`,
+    );
   };
 
   const handleAutoScheduleBirthdays = () => {
@@ -180,8 +185,38 @@ export function RemindersPage({
     [items],
   );
 
-  const visible = reminders.filter((r) => filter === 'all' || r.kind === filter);
-  const activeCount = reminders.filter((r) => r.active).length;
+  // Merge live Birthdays (from Family) & pending Event Registrations (from Events) automatically!
+  const syncedReminders = useMemo< (TelegramReminder & { autoSource?: string })[] >(() => {
+    const manualTitles = new Set(reminders.map((r) => r.title.toLowerCase()));
+    const liveBirthdays: (TelegramReminder & { autoSource: string })[] = birthdays
+      .filter((b) => !manualTitles.has(`${b.name}'s birthday wish`.toLowerCase()))
+      .map((b) => ({
+        id: `auto-bday-${b.id}`,
+        title: `${b.name}'s birthday wish`,
+        kind: 'birthday',
+        time: '09:00',
+        repeat: 'yearly',
+        nagUntilReply: false,
+        active: true,
+        dateHint: b.date,
+        autoSource: 'Family',
+      }));
+    const liveRegs: (TelegramReminder & { autoSource: string })[] = pendingRegistrations.map((ev) => ({
+      id: `auto-reg-${ev.id}`,
+      title: ev.title,
+      kind: 'event',
+      time: new Date(ev.dueAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false }),
+      repeat: 'once',
+      nagUntilReply: true,
+      active: true,
+      dateHint: ev.dueAt.slice(0, 10),
+      autoSource: 'Events',
+    }));
+    return [...reminders, ...liveBirthdays, ...liveRegs];
+  }, [reminders, birthdays, pendingRegistrations]);
+
+  const visible = syncedReminders.filter((r) => filter === 'all' || r.kind === filter);
+  const activeCount = syncedReminders.filter((r) => r.active).length;
 
   return (
     <div className="animate-page-in space-y-6 pb-10">
@@ -259,7 +294,7 @@ export function RemindersPage({
             placeholder="Reminder (e.g. Evening medicine, Register for hackathon...)"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="h-10 rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface-2)]/60 px-3.5 text-xs font-medium outline-none focus:border-[#0284c7] sm:col-span-5"
+            className="h-10 rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface-2)]/60 px-3.5 text-xs font-medium outline-none focus:border-[#0284c7] sm:col-span-4"
           />
           <select
             value={kind}
@@ -272,15 +307,22 @@ export function RemindersPage({
             <option value="custom">🔔 Custom</option>
           </select>
           <input
+            type="date"
+            value={dateHint}
+            onChange={(e) => setDateHint(e.target.value)}
+            title="Optional custom start date"
+            className="h-10 rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface-2)]/60 px-2.5 text-xs font-semibold outline-none focus:border-[#0284c7] sm:col-span-2"
+          />
+          <input
             type="time"
             value={time}
             onChange={(e) => setTime(e.target.value)}
-            className="h-10 rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface-2)]/60 px-3 text-xs font-bold outline-none sm:col-span-2"
+            className="h-10 rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface-2)]/60 px-2.5 text-xs font-bold outline-none sm:col-span-2"
           />
           <select
             value={repeat}
             onChange={(e) => setRepeat(e.target.value as 'daily' | 'once' | 'yearly')}
-            className="h-10 rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface-2)]/60 px-2.5 text-xs font-bold outline-none sm:col-span-1"
+            className="h-10 rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface-2)]/60 px-2 text-xs font-bold outline-none sm:col-span-1"
           >
             <option value="daily">Daily</option>
             <option value="once">Once</option>
@@ -288,10 +330,9 @@ export function RemindersPage({
           </select>
           <button
             type="submit"
-            className="inline-flex h-10 items-center justify-center gap-1 rounded-full bg-gradient-to-r from-[#0284c7] to-[#3451e8] text-xs font-extrabold text-white shadow-sm hover:opacity-95 sm:col-span-2"
+            className="inline-flex h-10 items-center justify-center gap-1 rounded-full bg-gradient-to-r from-[#0284c7] to-[#3451e8] text-xs font-extrabold text-white shadow-sm hover:opacity-95 sm:col-span-1"
           >
             <Plus className="h-4 w-4" />
-            Add
           </button>
         </div>
 
@@ -327,7 +368,7 @@ export function RemindersPage({
                 />
               )}
               <span className="relative z-10">
-                {k === 'all' ? `All (${reminders.length})` : `${KIND_META[k].emoji} ${KIND_META[k].label}`}
+                {k === 'all' ? `All (${syncedReminders.length})` : `${KIND_META[k].emoji} ${KIND_META[k].label}`}
               </span>
             </button>
           );
@@ -372,14 +413,21 @@ export function RemindersPage({
                       </p>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => remove(r.id)}
-                    aria-label="Delete reminder"
-                    className="rounded-lg p-1.5 text-[var(--dl-ink-3)] hover:bg-[#ffe8ee] hover:text-[#e5486a]"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                  {!r.autoSource && (
+                    <button
+                      type="button"
+                      onClick={() => remove(r.id)}
+                      aria-label="Delete reminder"
+                      className="rounded-lg p-1.5 text-[var(--dl-ink-3)] hover:bg-[#ffe8ee] hover:text-[#e5486a]"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  )}
+                  {r.autoSource && (
+                    <span className="rounded-full bg-[#e0f6ec] px-2 py-0.5 text-[9.5px] font-extrabold text-[#0e9f6e]">
+                      Synced · {r.autoSource}
+                    </span>
+                  )}
                 </div>
 
                 <div>
