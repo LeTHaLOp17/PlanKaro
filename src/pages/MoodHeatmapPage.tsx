@@ -646,14 +646,14 @@ export function MoodHeatmapPage({
         </div>
 
         {/* Horizontal 12-row Jan..Dec pixel matrix */}
-        <div className="overflow-x-auto pb-2">
-          <div className="min-w-[780px] space-y-1.5">
+        <div className="overflow-x-auto pb-1">
+          <div className="min-w-[640px] space-y-1">
             {MONTHS.map((label, monthIdx) => {
               const days = new Date(year, monthIdx + 1, 0).getDate();
               return (
                 <div key={label} className="flex items-center gap-2">
-                  <span className="w-8 shrink-0 text-[11px] font-bold pk-text-muted">{label}</span>
-                  <div className="grid flex-1 grid-cols-31 gap-1.5" style={{ gridTemplateColumns: 'repeat(31, minmax(0, 1fr))' }}>
+                  <span className="w-7 shrink-0 text-[10.5px] font-bold pk-text-muted">{label}</span>
+                  <div className="grid flex-1 gap-1" style={{ gridTemplateColumns: 'repeat(31, minmax(0, 1fr))' }}>
                     {Array.from({ length: 31 }, (_, dayIdx) => {
                       const day = dayIdx + 1;
                       if (day > days) return <span key={dayIdx} className="aspect-square" />;

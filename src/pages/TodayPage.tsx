@@ -300,9 +300,9 @@ export function TodayPage({
                       <p className="truncate text-[9.5px] font-semibold uppercase tracking-[0.12em] text-white/75 sm:text-[10px]">
                         {chip.label}
                       </p>
-                      <p className="mt-0.5 flex items-baseline gap-1 font-serif-display text-[22px] leading-none tabular-nums sm:text-[28px]">
+                      <p className="mt-0.5 flex items-baseline gap-1 font-serif-display text-[22px] leading-tight tabular-nums sm:text-[28px]">
                         {chip.num}
-                        <span className="truncate font-sans text-[10px] text-white/70 sm:text-[11px]">{chip.den}</span>
+                        <span className="truncate pb-0.5 font-sans text-[10px] leading-normal text-white/70 sm:text-[11px]">{chip.den}</span>
                       </p>
                       <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/20">
                         <div className="h-full rounded-full bg-white" style={{ width: `${chip.pct}%` }} />
