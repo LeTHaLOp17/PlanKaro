@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Clock, KeyRound, Lock, Mail, ShieldCheck, User } from 'lucide-react';
+import { ArrowRight, Clock, Eye, EyeOff, KeyRound, Lock, Mail, ShieldCheck, User } from 'lucide-react';
 import DayScene from '../components/planner/DayScene';
 import {
   isSupabaseConfigured,
@@ -17,6 +17,9 @@ export function LoginPage({ onSignIn }: LoginPageProps) {
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPass, setShowPass] = useState(false);
+  const [showConfirmPass, setShowConfirmPass] = useState(false);
   const [otpCode, setOtpCode] = useState('');
   const [mode, setMode] = useState<'login' | 'signup' | 'verify'>('login');
   const [busy, setBusy] = useState(false);
@@ -71,6 +74,10 @@ export function LoginPage({ onSignIn }: LoginPageProps) {
         );
         return;
       }
+      if (password !== confirmPassword) {
+        setErrorMsg('Passwords do not match. Please re-enter the same password.');
+        return;
+      }
     } else if (!cleanEmail || password.length < 6) {
       setErrorMsg('Enter your email and password.');
       return;
@@ -88,7 +95,7 @@ export function LoginPage({ onSignIn }: LoginPageProps) {
       }
       if ('needsConfirm' in res && res.needsConfirm) {
         setInfoMsg(
-          `We sent a verification code to ${cleanEmail}. Enter the 6-digit code below (or click the link in your email) to verify your account.`,
+          `Account created! We sent a verification email to ${cleanEmail}. Open your inbox (check Spam / Promotions too) and click the confirmation link — then return here to Sign in. If your email includes a 6-digit code, you can enter it below instead.`,
         );
         setMode('verify');
         return;
@@ -235,12 +242,20 @@ export function LoginPage({ onSignIn }: LoginPageProps) {
                   <span className="relative mt-1.5 block">
                     <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8a91ab]" />
                     <input
-                      type="password"
+                      type={showPass ? 'text' : 'password'}
                       placeholder={mode === 'signup' ? 'Min 8 chars, Aa1!' : '••••••••'}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="h-11 w-full rounded-xl border border-[#e4e7f1] bg-[#f7f8fc] pl-10 pr-4 text-sm outline-none focus:border-[#3451e8] dark:border-white/10 dark:bg-white/[0.05]"
+                      className="h-11 w-full rounded-xl border border-[#e4e7f1] bg-[#f7f8fc] pl-10 pr-11 text-sm outline-none focus:border-[#3451e8] dark:border-white/10 dark:bg-white/[0.05]"
                     />
+                    <button
+                      type="button"
+                      onClick={() => setShowPass((v) => !v)}
+                      aria-label={showPass ? 'Hide password' : 'Show password'}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8a91ab] hover:text-[#3451e8]"
+                    >
+                      {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
                   </span>
                   {mode === 'signup' && password.length > 0 && (() => {
                     const checks = [
@@ -280,6 +295,36 @@ export function LoginPage({ onSignIn }: LoginPageProps) {
                     );
                   })()}
                 </label>
+
+                {mode === 'signup' && (
+                  <label className="block">
+                    <span className="dl-eyebrow">Confirm password</span>
+                    <span className="relative mt-1.5 block">
+                      <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8a91ab]" />
+                      <input
+                        type={showConfirmPass ? 'text' : 'password'}
+                        required
+                        placeholder="Re-enter password"
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        className="h-11 w-full rounded-xl border border-[#e4e7f1] bg-[#f7f8fc] pl-10 pr-11 text-sm outline-none focus:border-[#3451e8] dark:border-white/10 dark:bg-white/[0.05]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowConfirmPass((v) => !v)}
+                        aria-label={showConfirmPass ? 'Hide confirm password' : 'Show confirm password'}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8a91ab] hover:text-[#3451e8]"
+                      >
+                        {showConfirmPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </button>
+                    </span>
+                    {confirmPassword.length > 0 && confirmPassword !== password && (
+                      <p className="mt-1 text-[11px] font-semibold text-[#e5486a]">
+                        Passwords do not match
+                      </p>
+                    )}
+                  </label>
+                )}
               </>
             )}
 
