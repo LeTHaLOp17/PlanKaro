@@ -1,8 +1,24 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
+import {
+  Area,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ComposedChart,
+  Line,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
 import {
   Activity,
   Droplets,
   Dumbbell,
+  Flame,
   Footprints,
   Minus,
   Pill,
@@ -58,6 +74,32 @@ export function RoutinePage({
 
   const waterPct = Math.min(100, Math.round((water.todayLiters / Math.max(0.5, water.dailyGoalL)) * 100));
   const stepsPct = Math.min(100, Math.round((fitness.todaySteps / Math.max(1, fitness.stepGoal)) * 100));
+  const readinessPct = Math.round(waterPct * 0.45 + stepsPct * 0.45 + Math.min(100, fitness.runs.length * 35) * 0.1);
+
+  const weeklyHealthData = useMemo(() => {
+    const todayIdx = (new Date().getDay() + 6) % 7;
+    const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const baseSteps = [6820, 9140, 7420, 10280, 8640, 5910, 7950];
+    const baseWater = [2.75, 3.5, 3.0, 4.0, 3.25, 2.5, 3.0];
+    return labels.map((day, idx) => ({
+      day,
+      steps: idx === todayIdx ? fitness.todaySteps : idx < todayIdx ? baseSteps[idx] : 0,
+      water: idx === todayIdx ? Number(water.todayLiters.toFixed(2)) : idx < todayIdx ? baseWater[idx] : 0,
+      isToday: idx === todayIdx,
+    }));
+  }, [fitness.todaySteps, water.todayLiters]);
+
+  const runChartData = useMemo(() => {
+    return [...fitness.runs]
+      .slice(0, 8)
+      .reverse()
+      .map((r, idx) => ({
+        name: new Date(r.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) || `Run ${idx + 1}`,
+        km: r.distanceKm,
+        pace: Number((r.durationMinutes / Math.max(0.1, r.distanceKm)).toFixed(2)),
+        mins: r.durationMinutes,
+      }));
+  }, [fitness.runs]);
 
   const parsedDist = Number.parseFloat(distInput);
   const parsedTime = Number.parseFloat(timeInput);
@@ -124,7 +166,7 @@ export function RoutinePage({
                 stroke="#1d8fe1"
                 strokeWidth="3"
               />
-              {/* Animated liquid level (0 -> 4L) */}
+              {/* Animated liquid level (0 -> 4L) with rising bubbles */}
               <g clipPath="url(#bottleClip4L)">
                 <rect
                   x="18"
@@ -143,6 +185,18 @@ export function RoutinePage({
                   opacity="0.32"
                   style={{ transition: 'y 580ms cubic-bezier(0.22, 1, 0.36, 1)' }}
                 />
+                {waterPct > 8 &&
+                  [36, 54, 68].map((bx, i) => (
+                    <motion.circle
+                      key={bx}
+                      cx={bx}
+                      r={2.5 + (i % 2)}
+                      fill="#ffffff"
+                      opacity="0.55"
+                      animate={{ cy: [172, 48 + (1 - waterPct / 100) * 130], opacity: [0.65, 0] }}
+                      transition={{ duration: 2.6 + i * 0.7, repeat: Infinity, ease: 'easeOut', delay: i * 0.5 }}
+                    />
+                  ))}
               </g>
               {/* Proper etched liter markings: 4L, 3L, 2L, 1L, 0.5L */}
               {[
@@ -273,17 +327,178 @@ export function RoutinePage({
         </section>
       </div>
 
+      {/* Live Health Visualizers: Readiness Ring + Weekly Steps & Hydration Composed Chart */}
+      <div className="grid gap-4 lg:grid-cols-12">
+        <section className="dl-card flex flex-col items-center justify-between gap-4 p-5 sm:flex-row lg:col-span-4">
+          <div className="relative flex h-32 w-32 shrink-0 items-center justify-center">
+            <svg viewBox="0 0 120 120" className="h-32 w-32 -rotate-90">
+              <defs>
+                <linearGradient id="healthRingGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#0e9f6e" />
+                  <stop offset="100%" stopColor="#1d8fe1" />
+                </linearGradient>
+              </defs>
+              <circle cx="60" cy="60" r="48" fill="none" stroke="var(--dl-surface-2)" strokeWidth="12" />
+              <motion.circle
+                cx="60"
+                cy="60"
+                r="48"
+                fill="none"
+                stroke="url(#healthRingGrad)"
+                strokeWidth="12"
+                strokeLinecap="round"
+                strokeDasharray={2 * Math.PI * 48}
+                initial={{ strokeDashoffset: 2 * Math.PI * 48 }}
+                animate={{ strokeDashoffset: 2 * Math.PI * 48 * (1 - readinessPct / 100) }}
+                transition={{ type: 'spring', stiffness: 120, damping: 20 }}
+              />
+            </svg>
+            <div className="absolute flex flex-col items-center text-center">
+              <span className="font-serif-display text-3xl leading-none tabular-nums text-[var(--dl-ink)]">
+                {readinessPct}%
+              </span>
+              <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--dl-ink-3)]">
+                Vitality
+              </span>
+            </div>
+          </div>
+
+          <div className="w-full flex-1 space-y-2.5">
+            <div className="flex items-center gap-1.5">
+              <Flame className="h-4 w-4 text-[#0e9f6e]" />
+              <h2 className="font-serif-display text-[22px] leading-none">Daily readiness</h2>
+            </div>
+            {[
+              { label: 'Hydration', pct: waterPct, color: '#1d8fe1' },
+              { label: 'Steps', pct: stepsPct, color: '#0e9f6e' },
+              { label: 'Runs', pct: Math.min(100, fitness.runs.length * 35), color: '#7c5cff' },
+            ].map((row) => (
+              <div key={row.label} className="space-y-1">
+                <div className="flex justify-between text-[11px] font-semibold text-[var(--dl-ink-2)]">
+                  <span>{row.label}</span>
+                  <span className="tabular-nums">{row.pct}%</span>
+                </div>
+                <div className="h-1.5 overflow-hidden rounded-full bg-[var(--dl-surface-2)]">
+                  <motion.div
+                    initial={{ width: 0 }}
+                    animate={{ width: `${row.pct}%` }}
+                    transition={{ type: 'spring', stiffness: 180, damping: 24 }}
+                    className="h-full rounded-full"
+                    style={{ backgroundColor: row.color }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="dl-card p-5 lg:col-span-8">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-serif-display text-[23px] leading-none">Weekly Steps &amp; Hydration</h2>
+              <p className="mt-1 text-xs pk-text-muted">Bars: steps · Line: water intake (L)</p>
+            </div>
+            <span className="rounded-full bg-[#e0f6ec] px-2.5 py-1 text-[11px] font-semibold text-[#0e9f6e]">
+              Goal: {(fitness.stepGoal / 1000).toFixed(0)}k steps
+            </span>
+          </div>
+
+          <div className="h-[190px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <ComposedChart data={weeklyHealthData} margin={{ top: 10, right: 8, left: -18, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="stepBarGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#34d399" />
+                    <stop offset="100%" stopColor="#0e9f6e" />
+                  </linearGradient>
+                  <linearGradient id="waterAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#1d8fe1" stopOpacity="0.22" />
+                    <stop offset="100%" stopColor="#1d8fe1" stopOpacity="0.02" />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 4" vertical={false} stroke="#e4e7f1" />
+                <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: '#8a91ab', fontSize: 11, fontWeight: 600 }} />
+                <YAxis yAxisId="left" axisLine={false} tickLine={false} tick={{ fill: '#8a91ab', fontSize: 10 }} />
+                <YAxis yAxisId="right" orientation="right" domain={[0, 4.5]} hide />
+                <ReferenceLine yAxisId="left" y={fitness.stepGoal} stroke="#0e9f6e" strokeDasharray="4 4" opacity={0.5} />
+                <Tooltip
+                  cursor={{ fill: 'rgba(14, 159, 110, 0.06)', radius: 8 }}
+                  content={({ active, payload }) => {
+                    if (!active || !payload?.length) return null;
+                    const row = payload[0].payload as (typeof weeklyHealthData)[number];
+                    return (
+                      <div className="rounded-xl border border-[#e4e7f1] bg-white/95 px-3 py-2 text-xs shadow-lg backdrop-blur-md">
+                        <p className="font-bold text-[#0e1530]">{row.day} {row.isToday ? '· Today' : ''}</p>
+                        <p className="mt-0.5 font-semibold text-[#0e9f6e]">{row.steps.toLocaleString('en-IN')} steps</p>
+                        <p className="font-semibold text-[#1d8fe1]">{row.water.toFixed(2)} L water</p>
+                      </div>
+                    );
+                  }}
+                />
+                <Bar yAxisId="left" dataKey="steps" radius={[8, 8, 4, 4]} maxBarSize={32}>
+                  {weeklyHealthData.map((d) => (
+                    <Cell key={d.day} fill={d.isToday ? '#3451e8' : 'url(#stepBarGrad)'} />
+                  ))}
+                </Bar>
+                <Area yAxisId="right" type="monotone" dataKey="water" stroke="none" fill="url(#waterAreaGrad)" />
+                <Line
+                  yAxisId="right"
+                  type="monotone"
+                  dataKey="water"
+                  stroke="#1d8fe1"
+                  strokeWidth={2.5}
+                  dot={{ r: 3.5, fill: '#fff', stroke: '#1d8fe1', strokeWidth: 2 }}
+                />
+              </ComposedChart>
+            </ResponsiveContainer>
+          </div>
+        </section>
+      </div>
+
       {/* Running Log */}
       <section className="pk-card space-y-4 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Activity className="h-4 w-4 text-[#007AFF] dark:text-[#0A84FF]" />
-            <h2 className="text-base font-semibold">Running Log &amp; Pace</h2>
+            <h2 className="font-serif-display text-[22px] leading-none">Running Log &amp; Pace</h2>
           </div>
           <span className="pk-subtle px-3 py-1 text-xs font-semibold tabular-nums">
             {formatPace(parsedDist, parsedTime)} · {formatSpeedKmh(parsedDist, parsedTime)}
           </span>
         </div>
+
+        {runChartData.length > 0 && (
+          <div className="h-[150px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={runChartData} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="runKmGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#7c5cff" />
+                    <stop offset="100%" stopColor="#3451e8" />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 4" vertical={false} stroke="#e4e7f1" />
+                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#8a91ab', fontSize: 10.5 }} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fill: '#8a91ab', fontSize: 10 }} />
+                <Tooltip
+                  cursor={{ fill: 'rgba(52, 81, 232, 0.06)', radius: 8 }}
+                  content={({ active, payload }) => {
+                    if (!active || !payload?.length) return null;
+                    const r = payload[0].payload as (typeof runChartData)[number];
+                    return (
+                      <div className="rounded-xl border border-[#e4e7f1] bg-white/95 px-3 py-2 text-xs shadow-lg">
+                        <p className="font-bold text-[#0e1530]">{r.name}</p>
+                        <p className="font-semibold text-[#3451e8]">{r.km} km in {r.mins} min</p>
+                        <p className="font-semibold text-[#7c5cff]">{r.pace} min/km pace</p>
+                      </div>
+                    );
+                  }}
+                />
+                <Bar dataKey="km" fill="url(#runKmGrad)" radius={[8, 8, 4, 4]} maxBarSize={34} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        )}
 
         <form onSubmit={handleLogRun} className="grid gap-2.5 sm:grid-cols-4">
           <label className="text-xs font-medium pk-text-muted">

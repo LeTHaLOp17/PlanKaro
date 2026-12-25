@@ -548,8 +548,8 @@ export function PlansPage({
       {subTab === 'goals' && (
         <div className="space-y-5">
           <section className="dl-card grid overflow-hidden lg:grid-cols-12">
-            {/* Interactive SVG Mountain */}
-            <div className="relative min-h-[300px] overflow-hidden bg-gradient-to-b from-[#6ab3ec] via-[#9ccff5] to-[#d9efff] lg:col-span-8">
+            {/* Interactive SVG Mountain — responsive height + larger animated hiker character */}
+            <div className="relative aspect-[16/10] min-h-[260px] overflow-hidden bg-gradient-to-b from-[#6ab3ec] via-[#9ccff5] to-[#d9efff] sm:aspect-[16/9] lg:col-span-8 lg:aspect-auto lg:min-h-[390px]">
               <div className="absolute left-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[12px] font-semibold text-[#0e1530] shadow-sm">
                 <Mountain className="h-3.5 w-3.5 text-[#0e9f6e]" />
                 {overallPct}% of the way up
@@ -596,40 +596,50 @@ export function PlansPage({
                   opacity="0.6"
                 />
 
-                {/* Animated hiker character climbing along the trail based on overallPct */}
+                {/* Larger animated hiker character climbing along the trail based on overallPct */}
                 {(() => {
                   const t = Math.max(0.08, Math.min(0.92, overallPct / 100));
                   const hx = Math.round(90 + t * 365);
                   const hy = Math.round(284 - t * 212);
                   return (
-                    <motion.g
-                      animate={{ y: [0, -5, 0] }}
-                      transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-                    >
-                      {/* Shadow */}
-                      <ellipse cx={hx} cy={hy + 2} rx="8" ry="2.5" fill="#0e1530" opacity="0.2" />
-                      {/* Legs */}
-                      <line x1={hx - 2} y1={hy - 8} x2={hx - 5} y2={hy} stroke="#1e293b" strokeWidth="2.5" strokeLinecap="round" />
-                      <line x1={hx + 2} y1={hy - 8} x2={hx + 6} y2={hy - 1} stroke="#1e293b" strokeWidth="2.5" strokeLinecap="round" />
-                      {/* Backpack */}
-                      <rect x={hx - 9} y={hy - 20} width="6" height="10" rx="2" fill="#e5486a" />
-                      {/* Torso */}
-                      <rect x={hx - 4} y={hy - 21} width="8" height="13" rx="3" fill="#3451e8" />
-                      {/* Head */}
-                      <circle cx={hx} cy={hy - 26} r="4.5" fill="#f1c27d" />
-                      <path d={`M${hx - 4.5},${hy - 27} Q${hx},${hy - 32} ${hx + 4.5},${hy - 27}`} fill="#1e293b" />
-                      {/* Little waving pennant flag anchored to hiker hand */}
-                      <g transform={`translate(${hx + 6}, ${hy - 14})`}>
-                        <line x1="0" y1="0" x2="4" y2="-18" stroke="#0e1530" strokeWidth="1.8" strokeLinecap="round" />
-                        <motion.polygon
-                          points="4,-18 18,-13 4,-8"
-                          fill="#7c5cff"
-                          animate={{ scaleX: [1, 0.82, 1] }}
-                          transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-                          style={{ transformBox: 'fill-box', transformOrigin: 'left center' }}
-                        />
-                      </g>
-                    </motion.g>
+                    <g transform={`translate(${hx}, ${hy})`}>
+                      <motion.g
+                        animate={{ y: [0, -6, 0] }}
+                        transition={{ duration: 2.1, repeat: Infinity, ease: 'easeInOut' }}
+                        transform="scale(1.6)"
+                      >
+                        {/* Ground shadow */}
+                        <ellipse cx="0" cy="2" rx="9" ry="2.8" fill="#0e1530" opacity="0.22" />
+                        {/* Boots & legs */}
+                        <line x1="-2.5" y1="-9" x2="-6" y2="0" stroke="#1e293b" strokeWidth="2.8" strokeLinecap="round" />
+                        <line x1="2.5" y1="-9" x2="6" y2="-1" stroke="#1e293b" strokeWidth="2.8" strokeLinecap="round" />
+                        <circle cx="-6" cy="0.5" r="1.8" fill="#78350f" />
+                        <circle cx="6.2" cy="-0.5" r="1.8" fill="#78350f" />
+                        {/* Backpack */}
+                        <rect x="-10" y="-22" width="7" height="12" rx="2.5" fill="#e5486a" />
+                        <rect x="-9" y="-20" width="5" height="3" rx="1" fill="#ff8fa6" />
+                        {/* Torso + scarf */}
+                        <rect x="-4.5" y="-23" width="9" height="14" rx="3.5" fill="#3451e8" />
+                        <rect x="-4.5" y="-23" width="9" height="3" rx="1.2" fill="#ffc53d" />
+                        {/* Head + cozy cap */}
+                        <circle cx="0" cy="-28.5" r="5" fill="#f1c27d" />
+                        <path d="M-5.2,-29.5 Q0,-35.5 5.2,-29.5 Z" fill="#1e293b" />
+                        <circle cx="1.8" cy="-28.5" r="0.7" fill="#1e293b" />
+                        {/* Trekking pole */}
+                        <line x1="-6" y1="-15" x2="-13" y2="1" stroke="#475569" strokeWidth="1.4" strokeLinecap="round" />
+                        {/* Waving pennant flag anchored firmly to hiker hand */}
+                        <g transform="translate(5.5, -15)">
+                          <line x1="0" y1="0" x2="4" y2="-20" stroke="#0e1530" strokeWidth="1.8" strokeLinecap="round" />
+                          <motion.polygon
+                            points="4,-20 20,-14.5 4,-9"
+                            fill="#7c5cff"
+                            animate={{ scaleX: [1, 0.82, 1] }}
+                            transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+                            style={{ transformBox: 'fill-box', transformOrigin: 'left center' }}
+                          />
+                        </g>
+                      </motion.g>
+                    </g>
                   );
                 })()}
 
