@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Bar, BarChart, Cell, ReferenceLine, ResponsiveContainer, Tooltip } from 'recharts';
-import { BookOpen, Cake, CalendarClock, Cloud, CloudRain, CloudSnow, Droplets, Flag, Footprints, Moon, Plane, Plus, Smile, Sun, Sunrise, Sunset, Wallet } from 'lucide-react';
+import { BellRing, BookOpen, Cake, CalendarClock, Cloud, CloudRain, CloudSnow, Droplets, Flag, Footprints, Moon, Plane, Plus, Smile, Sun, Sunrise, Sunset, Wallet } from 'lucide-react';
 import { daysUntilMmDd } from './FamilyPage';
 import { BlockSheet } from '../components/planner/BlockSheet';
 import DayDial from '../components/planner/DayDial';
@@ -1001,7 +1001,7 @@ export function TodayPage({
         </div>
       </section>
 
-      {/* 6. NEEDS ATTENTION + HABITS (SIDE-BY-SIDE) */}
+      {/* 6. NEEDS ATTENTION + STREAKS (SIDE-BY-SIDE) */}
       <section className="grid items-stretch gap-4 lg:grid-cols-2">
         <div className="min-w-0">
           <NeedsAttentionCard
@@ -1014,6 +1014,117 @@ export function TodayPage({
         <div className="min-w-0">
           <HabitsBoardCard data={data} onNavigate={onNavigate} />
         </div>
+      </section>
+
+      {/* 7. MONEY SNAPSHOT + TELEGRAM REMINDERS (SIDE-BY-SIDE) */}
+      <section className="grid items-stretch gap-4 lg:grid-cols-2">
+        {/* Money Snapshot */}
+        <button
+          type="button"
+          data-tilt
+          onClick={() => onNavigate('money')}
+          className="dl-card flex flex-col justify-between gap-4 bg-gradient-to-br from-[#fffbeb] via-[var(--dl-surface)] to-[#ecfdf5] p-5 text-left sm:p-6 dark:from-[#2f2514] dark:via-[#141a2e] dark:to-[#112a22]"
+        >
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-center gap-3">
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#d48a00] text-white shadow-md shadow-[#d48a00]/25">
+                <Wallet className="h-5 w-5" />
+              </span>
+              <div>
+                <h2 className="font-serif-display text-[24px] leading-none">Money</h2>
+                <p className="mt-1 text-xs pk-text-muted">Monthly budget &amp; daily spend</p>
+              </div>
+            </div>
+            <span className="rounded-full bg-[#fff3d1] px-3 py-1 text-[11px] font-bold text-[#b87600]">
+              Open Money ↗
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-2xl bg-white/80 p-3 dark:bg-white/[0.05]">
+              <p className="text-[10.5px] font-bold uppercase pk-text-muted">Spent this month</p>
+              <p className="mt-1 font-serif-display text-[28px] leading-none tabular-nums text-[#d48a00]">
+                ₹{monthSpent.toLocaleString('en-IN')}
+              </p>
+            </div>
+            <div className="rounded-2xl bg-white/80 p-3 dark:bg-white/[0.05]">
+              <p className="text-[10.5px] font-bold uppercase pk-text-muted">Spent today</p>
+              <p className="mt-1 font-serif-display text-[28px] leading-none tabular-nums text-[#0e9f6e]">
+                ₹{todaySpent.toLocaleString('en-IN')}
+              </p>
+            </div>
+          </div>
+
+          <div>
+            <div className="mb-1.5 flex items-center justify-between text-[11px] font-bold">
+              <span className="pk-text-muted">Monthly budget used</span>
+              <span className="tabular-nums text-[#d48a00]">{budgetPct}%</span>
+            </div>
+            <div className="h-2 overflow-hidden rounded-full bg-[var(--dl-line)]">
+              <div className="h-full rounded-full bg-gradient-to-r from-[#d48a00] to-[#0e9f6e]" style={{ width: `${budgetPct}%` }} />
+            </div>
+          </div>
+        </button>
+
+        {/* Telegram Reminders Snapshot */}
+        {(() => {
+          let activeRems: { id: string; title: string; time: string; kind: string }[] = [];
+          try {
+            const raw = localStorage.getItem('plankaro_telegram_reminders_v1');
+            if (raw) {
+              const parsed = JSON.parse(raw) as { id: string; title: string; time: string; kind: string; active: boolean }[];
+              activeRems = parsed.filter((r) => r.active).slice(0, 3);
+            }
+          } catch {
+            // ignore
+          }
+          if (activeRems.length === 0) {
+            activeRems = [
+              { id: 'r1', title: 'Creatine + Morning Water', time: '09:00', kind: 'medicine' },
+              { id: 'r2', title: 'Vitamin D3 after lunch', time: '14:00', kind: 'medicine' },
+            ];
+          }
+          return (
+            <button
+              type="button"
+              data-tilt
+              onClick={() => onNavigate('reminders')}
+              className="dl-card flex flex-col justify-between gap-4 bg-gradient-to-br from-[#ecfeff] via-[var(--dl-surface)] to-[#eef2ff] p-5 text-left sm:p-6 dark:from-[#122e36] dark:via-[#141a2e] dark:to-[#1a2244]"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0ea5e9] text-white shadow-md shadow-[#0ea5e9]/25">
+                    <BellRing className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <h2 className="font-serif-display text-[24px] leading-none">Reminders</h2>
+                    <p className="mt-1 text-xs pk-text-muted">Telegram alerts for meds, events &amp; birthdays</p>
+                  </div>
+                </div>
+                <span className="rounded-full bg-[#e0f2fe] px-3 py-1 text-[11px] font-bold text-[#0284c7]">
+                  Open ↗
+                </span>
+              </div>
+
+              <div className="space-y-2">
+                {activeRems.map((r) => (
+                  <div
+                    key={r.id}
+                    className="flex items-center justify-between gap-2 rounded-xl bg-white/80 px-3 py-2 text-xs dark:bg-white/[0.05]"
+                  >
+                    <span className="truncate font-semibold">
+                      {r.kind === 'medicine' ? '💊 ' : r.kind === 'birthday' ? '🎂 ' : r.kind === 'event' ? '🎟️ ' : '🔔 '}
+                      {r.title}
+                    </span>
+                    <span className="shrink-0 rounded-full bg-[#e0f2fe] px-2 py-0.5 text-[10.5px] font-extrabold text-[#0284c7] tabular-nums">
+                      {r.time}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </button>
+          );
+        })()}
       </section>
 
       <BlockSheet
