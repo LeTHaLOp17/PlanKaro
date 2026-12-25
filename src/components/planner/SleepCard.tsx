@@ -92,13 +92,13 @@ export function SleepCard({ bed, wake, onChange }: SleepCardProps) {
   const avgSleep = (nights.reduce((s, d) => s + d.hrs, 0) / nights.length).toFixed(1);
   const goodNights = nights.filter((d) => d.hrs >= 7).length;
 
-  // Constellation coordinates inside 420x150 night canvas
+  // Constellation coordinates spanning end-to-end across 420x154 canvas
   const chartPoints = nights.map((n, i) => ({
     ...n,
-    x: 34 + i * 58,
-    y: Math.round(122 - ((Math.max(5, Math.min(9.5, n.hrs)) - 5) / 4.5) * 92),
+    x: 24 + i * 62,
+    y: Math.round(126 - ((Math.max(5, Math.min(9.5, n.hrs)) - 5) / 4.5) * 90),
   }));
-  const targetY = Math.round(122 - ((7.5 - 5) / 4.5) * 92);
+  const targetY = Math.round(126 - ((7.5 - 5) / 4.5) * 90);
 
   return (
     <section className="dl-card flex flex-col justify-between gap-4 p-5 sm:p-6">
@@ -274,9 +274,9 @@ export function SleepCard({ bed, wake, onChange }: SleepCardProps) {
         </div>
       </div>
 
-      {/* Deep-Navy Constellation 7-Night Star Graph (exact match to Image 3) */}
-      <div className="relative overflow-hidden rounded-[22px] bg-gradient-to-b from-[#111c3d] to-[#1e2d5c] p-4 text-white">
-        <div className="relative z-10 mb-1 flex items-center justify-between text-[11.5px]">
+      {/* Deep-Navy Constellation 7-Night Star Graph (true edge-to-edge canvas!) */}
+      <div className="relative overflow-hidden rounded-[22px] bg-gradient-to-b from-[#111c3d] to-[#1e2d5c] text-white">
+        <div className="relative z-10 flex items-center justify-between px-5 pt-4 text-[11.5px]">
           <span className="font-semibold text-white/90">Last 7 nights</span>
           <span className="font-semibold text-white/90 tabular-nums">
             {hoveredNight !== null
@@ -285,7 +285,7 @@ export function SleepCard({ bed, wake, onChange }: SleepCardProps) {
           </span>
         </div>
 
-        <svg viewBox="0 0 420 148" className="h-[146px] w-full">
+        <svg viewBox="0 0 420 154" preserveAspectRatio="none" className="block h-[162px] w-full">
           {/* Background twinkling stars */}
           {[
             [18, 22], [44, 62], [72, 18], [96, 88], [122, 40], [156, 12], [184, 72],
@@ -303,11 +303,11 @@ export function SleepCard({ bed, wake, onChange }: SleepCardProps) {
             />
           ))}
 
-          {/* Horizontal dashed target line */}
+          {/* Horizontal dashed target line spanning end-to-end */}
           <line
-            x1="12"
+            x1="0"
             y1={targetY}
-            x2="408"
+            x2="420"
             y2={targetY}
             stroke="rgba(255,255,255,0.22)"
             strokeWidth="1.5"

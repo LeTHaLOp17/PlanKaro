@@ -198,7 +198,7 @@ export function RoutinePage({
     });
   };
 
-  // Exact position along quadratic path M 28 70 Q 130 34 220 62 T 384 52
+  // Exact position along quadratic path M 28 96 Q 130 56 220 84 T 384 74 (in 420x128 viewBox)
   const tWalk = Math.max(0, Math.min(1, stepsPct / 100));
   const segT = tWalk <= 0.5 ? tWalk * 2 : (tWalk - 0.5) * 2;
   const walkerX =
@@ -207,8 +207,8 @@ export function RoutinePage({
       : Math.round((1 - segT) ** 2 * 220 + 2 * (1 - segT) * segT * 310 + segT ** 2 * 384);
   const walkerY =
     tWalk <= 0.5
-      ? Math.round((1 - segT) ** 2 * 70 + 2 * (1 - segT) * segT * 34 + segT ** 2 * 62)
-      : Math.round((1 - segT) ** 2 * 62 + 2 * (1 - segT) * segT * 90 + segT ** 2 * 52);
+      ? Math.round((1 - segT) ** 2 * 96 + 2 * (1 - segT) * segT * 56 + segT ** 2 * 84)
+      : Math.round((1 - segT) ** 2 * 84 + 2 * (1 - segT) * segT * 112 + segT ** 2 * 74);
 
   return (
     <div className="animate-page-in space-y-6 pb-8">
@@ -589,46 +589,114 @@ export function RoutinePage({
             </span>
           </p>
 
-          {/* Animated Walking Journey Trail (edge-to-edge) */}
-          <div className="overflow-hidden rounded-2xl bg-gradient-to-b from-[#d8f3ec] to-[#e9f8ee]">
-            <svg viewBox="0 0 420 96" preserveAspectRatio="xMidYMax slice" className="h-[92px] w-full">
-              {/* Green hills spanning edge-to-edge */}
-              <path d="M-20 78 Q120 56 260 76 T440 68 L440 100 L-20 100 Z" fill="#b7e4c7" opacity="0.85" />
+          {/* Taller Animated Walking Journey Trail (edge-to-edge, generous headroom) */}
+          <div className="overflow-hidden rounded-2xl bg-gradient-to-b from-[#d2f1e8] via-[#e2f7f0] to-[#edfbf4]">
+            <svg viewBox="0 0 420 128" preserveAspectRatio="xMidYMax slice" className="h-[138px] w-full">
+              {/* Soft sun with pulsing halo */}
+              <motion.circle
+                cx="340"
+                cy="30"
+                fill="#fde047"
+                animate={{ r: [18, 24, 18], opacity: [0.22, 0.38, 0.22] }}
+                transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+              />
+              <circle cx="340" cy="30" r="11" fill="#fde047" />
+
+              {/* Drifting fluffy cloud */}
+              <motion.g
+                fill="#ffffff"
+                opacity="0.88"
+                animate={{ x: [-12, 42, -12] }}
+                transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
+              >
+                <ellipse cx="140" cy="28" rx="22" ry="8" />
+                <ellipse cx="156" cy="24" rx="14" ry="9" />
+                <ellipse cx="126" cy="30" rx="12" ry="6" />
+              </motion.g>
+
+              {/* Distant rolling hills */}
+              <path d="M-20 100 Q100 68 230 94 T440 82 L440 132 L-20 132 Z" fill="#cdeed9" opacity="0.85" />
+              {/* Foreground green hills spanning edge-to-edge */}
+              <path d="M-20 106 Q120 82 260 102 T440 94 L440 132 L-20 132 Z" fill="#a7e0be" opacity="0.92" />
+
               {/* Full dashed path */}
-              <path d="M28 70 Q130 34 220 62 T384 52" fill="none" stroke="#ffffff" strokeWidth="6" strokeLinecap="round" strokeDasharray="8 8" />
+              <path d="M28 96 Q130 56 220 84 T384 74" fill="none" stroke="#ffffff" strokeWidth="7" strokeLinecap="round" strokeDasharray="8 8" />
               {/* Completed green path */}
               <path
-                d="M28 70 Q130 34 220 62 T384 52"
+                d="M28 96 Q130 56 220 84 T384 74"
                 fill="none"
                 stroke="#0e9f6e"
-                strokeWidth="4"
+                strokeWidth="4.5"
                 strokeLinecap="round"
                 pathLength={100}
                 strokeDasharray={`${stepsPct} 100`}
               />
+
               {/* Start cabin */}
-              <rect x="64" y="42" width="16" height="14" rx="2" fill="#fff" />
-              <polygon points="60,43 72,32 84,43" fill="#e5486a" />
-              {/* Lighthouse landmark */}
-              <polygon points="318,62 323,28 329,28 334,62" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1" />
-              <rect x="322" y="34" width="8" height="6" fill="#e5486a" />
+              <g transform="translate(64, 62)">
+                <rect x="0" y="10" width="20" height="16" rx="2" fill="#fff" />
+                <polygon points="-4,11 10,-2 24,11" fill="#e5486a" />
+                <rect x="7" y="16" width="6" height="10" fill="#3451e8" />
+                <rect x="2" y="13" width="4" height="4" fill="#fde047" />
+              </g>
+
+              {/* Pine trees along the ridge */}
+              {[118, 178, 258].map((tx, i) => {
+                const ty = i === 0 ? 78 : i === 1 ? 84 : 92;
+                return (
+                  <g key={tx} transform={`translate(${tx}, ${ty})`}>
+                    <rect x="-1.2" y="-3" width="2.4" height="5" fill="#78350f" />
+                    <motion.polygon
+                      points="0,-20 -7,-2 7,-2"
+                      fill={i % 2 === 0 ? '#065f46' : '#0e9f6e'}
+                      animate={{ scaleY: [1, 1.05, 1] }}
+                      transition={{ duration: 3 + i * 0.6, repeat: Infinity, ease: 'easeInOut' }}
+                      style={{ transformBox: 'fill-box', transformOrigin: 'center bottom' }}
+                    />
+                  </g>
+                );
+              })}
+
+              {/* Lighthouse landmark with glowing beacon */}
+              <g transform="translate(326, 86)">
+                <motion.circle
+                  cx="0"
+                  cy="-30"
+                  fill="#fde047"
+                  animate={{ r: [6, 12, 6], opacity: [0.25, 0.55, 0.25] }}
+                  transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+                />
+                <polygon points="-8,0 -3,-32 3,-32 8,0" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1" />
+                <rect x="-4.5" y="-24" width="9" height="6" fill="#e5486a" />
+                <circle cx="0" cy="-31" r="3" fill="#fde047" />
+              </g>
+
               {/* Anchored waving goal flag */}
-              <g transform="translate(386, 54)">
-                <line x1="0" y1="0" x2="0" y2="-28" stroke="#0e1530" strokeWidth="2" strokeLinecap="round" />
+              <g transform="translate(384, 74)">
+                <line x1="0" y1="0" x2="0" y2="-32" stroke="#0e1530" strokeWidth="2.2" strokeLinecap="round" />
                 <motion.polygon
-                  points="0,-28 18,-22 0,-16"
+                  points="0,-32 22,-25 0,-18"
                   fill="#ffc53d"
                   animate={{ scaleX: [1, 0.84, 1] }}
-                  transition={{ duration: 2.1, repeat: Infinity, ease: 'easeInOut' }}
+                  transition={{ duration: 2.0, repeat: Infinity, ease: 'easeInOut' }}
                   style={{ transformBox: 'fill-box', transformOrigin: 'left center' }}
                 />
               </g>
-              {/* Animated walker firmly on the trail */}
+
+              {/* Larger animated walker firmly on the trail */}
               <g transform={`translate(${walkerX}, ${walkerY})`}>
-                <motion.g animate={{ y: [0, -3.5, 0] }} transition={{ duration: 1.05, repeat: Infinity, ease: 'easeInOut' }}>
-                  <ellipse cx="0" cy="1" rx="5" ry="1.8" fill="#0e1530" opacity="0.2" />
-                  <circle cx="0" cy="-14.5" r="4.2" fill="#3451e8" />
-                  <rect x="-3.2" y="-10" width="6.4" height="9.5" rx="2.2" fill="#0e9f6e" />
+                <motion.g
+                  animate={{ y: [0, -4, 0] }}
+                  transition={{ duration: 1.05, repeat: Infinity, ease: 'easeInOut' }}
+                  transform="scale(1.35)"
+                >
+                  <ellipse cx="0" cy="1.5" rx="6" ry="2" fill="#0e1530" opacity="0.2" />
+                  <line x1="-2" y1="-6" x2="-4" y2="1" stroke="#1e293b" strokeWidth="2" strokeLinecap="round" />
+                  <line x1="2" y1="-6" x2="4.5" y2="0.5" stroke="#1e293b" strokeWidth="2" strokeLinecap="round" />
+                  <rect x="-6.5" y="-15" width="4.5" height="8" rx="1.5" fill="#e5486a" />
+                  <rect x="-3.2" y="-16" width="6.4" height="10" rx="2.5" fill="#0e9f6e" />
+                  <circle cx="0" cy="-20.5" r="4" fill="#f1c27d" />
+                  <path d="M-4,-21.2 Q0,-26 4,-21.2 Z" fill="#3451e8" />
                 </motion.g>
               </g>
             </svg>
