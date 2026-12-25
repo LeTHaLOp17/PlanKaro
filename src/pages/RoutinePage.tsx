@@ -222,9 +222,17 @@ export function RoutinePage({
     });
   };
 
-  // Walker position along SVG trail in Steps card
-  const walkerX = Math.round(28 + (stepsPct / 100) * 356);
-  const walkerY = Math.round(70 - Math.sin((stepsPct / 100) * Math.PI) * 24);
+  // Exact position along quadratic path M 28 70 Q 130 34 220 62 T 384 52
+  const tWalk = Math.max(0, Math.min(1, stepsPct / 100));
+  const segT = tWalk <= 0.5 ? tWalk * 2 : (tWalk - 0.5) * 2;
+  const walkerX =
+    tWalk <= 0.5
+      ? Math.round((1 - segT) ** 2 * 28 + 2 * (1 - segT) * segT * 130 + segT ** 2 * 220)
+      : Math.round((1 - segT) ** 2 * 220 + 2 * (1 - segT) * segT * 310 + segT ** 2 * 384);
+  const walkerY =
+    tWalk <= 0.5
+      ? Math.round((1 - segT) ** 2 * 70 + 2 * (1 - segT) * segT * 34 + segT ** 2 * 62)
+      : Math.round((1 - segT) ** 2 * 62 + 2 * (1 - segT) * segT * 90 + segT ** 2 * 52);
 
   // Sleep arc calculations
   const sleepArcPct = Math.min(100, Math.round((sleepHrs / 10) * 100));
@@ -403,14 +411,24 @@ export function RoutinePage({
             <button
               type="button"
               onClick={() => setRestSec(restSec > 0 ? 0 : 60)}
-              className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[11.5px] font-semibold transition-colors ${
+              className={`relative inline-flex h-8 items-center gap-1.5 overflow-hidden rounded-full px-3 text-[11.5px] font-semibold transition-colors ${
                 restSec > 0
                   ? 'bg-[#e5486a] text-white'
                   : 'bg-[var(--dl-surface-2)] text-[var(--dl-ink-2)] hover:bg-[#e8ecff] hover:text-[#3451e8]'
               }`}
             >
-              <Timer className="h-3.5 w-3.5" />
-              {restSec > 0 ? `Rest: ${restSec}s` : '60s rest timer'}
+              {restSec > 0 && (
+                <motion.span
+                  className="absolute inset-y-0 left-0 bg-white/25"
+                  initial={{ width: '100%' }}
+                  animate={{ width: `${(restSec / 60) * 100}%` }}
+                  transition={{ duration: 0.4, ease: 'linear' }}
+                />
+              )}
+              <Timer className={`relative z-10 h-3.5 w-3.5 ${restSec > 0 ? 'animate-pulse' : ''}`} />
+              <span className="relative z-10 tabular-nums">
+                {restSec > 0 ? `Rest: ${restSec}s` : '60s rest timer'}
+              </span>
             </button>
           </div>
 
@@ -450,11 +468,13 @@ export function RoutinePage({
                       {Array.from({ length: ex.sets }, (_, sIdx) => {
                         const on = sIdx < completed;
                         return (
-                          <button
+                          <motion.button
                             key={sIdx}
                             type="button"
+                            whileHover={{ scale: 1.12 }}
+                            whileTap={{ scale: 0.86 }}
                             onClick={() => handleToggleSet(ex.id, sIdx)}
-                            className="flex h-7 w-7 items-center justify-center rounded-full border text-[11px] font-bold transition-transform hover:scale-110 active:scale-95"
+                            className="flex h-7 w-7 items-center justify-center rounded-full border text-[11px] font-bold transition-colors"
                             style={
                               on
                                 ? { backgroundColor: ex.color, borderColor: ex.color, color: '#fff' }
@@ -462,7 +482,7 @@ export function RoutinePage({
                             }
                           >
                             {on ? <Check className="h-3.5 w-3.5 stroke-[3]" /> : sIdx + 1}
-                          </button>
+                          </motion.button>
                         );
                       })}
                     </div>
@@ -620,14 +640,23 @@ export function RoutinePage({
               {/* Lighthouse landmark */}
               <polygon points="318,62 323,28 329,28 334,62" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1" />
               <rect x="322" y="34" width="8" height="6" fill="#e5486a" />
-              {/* Goal flag */}
-              <line x1="386" y1="54" x2="386" y2="26" stroke="#0e1530" strokeWidth="2" />
-              <polygon points="386,26 404,31 386,36" fill="#ffc53d" />
-              {/* Animated walker dot/person */}
+              {/* Anchored waving goal flag */}
+              <g transform="translate(386, 54)">
+                <line x1="0" y1="0" x2="0" y2="-28" stroke="#0e1530" strokeWidth="2" strokeLinecap="round" />
+                <motion.polygon
+                  points="0,-28 18,-22 0,-16"
+                  fill="#ffc53d"
+                  animate={{ scaleX: [1, 0.84, 1] }}
+                  transition={{ duration: 2.1, repeat: Infinity, ease: 'easeInOut' }}
+                  style={{ transformBox: 'fill-box', transformOrigin: 'left center' }}
+                />
+              </g>
+              {/* Animated walker firmly on the trail */}
               <g transform={`translate(${walkerX}, ${walkerY})`}>
-                <motion.g animate={{ y: [0, -3, 0] }} transition={{ duration: 1.1, repeat: Infinity, ease: 'easeInOut' }}>
-                  <circle cx="0" cy="-14" r="4" fill="#3451e8" />
-                  <rect x="-3" y="-10" width="6" height="9" rx="2" fill="#0e9f6e" />
+                <motion.g animate={{ y: [0, -3.5, 0] }} transition={{ duration: 1.05, repeat: Infinity, ease: 'easeInOut' }}>
+                  <ellipse cx="0" cy="1" rx="5" ry="1.8" fill="#0e1530" opacity="0.2" />
+                  <circle cx="0" cy="-14.5" r="4.2" fill="#3451e8" />
+                  <rect x="-3.2" y="-10" width="6.4" height="9.5" rx="2.2" fill="#0e9f6e" />
                 </motion.g>
               </g>
             </svg>
@@ -668,32 +697,44 @@ export function RoutinePage({
             </ResponsiveContainer>
           </div>
 
-          {/* Step Controls including DEDICATED MINUS / SUBTRACT INPUT for wrong entries! */}
+          {/* Step Controls including custom random number input with + Add, − Minus & Set! */}
           <div className="flex flex-wrap items-center gap-2 border-t border-[var(--dl-line)] pt-3">
             <button
               type="button"
               onClick={() => onAddSteps(500)}
-              className="h-9 rounded-full bg-[var(--dl-surface-2)] px-3 text-xs font-semibold text-[var(--dl-ink)] hover:bg-[#e0f6ec] hover:text-[#0e9f6e]"
+              className="h-9 rounded-full bg-[var(--dl-surface-2)] px-3 text-xs font-semibold text-[var(--dl-ink)] transition-colors hover:bg-[#e0f6ec] hover:text-[#0e9f6e]"
             >
               +500
             </button>
             <button
               type="button"
               onClick={() => onAddSteps(1000)}
-              className="h-9 rounded-full bg-[#0e9f6e] px-3.5 text-xs font-semibold text-white hover:bg-[#0b855c]"
+              className="h-9 rounded-full bg-[#0e9f6e] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#0b855c]"
             >
               +1,000
             </button>
-            <div className="ml-auto flex items-center gap-1.5">
+            <div className="ml-auto flex flex-wrap items-center gap-1.5">
               <input
                 type="number"
                 min="1"
                 value={stepAdjustInput}
                 onChange={(e) => setStepAdjustInput(e.target.value)}
-                aria-label="Step adjustment amount"
-                placeholder="Amount"
-                className="h-9 w-24 rounded-full border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-xs font-semibold tabular-nums outline-none focus:border-[#3451e8]"
+                aria-label="Custom step amount"
+                placeholder="Any #"
+                className="h-9 w-20 rounded-full border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-xs font-semibold tabular-nums outline-none focus:border-[#3451e8]"
               />
+              <button
+                type="button"
+                onClick={() => {
+                  if (Number.isFinite(parsedStepAdj) && parsedStepAdj > 0) {
+                    onAddSteps(parsedStepAdj);
+                  }
+                }}
+                className="inline-flex h-9 items-center gap-1 rounded-full bg-[#e0f6ec] px-3 text-xs font-semibold text-[#0e9f6e] transition-transform hover:scale-105 hover:bg-[#c8f0dd] active:scale-95"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Add
+              </button>
               <button
                 type="button"
                 onClick={() => {
@@ -701,7 +742,7 @@ export function RoutinePage({
                     onAddSteps(-parsedStepAdj);
                   }
                 }}
-                className="inline-flex h-9 items-center gap-1 rounded-full bg-[#ffe8ee] px-3 text-xs font-semibold text-[#e5486a] hover:bg-[#ffd4df]"
+                className="inline-flex h-9 items-center gap-1 rounded-full bg-[#ffe8ee] px-3 text-xs font-semibold text-[#e5486a] transition-transform hover:scale-105 hover:bg-[#ffd4df] active:scale-95"
               >
                 <Minus className="h-3.5 w-3.5" />
                 Minus
@@ -713,7 +754,7 @@ export function RoutinePage({
                     onSetSteps(parsedStepAdj);
                   }
                 }}
-                className="h-9 rounded-full border border-[var(--dl-line)] bg-[var(--dl-surface-2)] px-3 text-xs font-semibold text-[var(--dl-ink)] hover:bg-[#e8ecff]"
+                className="h-9 rounded-full border border-[var(--dl-line)] bg-[var(--dl-surface-2)] px-3 text-xs font-semibold text-[var(--dl-ink)] transition-colors hover:bg-[#e8ecff]"
               >
                 Set
               </button>
@@ -792,9 +833,23 @@ export function RoutinePage({
             </div>
           </div>
 
-          {/* Deep-Navy Starry 7-Night Recharts Area Graph */}
-          <div className="rounded-2xl bg-gradient-to-b from-[#0e1530] to-[#1b254a] p-4 text-white">
-            <div className="mb-2 flex items-center justify-between text-[11px]">
+          {/* Deep-Navy Starry 7-Night Recharts Area Graph with twinkling stars */}
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-[#0e1530] to-[#1b254a] p-4 text-white">
+            {/* Twinkling stars background */}
+            <svg viewBox="0 0 360 170" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
+              {[[28, 28], [78, 52], [134, 22], [188, 60], [238, 30], [292, 46], [332, 24], [52, 110], [312, 102]].map(([cx, cy], i) => (
+                <motion.circle
+                  key={cx}
+                  cx={cx}
+                  cy={cy}
+                  r={i % 2 === 0 ? 1.5 : 1.1}
+                  fill="#ffffff"
+                  animate={{ opacity: [0.15, 0.9, 0.15] }}
+                  transition={{ duration: 2.2 + i * 0.4, repeat: Infinity, ease: 'easeInOut' }}
+                />
+              ))}
+            </svg>
+            <div className="relative z-10 mb-2 flex items-center justify-between text-[11px]">
               <span className="font-semibold text-white/80">Last 7 nights</span>
               <span className="font-semibold text-white/90 tabular-nums">
                 avg {avgSleep}h · {goodNights} good

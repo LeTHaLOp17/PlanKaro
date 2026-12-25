@@ -114,7 +114,7 @@ export function PageHeroBanner({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
       whileHover={{ y: -2 }}
-      className="group relative overflow-hidden rounded-[26px] shadow-[0_18px_40px_-22px_rgba(14,21,48,0.42)] transition-shadow duration-300 hover:shadow-[0_24px_48px_-20px_rgba(52,81,232,0.38)]"
+      className="group relative flex min-h-[240px] flex-col justify-between overflow-hidden rounded-[26px] shadow-[0_20px_44px_-22px_rgba(14,21,48,0.45)] transition-shadow duration-300 hover:shadow-[0_26px_52px_-20px_rgba(52,81,232,0.42)] sm:min-h-[285px]"
     >
       <svg
         viewBox="0 0 1000 260"
@@ -130,7 +130,27 @@ export function PageHeroBanner({
         </defs>
         <rect width="1000" height="260" fill={`url(#${gradId})`} />
 
+        {/* Faint twinkling stars */}
+        {[[120, 32], [290, 24], [520, 36], [710, 26], [920, 38]].map(([cx, cy], i) => (
+          <motion.circle
+            key={cx}
+            cx={cx}
+            cy={cy}
+            r={i % 2 === 0 ? 1.8 : 1.3}
+            fill="#ffffff"
+            animate={{ opacity: [0.18, 0.88, 0.18] }}
+            transition={{ duration: 2.8 + i * 0.5, repeat: Infinity, ease: 'easeInOut' }}
+          />
+        ))}
+
         {/* Pulsing glowing sun/moon locked cleanly to center */}
+        <motion.circle
+          cx="840"
+          cy="72"
+          fill={t.orb}
+          animate={{ r: [76, 90, 76], opacity: [0.1, 0.22, 0.1] }}
+          transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
+        />
         <motion.circle
           cx="840"
           cy="72"
@@ -146,6 +166,20 @@ export function PageHeroBanner({
           animate={{ opacity: [0.9, 1, 0.9] }}
           transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }}
         />
+
+        {/* Gliding birds */}
+        <motion.g
+          stroke="#ffffff"
+          strokeWidth="1.6"
+          fill="none"
+          strokeLinecap="round"
+          opacity="0.55"
+          animate={{ x: [-120, 1080] }}
+          transition={{ duration: 36, repeat: Infinity, ease: 'linear' }}
+        >
+          <path d="M18 96 Q24 90 30 96 Q36 90 42 96" />
+          <path d="M48 106 Q53 101 58 106 Q63 101 68 106" />
+        </motion.g>
 
         {/* Drifting cloud 1 */}
         <motion.g
@@ -213,6 +247,43 @@ export function PageHeroBanner({
               <line x1="715" y1="77" x2="713" y2="85" stroke="#fff" strokeWidth="1.5" opacity="0.8" />
               <rect x="706" y="85" width="8" height="6" rx="1.5" fill="#fde68a" />
             </motion.g>
+          </>
+        ) : theme === 'fitness' ? (
+          <>
+            <motion.path
+              d="M0,170 Q220,120 480,162 T1000,136 L1000,260 L0,260 Z"
+              fill={t.h1}
+              opacity="0.88"
+              animate={{ y: [0, -3, 0] }}
+              transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
+            />
+            <path d="M0,204 Q300,162 620,206 T1000,182 L1000,260 L0,260 Z" fill={t.h2} opacity="0.94" />
+            {/* Animated ECG heartbeat pulse line across the ridge */}
+            <motion.path
+              d="M0,202 L340,202 L362,188 L378,220 L398,162 L416,216 L432,194 L448,202 L1000,202"
+              fill="none"
+              stroke="#ffffff"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              opacity="0.5"
+              initial={{ pathLength: 0 }}
+              animate={{ pathLength: [0, 1, 1], opacity: [0.15, 0.72, 0.15] }}
+              transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
+            />
+            {/* Floating vitality sparkles */}
+            {[[190, 152], [580, 128], [760, 146]].map(([cx, cy], i) => (
+              <motion.circle
+                key={cx}
+                cx={cx}
+                cy={cy}
+                r="3.2"
+                fill="#fef9c3"
+                animate={{ y: [0, -14, 0], opacity: [0.25, 0.85, 0.25] }}
+                transition={{ duration: 3.4 + i * 0.7, repeat: Infinity, ease: 'easeInOut' }}
+              />
+            ))}
+            <path d="M0,234 Q360,208 700,236 T1000,220 L1000,260 L0,260 Z" fill={t.h3} />
           </>
         ) : (
           <>
