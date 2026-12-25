@@ -16,6 +16,7 @@ import {
 } from 'recharts';
 import {
   AlertCircle,
+  Check,
   CheckCircle2,
   PiggyBank,
   Plus,
@@ -23,6 +24,7 @@ import {
   Sparkles,
   Trash2,
   TrendingUp,
+  Users,
 } from 'lucide-react';
 import { PageHeroBanner } from '../components/PageHeroBanner';
 import { getLocalDateKey } from '../lib/schedule';
@@ -45,7 +47,30 @@ interface PurchaseGoal {
   emoji: string;
 }
 
+interface SplitEntry {
+  id: string;
+  person: string;
+  amount: number;
+  note: string;
+  date: string;
+  settled: boolean;
+}
+
 const GOALS_KEY = 'plankaro_purchase_goals_v1';
+const SPLITS_KEY = 'plankaro_splits_v1';
+
+function loadSplits(): SplitEntry[] {
+  try {
+    const raw = localStorage.getItem(SPLITS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as SplitEntry[];
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch {
+    // ignore
+  }
+  return [];
+}
 
 const CATEGORIES: { key: ExpenseCategory; label: string; color: string }[] = [
   { key: 'food', label: 'Food', color: '#e5486a' },
@@ -100,9 +125,20 @@ export function MoneyPage({
   const [goalTarget, setGoalTarget] = useState('');
   const [goalEmoji, setGoalEmoji] = useState('🛍️');
 
+  // Split / Paid for someone else state
+  const [splits, setSplits] = useState<SplitEntry[]>(loadSplits);
+  const [splitPerson, setSplitPerson] = useState('');
+  const [splitAmount, setSplitAmount] = useState('');
+  const [splitNote, setSplitNote] = useState('');
+  const [splitFilter, setSplitFilter] = useState<'pending' | 'settled' | 'all'>('pending');
+
   useEffect(() => {
     localStorage.setItem(GOALS_KEY, JSON.stringify(goals));
   }, [goals]);
+
+  useEffect(() => {
+    localStorage.setItem(SPLITS_KEY, JSON.stringify(splits));
+  }, [splits]);
 
   const now = new Date();
   const todayKey = getLocalDateKey(now);
@@ -229,6 +265,38 @@ export function MoneyPage({
         g.id === id ? { ...g, saved: Math.max(0, Math.min(g.target, g.saved + delta)) } : g,
       ),
     );
+  };
+
+  const pendingSplitTotal = useMemo(
+    () => splits.filter((s) => !s.settled).reduce((sum, s) => sum + s.amount, 0),
+    [splits],
+  );
+  const filteredSplits = useMemo(
+    () =>
+      splits.filter((s) =>
+        splitFilter === 'all' ? true : splitFilter === 'pending' ? !s.settled : s.settled,
+      ),
+    [splits, splitFilter],
+  );
+
+  const handleAddSplit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const amt = Number.parseFloat(splitAmount);
+    if (!splitPerson.trim() || !Number.isFinite(amt) || amt <= 0) return;
+    setSplits((prev) => [
+      {
+        id: crypto.randomUUID(),
+        person: splitPerson.trim(),
+        amount: Math.round(amt),
+        note: splitNote.trim() || 'Shared spend',
+        date: todayKey,
+        settled: false,
+      },
+      ...prev,
+    ]);
+    setSplitPerson('');
+    setSplitAmount('');
+    setSplitNote('');
   };
 
   return (
@@ -704,7 +772,139 @@ export function MoneyPage({
         </div>
       </section>
 
-      {/* ROW 4: Log Expense + Recent Expenses */}
+      {/* ROW 4: Split / Paid for Someone Else Tracker */}
+      <section className="dl-card space-y-4 p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#ffe6f3] text-[#e0559b]">
+              <Users className="h-4 w-4" />
+            </span>
+            <div>
+              <h2 className="font-serif-display text-[24px] leading-none">Split &amp; Paid for Friends</h2>
+              <p className="mt-1 text-xs pk-text-muted">
+                Log money spent for someone else so you always remember who owes you back.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="rounded-full bg-[#ffe8ee] px-3 py-1 text-xs font-bold text-[#e5486a] tabular-nums">
+              ₹{pendingSplitTotal.toLocaleString('en-IN')} owed to you
+            </span>
+            <div className="inline-flex rounded-full border border-[var(--dl-line)] bg-[var(--dl-surface-2)] p-0.5 text-[11px] font-semibold">
+              {(['pending', 'settled', 'all'] as const).map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => setSplitFilter(f)}
+                  className={`rounded-full px-2.5 py-1 capitalize transition-colors ${
+                    splitFilter === f
+                      ? 'bg-[var(--dl-surface)] text-[var(--dl-ink)] shadow-sm'
+                      : 'text-[var(--dl-ink-3)] hover:text-[var(--dl-ink)]'
+                  }`}
+                >
+                  {f}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <form onSubmit={handleAddSplit} className="grid gap-2.5 sm:grid-cols-12">
+          <input
+            type="text"
+            placeholder="Person name (e.g. Aarav)"
+            value={splitPerson}
+            onChange={(e) => setSplitPerson(e.target.value)}
+            className="h-10 rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-xs font-medium outline-none focus:border-[#e0559b] sm:col-span-3"
+          />
+          <input
+            type="number"
+            min="1"
+            placeholder="Amount ₹"
+            value={splitAmount}
+            onChange={(e) => setSplitAmount(e.target.value)}
+            className="h-10 rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-xs font-semibold tabular-nums outline-none focus:border-[#e0559b] sm:col-span-2"
+          />
+          <input
+            type="text"
+            placeholder="For what? (e.g. Dinner, Cab, Tickets)"
+            value={splitNote}
+            onChange={(e) => setSplitNote(e.target.value)}
+            className="h-10 rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-xs outline-none focus:border-[#e0559b] sm:col-span-5"
+          />
+          <button
+            type="submit"
+            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#e0559b] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#c84386] sm:col-span-2"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Add Split
+          </button>
+        </form>
+
+        {filteredSplits.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-[var(--dl-line)] p-6 text-center text-xs pk-text-muted">
+            {splitFilter === 'pending'
+              ? 'All settled up! Nobody owes you anything right now.'
+              : 'No splits in this view yet.'}
+          </div>
+        ) : (
+          <div className="divide-y divide-[var(--dl-line)]">
+            {filteredSplits.map((s) => (
+              <div key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                <div className="flex items-center gap-3">
+                  <span
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${
+                      s.settled ? 'bg-[#0e9f6e]' : 'bg-[#e0559b]'
+                    }`}
+                  >
+                    {s.settled ? <Check className="h-4 w-4 stroke-[3]" /> : s.person.slice(0, 1).toUpperCase()}
+                  </span>
+                  <div>
+                    <p className={`text-sm font-semibold ${s.settled ? 'text-[var(--dl-ink-3)] line-through' : 'text-[var(--dl-ink)]'}`}>
+                      {s.person}
+                    </p>
+                    <p className="text-[11px] pk-text-muted">
+                      {s.note} · {s.date}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <span className={`text-sm font-bold tabular-nums ${s.settled ? 'text-[#0e9f6e] line-through' : 'text-[var(--dl-ink)]'}`}>
+                    ₹{s.amount.toLocaleString('en-IN')}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSplits((prev) =>
+                        prev.map((x) => (x.id === s.id ? { ...x, settled: !x.settled } : x)),
+                      )
+                    }
+                    className={`h-8 rounded-full px-3 text-[11px] font-semibold transition-colors ${
+                      s.settled
+                        ? 'bg-[var(--dl-surface-2)] text-[var(--dl-ink-2)] hover:text-[var(--dl-ink)]'
+                        : 'bg-[#e0f6ec] text-[#0e9f6e] hover:bg-[#c6efd9]'
+                    }`}
+                  >
+                    {s.settled ? 'Undo' : 'Mark settled'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSplits((prev) => prev.filter((x) => x.id !== s.id))}
+                    aria-label={`Delete split with ${s.person}`}
+                    className="rounded-lg p-1.5 text-[var(--dl-ink-3)] hover:text-[#e5486a]"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* ROW 5: Log Expense + Recent Expenses */}
       <div className="grid gap-5 lg:grid-cols-2">
         <form onSubmit={handleAdd} className="dl-card space-y-3 p-5">
           <h2 className="font-serif-display flex items-center gap-2 text-[22px] leading-none">
