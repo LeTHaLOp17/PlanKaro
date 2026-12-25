@@ -1,3 +1,5 @@
+import { motion } from 'framer-motion';
+
 export type HeroTheme =
   | 'calendar'
   | 'events'
@@ -85,8 +87,8 @@ const THEMES: Record<
 };
 
 /**
- * Reusable interactive paper-cut hero banner with unique per-page artwork
- * and embedded milestone progress chips (matches Today's DayScene craft).
+ * Animated paper-cut hero banner powered by framer-motion.
+ * Gives every page a living top card just like the Today DayScene.
  */
 export function PageHeroBanner({
   theme,
@@ -107,7 +109,13 @@ export function PageHeroBanner({
   const gradId = `pkHero-${theme}`;
 
   return (
-    <section className="relative overflow-hidden rounded-[26px] shadow-[0_18px_40px_-22px_rgba(14,21,48,0.42)]">
+    <motion.section
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+      whileHover={{ y: -2 }}
+      className="group relative overflow-hidden rounded-[26px] shadow-[0_18px_40px_-22px_rgba(14,21,48,0.42)] transition-shadow duration-300 hover:shadow-[0_24px_48px_-20px_rgba(52,81,232,0.38)]"
+    >
       <svg
         viewBox="0 0 1000 260"
         preserveAspectRatio="xMidYMid slice"
@@ -121,29 +129,100 @@ export function PageHeroBanner({
           </linearGradient>
         </defs>
         <rect width="1000" height="260" fill={`url(#${gradId})`} />
-        {/* Soft glowing sun/moon */}
-        <circle cx="840" cy="72" r="54" fill={t.orb} opacity="0.22" />
-        <circle cx="840" cy="72" r="24" fill={t.orb} opacity="0.95" />
 
-        {/* Page-unique paper-cut silhouette art */}
+        {/* Pulsing glowing sun/moon */}
+        <motion.circle
+          cx="840"
+          cy="72"
+          r="54"
+          fill={t.orb}
+          animate={{ scale: [1, 1.16, 1], opacity: [0.2, 0.34, 0.2] }}
+          transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+          style={{ transformOrigin: '840px 72px' }}
+        />
+        <motion.circle
+          cx="840"
+          cy="72"
+          r="24"
+          fill={t.orb}
+          animate={{ opacity: [0.9, 1, 0.9] }}
+          transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }}
+        />
+
+        {/* Drifting cloud 1 */}
+        <motion.g
+          fill="#ffffff"
+          opacity="0.22"
+          animate={{ x: [-40, 120, -40] }}
+          transition={{ duration: 24, repeat: Infinity, ease: 'easeInOut' }}
+        >
+          <ellipse cx="180" cy="54" rx="44" ry="16" />
+          <ellipse cx="212" cy="48" rx="28" ry="16" />
+          <ellipse cx="152" cy="58" rx="24" ry="12" />
+        </motion.g>
+
+        {/* Drifting cloud 2 */}
+        <motion.g
+          fill="#ffffff"
+          opacity="0.18"
+          animate={{ x: [30, -90, 30] }}
+          transition={{ duration: 30, repeat: Infinity, ease: 'easeInOut' }}
+        >
+          <ellipse cx="640" cy="46" rx="36" ry="13" />
+          <ellipse cx="668" cy="42" rx="22" ry="13" />
+        </motion.g>
+
+        {/* Page-unique animated paper-cut silhouette art */}
         {theme === 'milestones' ? (
           <>
             <path d="M0,260 L200,120 L380,220 L590,85 L810,210 L1000,130 L1000,260 Z" fill={t.h1} />
             <path d="M0,260 L260,165 L490,235 L720,125 L1000,200 L1000,260 Z" fill={t.h2} />
-            <path d="M588,85 L588,52 L620,62 L588,72" fill="#facc15" />
+            {/* Waving peak flag */}
+            <motion.g
+              animate={{ rotate: [-3, 4, -3] }}
+              transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
+              style={{ transformOrigin: '588px 85px' }}
+            >
+              <line x1="588" y1="85" x2="588" y2="50" stroke="#fff" strokeWidth="2.5" />
+              <path d="M588,50 L622,60 L588,70 Z" fill="#facc15" />
+            </motion.g>
             <path d="M0,235 Q300,205 600,230 T1000,215 L1000,260 L0,260 Z" fill={t.h3} />
           </>
         ) : theme === 'trips' ? (
           <>
-            <path d="M0,175 Q260,145 520,180 T1000,160 L1000,260 L0,260 Z" fill={t.h1} />
-            <path d="M0,210 Q320,185 620,215 T1000,198 L1000,260 L0,260 Z" fill={t.h2} />
+            <motion.path
+              d="M0,175 Q260,145 520,180 T1000,160 L1000,260 L0,260 Z"
+              fill={t.h1}
+              animate={{ y: [0, -3, 0] }}
+              transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+            />
+            <motion.path
+              d="M0,210 Q320,185 620,215 T1000,198 L1000,260 L0,260 Z"
+              fill={t.h2}
+              animate={{ y: [0, 3, 0] }}
+              transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+            />
             <path d="M0,238 Q300,222 650,240 T1000,230 L1000,260 L0,260 Z" fill={t.h3} />
-            <circle cx="710" cy="56" r="8" fill="#fb7185" />
-            <path d="M680,108 Q695,96 710,108" stroke="#fff" strokeWidth="2.5" fill="none" strokeLinecap="round" opacity="0.65" />
+            {/* Floating hot-air balloon */}
+            <motion.g
+              animate={{ y: [0, -10, 0], x: [0, 14, 0] }}
+              transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
+            >
+              <circle cx="710" cy="64" r="14" fill="#fb7185" />
+              <line x1="705" y1="77" x2="707" y2="85" stroke="#fff" strokeWidth="1.5" opacity="0.8" />
+              <line x1="715" y1="77" x2="713" y2="85" stroke="#fff" strokeWidth="1.5" opacity="0.8" />
+              <rect x="706" y="85" width="8" height="6" rx="1.5" fill="#fde68a" />
+            </motion.g>
           </>
         ) : (
           <>
-            <path d="M0,165 Q240,115 510,160 T1000,135 L1000,260 L0,260 Z" fill={t.h1} opacity="0.85" />
+            <motion.path
+              d="M0,165 Q240,115 510,160 T1000,135 L1000,260 L0,260 Z"
+              fill={t.h1}
+              opacity="0.85"
+              animate={{ y: [0, -2, 0] }}
+              transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+            />
             <path d="M0,200 Q300,158 610,202 T1000,180 L1000,260 L0,260 Z" fill={t.h2} opacity="0.92" />
             <path d="M0,232 Q360,205 700,232 T1000,218 L1000,260 L0,260 Z" fill={t.h3} />
           </>
@@ -165,25 +244,31 @@ export function PageHeroBanner({
 
       {milestones.length > 0 && (
         <div className="relative z-10 grid grid-cols-2 gap-2 px-5 pb-5 sm:flex sm:flex-wrap sm:gap-2.5 sm:px-7 sm:pb-6">
-          {milestones.map((m) => (
-            <div
+          {milestones.map((m, idx) => (
+            <motion.div
               key={m.label}
-              className="min-w-[130px] flex-1 rounded-2xl border border-white/25 bg-white/15 px-3 py-2 text-white backdrop-blur-md"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 + idx * 0.06, duration: 0.3 }}
+              whileHover={{ y: -2, backgroundColor: 'rgba(255,255,255,0.22)' }}
+              className="min-w-[130px] flex-1 rounded-2xl border border-white/25 bg-white/15 px-3 py-2 text-white backdrop-blur-md transition-colors"
             >
               <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wider text-white/80">
                 <span className="truncate">{m.label}</span>
                 <span className="tabular-nums text-white">{m.value}</span>
               </div>
               <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/20">
-                <div
-                  className="h-full rounded-full bg-white transition-all duration-500"
-                  style={{ width: `${Math.max(0, Math.min(100, m.pct))}%` }}
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: `${Math.max(0, Math.min(100, m.pct))}%` }}
+                  transition={{ type: 'spring', stiffness: 180, damping: 24, delay: 0.15 + idx * 0.06 }}
+                  className="h-full rounded-full bg-white"
                 />
               </div>
-            </div>
+            </motion.div>
           ))}
         </div>
       )}
-    </section>
+    </motion.section>
   );
 }

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   Area,
   Bar,
@@ -307,73 +307,130 @@ export function PlansPage({
       transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
       className="space-y-6 pb-10"
     >
-      {/* Editorial Header — matches Screenshots 2-6 */}
-      <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <p className="dl-eyebrow">Plans</p>
-          <h1 className="font-serif-display mt-1 text-[42px] leading-[1.03] tracking-[-0.015em] text-[var(--dl-ink)] sm:text-[54px]">
-            Your year, step by step
-          </h1>
-          <p className="mt-2 max-w-xl text-[14px] text-[var(--dl-ink-2)]">
-            What you want to achieve: goals as flags up the mountain, trips on postcards, and a
-            weekly look back.
-          </p>
-        </div>
+      {/* Animated Top Card Banner — matches Home DayScene craft with framer-motion */}
+      <motion.section
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+        whileHover={{ y: -2 }}
+        className="relative overflow-hidden rounded-[26px] shadow-[0_18px_40px_-22px_rgba(14,21,48,0.42)] transition-shadow hover:shadow-[0_24px_48px_-20px_rgba(52,81,232,0.4)]"
+      >
+        <svg viewBox="0 0 1100 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true" className="absolute inset-0 h-full w-full">
+          <defs>
+            <linearGradient id="plansHeroSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#1e40af" />
+              <stop offset="55%" stopColor="#4f6bff" />
+              <stop offset="100%" stopColor="#9ec2ff" />
+            </linearGradient>
+          </defs>
+          <rect width="1100" height="220" fill="url(#plansHeroSky)" />
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setSubTab('review')}
-            className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#3451e8] px-4 text-[12.5px] font-semibold text-white shadow-sm transition-all hover:bg-[#2238c2] hover:shadow-md"
+          {/* Glowing rising sun */}
+          <motion.circle
+            cx="610"
+            cy="148"
+            r="68"
+            fill="#fef08a"
+            animate={{ scale: [1, 1.15, 1], opacity: [0.18, 0.32, 0.18] }}
+            transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+            style={{ transformOrigin: '610px 148px' }}
+          />
+          <motion.circle
+            cx="610"
+            cy="148"
+            r="26"
+            fill="#fde047"
+            animate={{ y: [0, -4, 0] }}
+            transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+          />
+
+          {/* Floating hot-air balloon */}
+          <motion.g
+            animate={{ y: [0, -10, 0], x: [0, 18, 0] }}
+            transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
           >
-            <ClipboardCheck className="h-4 w-4" />
-            Weekly review
-          </button>
-          {nextTrip && (
-            <button
-              type="button"
-              onClick={() => setSubTab('trips')}
-              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--dl-line)] bg-[var(--dl-surface)] px-4 text-[12.5px] font-semibold text-[var(--dl-ink)] transition-colors hover:bg-[var(--dl-surface-2)]"
-            >
-              <Plane className="h-3.5 w-3.5 text-[#1d8fe1]" />
-              {nextTrip.destination} in {nextTrip.days} days
-            </button>
-          )}
-        </div>
-      </header>
+            <ellipse cx="525" cy="96" rx="10" ry="12" fill="#f43f5e" />
+            <ellipse cx="525" cy="96" rx="4" ry="12" fill="#fb7185" opacity="0.7" />
+            <line x1="521" y1="107" x2="522" y2="115" stroke="#fff" strokeWidth="1" />
+            <line x1="529" y1="107" x2="528" y2="115" stroke="#fff" strokeWidth="1" />
+            <rect x="521" y="115" width="8" height="5" rx="1" fill="#fde68a" />
+          </motion.g>
 
-      {/* Segmented Tabs Pill */}
-      <div className="inline-flex flex-wrap items-center gap-1 rounded-full border border-[var(--dl-line)] bg-[var(--dl-surface)] p-1 shadow-[0_1px_2px_rgba(14,21,48,0.04)]">
-        {(
-          [
-            ['goals', 'Goals', goals.length],
-            ['trips', 'Trips & events', data.trips.length],
-            ['week', 'This week', undefined],
-            ['review', 'Weekly review', undefined],
-          ] as const
-        ).map(([id, label, count]) => {
-          const active = subTab === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setSubTab(id)}
-              className={`rounded-full px-4 py-1.5 text-[12.5px] font-semibold transition-all ${
-                active
-                  ? 'bg-[#0e1530] text-white shadow-sm dark:bg-[#4560f0]'
-                  : 'text-[var(--dl-ink-2)] hover:text-[var(--dl-ink)]'
-              }`}
-            >
-              {label}
-              {typeof count === 'number' && (
-                <span className={`ml-1.5 ${active ? 'text-white/75' : 'text-[var(--dl-ink-3)]'}`}>
-                  {count}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
+          {/* Drifting cloud */}
+          <motion.g
+            fill="#fff"
+            opacity="0.24"
+            animate={{ x: [-30, 80, -30] }}
+            transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <ellipse cx="280" cy="48" rx="40" ry="13" />
+            <ellipse cx="308" cy="44" rx="26" ry="13" />
+          </motion.g>
+
+          {/* Snowy mountain peaks */}
+          <polygon points="810,165 890,62 970,165" fill="#475569" opacity="0.8" />
+          <polygon points="890,62 868,92 882,88 890,98 900,88 912,92" fill="#fff" />
+          <polygon points="750,165 790,104 830,165" fill="#64748b" opacity="0.8" />
+          <polygon points="790,104 778,122 790,126 802,122" fill="#fff" />
+
+          {/* Green rolling ridge & pine trees */}
+          <path d="M0,152 Q280,132 550,154 T1100,144 L1100,220 L0,220 Z" fill="#86efac" opacity="0.7" />
+          <path d="M0,176 Q340,158 700,178 T1100,168 L1100,220 L0,220 Z" fill="#10b981" opacity="0.85" />
+          <path d="M0,196 Q380,186 760,198 T1100,192 L1100,220 L0,220 Z" fill="#1e3a8a" />
+          {[90, 175, 290, 410, 690, 790, 910, 1020].map((tx, i) => (
+            <motion.polygon
+              key={tx}
+              points={`${tx},184 ${tx - 7},162 ${tx + 7},162`}
+              fill={i % 2 === 0 ? '#065f46' : '#047857'}
+              transform={`rotate(180 ${tx} 173)`}
+              animate={{ rotate: [177, 183, 177] }}
+              transition={{ duration: 3.5 + (i % 3) * 0.6, repeat: Infinity, ease: 'easeInOut' }}
+              style={{ transformOrigin: `${tx}px 184px` }}
+            />
+          ))}
+        </svg>
+
+        <div className="relative z-10 flex flex-col gap-4 p-6 text-white sm:flex-row sm:items-end sm:justify-between sm:p-8">
+          <div>
+            <p className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-white/85">
+              Plans · {overallPct}% up the mountain
+            </p>
+            <h1 className="font-serif-display mt-1 text-[40px] leading-[1.02] text-white sm:text-[50px]">
+              Plans
+            </h1>
+            <p className="mt-1.5 text-[13px] text-white/90">
+              {nextTrip ? `${nextTrip.destination} in ${nextTrip.days} days` : 'Your year, step by step'}
+            </p>
+          </div>
+
+          <div className="inline-flex flex-wrap items-center gap-1 rounded-full bg-white/15 p-1 backdrop-blur-md">
+            {(
+              [
+                ['goals', 'Goals'],
+                ['trips', 'Trips'],
+                ['week', 'This week'],
+                ['review', 'Review'],
+              ] as const
+            ).map(([id, label]) => {
+              const active = subTab === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setSubTab(id)}
+                  className={`rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-all ${
+                    active
+                      ? 'bg-white text-[#0e1530] shadow-sm'
+                      : 'text-white/90 hover:bg-white/15'
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </motion.section>
 
       {/* TAB 1: GOALS MOUNTAIN */}
       {subTab === 'goals' && (
@@ -427,10 +484,51 @@ export function PlansPage({
                   opacity="0.6"
                 />
 
+                {/* Animated hiker character climbing along the trail based on overallPct */}
+                {(() => {
+                  const t = Math.max(0.08, Math.min(0.92, overallPct / 100));
+                  const hx = Math.round(90 + t * 365);
+                  const hy = Math.round(284 - t * 212);
+                  return (
+                    <motion.g
+                      animate={{ y: [0, -5, 0] }}
+                      transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+                    >
+                      {/* Shadow */}
+                      <ellipse cx={hx} cy={hy + 2} rx="8" ry="2.5" fill="#0e1530" opacity="0.2" />
+                      {/* Legs */}
+                      <line x1={hx - 2} y1={hy - 8} x2={hx - 5} y2={hy} stroke="#1e293b" strokeWidth="2.5" strokeLinecap="round" />
+                      <line x1={hx + 2} y1={hy - 8} x2={hx + 6} y2={hy - 1} stroke="#1e293b" strokeWidth="2.5" strokeLinecap="round" />
+                      {/* Backpack */}
+                      <rect x={hx - 9} y={hy - 20} width="6" height="10" rx="2" fill="#e5486a" />
+                      {/* Torso */}
+                      <rect x={hx - 4} y={hy - 21} width="8" height="13" rx="3" fill="#3451e8" />
+                      {/* Head */}
+                      <circle cx={hx} cy={hy - 26} r="4.5" fill="#f1c27d" />
+                      <path d={`M${hx - 4.5},${hy - 27} Q${hx},${hy - 32} ${hx + 4.5},${hy - 27}`} fill="#1e293b" />
+                      {/* Little waving pennant flag */}
+                      <motion.g
+                        animate={{ rotate: [-6, 8, -6] }}
+                        transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+                        style={{ transformOrigin: `${hx + 6}px ${hy - 14}px` }}
+                      >
+                        <line x1={hx + 6} y1={hy - 14} x2={hx + 11} y2={hy - 31} stroke="#0e1530" strokeWidth="1.8" />
+                        <polygon points={`${hx + 11},${hy - 31} ${hx + 25},${hy - 26} ${hx + 11},${hy - 21}`} fill="#7c5cff" />
+                      </motion.g>
+                    </motion.g>
+                  );
+                })()}
+
                 {/* 2027 peak flag */}
-                <line x1="475" y1="36" x2="475" y2="10" stroke="#0e1530" strokeWidth="2.5" />
-                <polygon points="475,10 500,18 475,26" fill="#ffc53d" />
-                <text x="454" y="24" fontSize="11" fontWeight="700" fill="#0e1530">
+                <motion.g
+                  animate={{ rotate: [-3, 4, -3] }}
+                  transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
+                  style={{ transformOrigin: '475px 36px' }}
+                >
+                  <line x1="475" y1="36" x2="475" y2="10" stroke="#0e1530" strokeWidth="2.5" />
+                  <polygon points="475,10 500,18 475,26" fill="#ffc53d" />
+                </motion.g>
+                <text x="442" y="24" fontSize="11" fontWeight="700" fill="#0e1530">
                   2027
                 </text>
 
@@ -566,14 +664,22 @@ export function PlansPage({
                   </form>
                 )}
 
-                {activeGoal && (() => {
-                  const doneCount = activeGoal.steps.filter((s) => s.done).length;
-                  const pct = activeGoal.steps.length
-                    ? Math.round((doneCount / activeGoal.steps.length) * 100)
-                    : 0;
-                  const color = CAT_COLORS[activeGoal.category].bg;
-                  return (
-                    <div className="mt-5">
+                <AnimatePresence mode="wait">
+                  {activeGoal && (() => {
+                    const doneCount = activeGoal.steps.filter((s) => s.done).length;
+                    const pct = activeGoal.steps.length
+                      ? Math.round((doneCount / activeGoal.steps.length) * 100)
+                      : 0;
+                    const color = CAT_COLORS[activeGoal.category].bg;
+                    return (
+                      <motion.div
+                        key={activeGoal.id}
+                        initial={{ opacity: 0, x: 14 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -12 }}
+                        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                        className="mt-5"
+                      >
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <h3 className="font-serif-display text-[26px] leading-tight text-[var(--dl-ink)]">
@@ -630,9 +736,10 @@ export function PlansPage({
                           </button>
                         ))}
                       </div>
-                    </div>
-                  );
-                })()}
+                    </motion.div>
+                    );
+                  })()}
+                </AnimatePresence>
               </div>
             </div>
           </section>
@@ -872,8 +979,20 @@ export function PlansPage({
                       </div>
                     </button>
 
-                    {/* Back: Interactive Packing List */}
-                    <div className="pk-flip-face pk-flip-back absolute inset-0 flex flex-col rounded-[22px] border border-[var(--dl-line)] bg-[var(--dl-surface)] p-4 shadow-md">
+                    {/* Back: Interactive Packing List — clicking ANYWHERE on the card flips back! */}
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      onClick={() =>
+                        setFlippedTrips((prev) => ({ ...prev, [trip.id]: false }))
+                      }
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          setFlippedTrips((prev) => ({ ...prev, [trip.id]: false }));
+                        }
+                      }}
+                      className="pk-flip-face pk-flip-back absolute inset-0 flex cursor-pointer flex-col rounded-[22px] border border-[var(--dl-line)] bg-[var(--dl-surface)] p-4 shadow-md transition-shadow hover:shadow-lg"
+                    >
                       <div className="mb-3 flex items-center gap-3">
                         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-4 border-[#3451e8]/25 text-[11px] font-bold text-[#3451e8]">
                           {pct}%
@@ -893,8 +1012,11 @@ export function PlansPage({
                           <button
                             key={item.id}
                             type="button"
-                            onClick={() => onTogglePacking(trip.id, item.id)}
-                            className="flex w-full items-center gap-2 text-left text-[12px]"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onTogglePacking(trip.id, item.id);
+                            }}
+                            className="flex w-full items-center gap-2 rounded-lg px-1 py-0.5 text-left text-[12px] transition-colors hover:bg-[var(--dl-surface-2)]"
                           >
                             <span
                               className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
