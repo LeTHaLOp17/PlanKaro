@@ -111,6 +111,17 @@ export async function signOutCloud(): Promise<void> {
   await client.auth.signOut();
 }
 
+export async function deleteCloudState(): Promise<{ ok: boolean; error?: string }> {
+  const client = getSupabaseClient();
+  if (!client) return { ok: true };
+  const { data: userRes } = await client.auth.getUser();
+  const userId = userRes.user?.id;
+  if (!userId) return { ok: true };
+  const { error } = await client.from('plankaro_states').delete().eq('user_id', userId);
+  if (error) return { ok: false, error: error.message };
+  return { ok: true };
+}
+
 export async function pushCloudState(data: PlanKaroData): Promise<{ ok: boolean; error?: string }> {
   const client = getSupabaseClient();
   if (!client) return { ok: false, error: 'Supabase not configured' };

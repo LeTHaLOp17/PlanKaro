@@ -1063,6 +1063,28 @@ export default function App() {
               data={data}
               onUpdateSettings={handleUpdateSettings}
               onImportData={(imported) => setData(imported)}
+              onSignOut={() =>
+                setData((prev) => ({
+                  ...prev,
+                  auth: { ...prev.auth, signedIn: false },
+                }))
+              }
+              onDeleteAllData={() => {
+                try {
+                  localStorage.removeItem('plankaro_data_v1');
+                  localStorage.removeItem('plankaro_purchase_goals_v1');
+                  localStorage.removeItem('plankaro_splits_v1');
+                  localStorage.removeItem('plankaro_accounts_v1');
+                  localStorage.removeItem('plankaro_activity_streaks_v1');
+                  localStorage.removeItem('plankaro_telegram_reminders_v1');
+                  localStorage.removeItem('plankaro_mood_entries_v1');
+                  localStorage.removeItem('plankaro_three_good_v1');
+                } catch {
+                  // ignore
+                }
+                window.location.hash = '#/aaj';
+                window.location.reload();
+              }}
             />
           )}
         </main>

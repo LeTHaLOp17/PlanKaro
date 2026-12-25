@@ -4,22 +4,26 @@ import {
   Cloud,
   Database,
   Download,
+  LogOut,
   Monitor,
   Moon,
   RefreshCw,
   Send,
   ShieldCheck,
   Sun,
+  Trash2,
   Upload,
 } from 'lucide-react';
 import { PageHeroBanner } from '../components/PageHeroBanner';
 import { exportDataAsJson } from '../lib/storage';
 import {
+  deleteCloudState,
   getSupabaseConfig,
   isSupabaseConfigured,
   pullCloudState,
   pushCloudState,
   saveSupabaseConfig,
+  signOutCloud,
 } from '../lib/supabase';
 import type { AppSettings, PlanKaroData } from '../types';
 
@@ -27,9 +31,17 @@ interface SettingsPageProps {
   data: PlanKaroData;
   onUpdateSettings: (patch: Partial<AppSettings>) => void;
   onImportData: (data: PlanKaroData) => void;
+  onSignOut?: () => void;
+  onDeleteAllData?: () => void;
 }
 
-export function SettingsPage({ data, onUpdateSettings, onImportData }: SettingsPageProps) {
+export function SettingsPage({
+  data,
+  onUpdateSettings,
+  onImportData,
+  onSignOut,
+  onDeleteAllData,
+}: SettingsPageProps) {
   const fileRef = useRef<HTMLInputElement>(null);
   const { settings } = data;
   const initialSb = getSupabaseConfig();
@@ -38,6 +50,34 @@ export function SettingsPage({ data, onUpdateSettings, onImportData }: SettingsP
   const [sbWorkspace, setSbWorkspace] = useState(initialSb.workspaceId);
   const [sbStatus, setSbStatus] = useState<string>('');
   const [sbBusy, setSbBusy] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [accountBusy, setAccountBusy] = useState(false);
+
+  const handleSignOutClick = async () => {
+    setAccountBusy(true);
+    try {
+      await signOutCloud();
+      onSignOut?.();
+    } finally {
+      setAccountBusy(false);
+    }
+  };
+
+  const handleDeleteAllClick = async () => {
+    if (!confirmDelete) {
+      setConfirmDelete(true);
+      return;
+    }
+    setAccountBusy(true);
+    try {
+      await deleteCloudState();
+      await signOutCloud();
+      onDeleteAllData?.();
+    } finally {
+      setAccountBusy(false);
+      setConfirmDelete(false);
+    }
+  };
   const sbConnected = isSupabaseConfigured();
 
   const handleSaveAndPush = async () => {
@@ -336,6 +376,60 @@ export function SettingsPage({ data, onUpdateSettings, onImportData }: SettingsP
           <p className="text-[11px] pk-text-muted">
             Note: Keep your standard iPhone Clock alarm for critical medicines.
           </p>
+        </section>
+
+        {/* Account: Sign Out & Delete Data */}
+        <section className="pk-card space-y-4 border border-[#fecdd3] bg-[#fff5f7]/60 p-5 dark:border-rose-900/50 dark:bg-rose-950/20">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-100 text-rose-600 dark:bg-rose-950/70 dark:text-rose-400">
+              <LogOut className="h-5 w-5" />
+            </span>
+            <div>
+              <h2 className="font-display text-base font-bold">Account &amp; Security</h2>
+              <p className="text-xs pk-text-muted">
+                {data.auth.email ? `Signed in as ${data.auth.email}` : `Local profile: ${data.auth.name || 'Friend'}`}
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <button
+              type="button"
+              disabled={accountBusy}
+              onClick={() => void handleSignOutClick()}
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-900 transition hover:bg-slate-100 disabled:opacity-50 dark:border-white/15 dark:bg-white/[0.06] dark:text-white"
+            >
+              <LogOut className="h-4 w-4" />
+              Sign Out
+            </button>
+
+            <button
+              type="button"
+              disabled={accountBusy}
+              onClick={() => void handleDeleteAllClick()}
+              className={`inline-flex h-11 items-center justify-center gap-2 rounded-xl text-xs font-bold text-white transition disabled:opacity-50 ${
+                confirmDelete
+                  ? 'bg-rose-700 ring-2 ring-rose-400 hover:bg-rose-800'
+                  : 'bg-rose-600 hover:bg-rose-700'
+              }`}
+            >
+              <Trash2 className="h-4 w-4" />
+              {confirmDelete ? 'Confirm Delete All' : 'Delete Data & Sign Out'}
+            </button>
+          </div>
+
+          {confirmDelete && (
+            <div className="flex items-center justify-between gap-2 rounded-xl bg-rose-100/80 px-3 py-2 text-[11px] font-semibold text-rose-800 dark:bg-rose-950/60 dark:text-rose-200">
+              <span>This wipes your saved cloud &amp; local data permanently.</span>
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(false)}
+                className="underline"
+              >
+                Cancel
+              </button>
+            </div>
+          )}
         </section>
       </div>
     </div>
