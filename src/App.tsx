@@ -586,20 +586,45 @@ export default function App() {
     }));
   };
 
-  const handleTogglePurchaseBought = (id: string, logAsSpend: boolean) => {
+  const handleTogglePurchaseBought = (
+    id: string,
+    logAsSpend: boolean,
+    actualPriceInr?: number,
+    accountId?: string,
+  ) => {
     const target = data.purchases.find((p) => p.id === id);
     if (!target) return;
+    const spendAmt =
+      typeof actualPriceInr === 'number' && Number.isFinite(actualPriceInr) && actualPriceInr > 0
+        ? Math.round(actualPriceInr)
+        : target.estimatedPriceInr;
+
+    if (logAsSpend && spendAmt > 0 && accountId) {
+      try {
+        const raw = localStorage.getItem('plankaro_accounts_v1');
+        if (raw) {
+          const accs = JSON.parse(raw) as { id: string; name: string; balance: number; color: string }[];
+          const updated = accs.map((a) =>
+            a.id === accountId ? { ...a, balance: Math.max(0, a.balance - spendAmt) } : a,
+          );
+          localStorage.setItem('plankaro_accounts_v1', JSON.stringify(updated));
+        }
+      } catch {
+        // ignore storage error
+      }
+    }
+
     setData((prev) => {
       const nextPurchases = prev.purchases.map((p) =>
-        p.id === id ? { ...p, bought: true } : p,
+        p.id === id ? { ...p, bought: true, estimatedPriceInr: spendAmt } : p,
       );
       const nextExpenses =
-        logAsSpend && target.estimatedPriceInr > 0
+        logAsSpend && spendAmt > 0
           ? [
               {
                 id: crypto.randomUUID(),
                 date: getLocalDateKey(),
-                amountInr: target.estimatedPriceInr,
+                amountInr: spendAmt,
                 category: 'shopping' as const,
                 note: target.title,
                 createdAt: new Date().toISOString(),

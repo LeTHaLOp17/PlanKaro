@@ -11,6 +11,7 @@ import {
   Plus,
   Settings,
   Sun,
+  Target,
   Users,
   Wallet,
 } from 'lucide-react';
@@ -43,6 +44,7 @@ export function Sidebar({
     { key: 'aaj', label: 'Today', icon: Home },
     { key: 'calendar', label: 'Calendar', icon: Calendar },
     { key: 'plans', label: 'Plans & Goals', icon: Flag },
+    { key: 'milestones', label: 'Milestones', icon: Target },
     { key: 'routine', label: 'Health & Fitness', icon: HeartPulse },
     { key: 'money', label: 'Money', icon: Wallet },
     { key: 'trips', label: 'Trips & Packing', icon: Luggage },
