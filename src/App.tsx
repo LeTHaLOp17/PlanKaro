@@ -1004,6 +1004,18 @@ export default function App() {
               birthdays={data.birthdays}
               onAddBirthday={handleAddBirthday}
               onDeleteBirthday={handleDeleteBirthday}
+              onNavigate={navigate}
+              onAddToCalendar={(title, dateIso, notes) =>
+                handleAddItem({
+                  type: 'event',
+                  title,
+                  notes,
+                  dueAt: new Date(`${dateIso}T09:00:00`).toISOString(),
+                  repeatRule: 'none',
+                  priority: 'medium',
+                  location: 'Family & Festival',
+                })
+              }
             />
           )}
 
