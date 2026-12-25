@@ -103,16 +103,67 @@
   border: 1px solid var(--dl-line);
   border-radius: 22px;
   box-shadow: var(--dl-shadow);
-  transition: border-color 180ms ease, box-shadow 180ms ease;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, box-shadow 220ms ease;
 }
 
-.pk-card:hover {
-  border-color: #d9def0;
+.pk-card:hover,
+.dl-card:hover {
+  transform: translateY(-2px);
+  border-color: #d4daf0;
   box-shadow: var(--dl-shadow-hover);
 }
 
-.dark .pk-card:hover {
+.dark .pk-card:hover,
+.dark .dl-card:hover {
   border-color: rgba(255, 255, 255, 0.16);
+}
+
+.animate-page-in {
+  animation: pkPageIn 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes pkPageIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 3D postcard flip for Plans page */
+.pk-flip-scene {
+  perspective: 1100px;
+}
+.pk-flip-inner {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pk-flip-inner[data-flipped='true'] {
+  transform: rotateY(180deg);
+}
+.pk-flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.pk-flip-back {
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pk-card:hover,
+  .dl-card:hover {
+    transform: none;
+  }
+  .animate-page-in {
+    animation: none;
+  }
+  .pk-flip-inner {
+    transition: none;
+  }
 }
 
 .pk-glass-bar {

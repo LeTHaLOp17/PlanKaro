@@ -16,6 +16,7 @@ import { LoginPage } from './pages/LoginPage';
 import { MilestonesPage } from './pages/MilestonesPage';
 import { MoneyPage } from './pages/MoneyPage';
 import { MoodHeatmapPage } from './pages/MoodHeatmapPage';
+import { PlansPage } from './pages/PlansPage';
 import { RoutinePage } from './pages/RoutinePage';
 import { SettingsPage } from './pages/SettingsPage';
 import { TodayPage } from './pages/TodayPage';
@@ -44,6 +45,7 @@ import type {
 const VALID_TABS: TabKey[] = [
   'aaj',
   'calendar',
+  'plans',
   'events',
   'routine',
   'money',
@@ -213,6 +215,16 @@ export default function App() {
       ...prev,
       items: prev.items.map((item) =>
         item.id === id ? { ...item, notes, updatedAt: nowIso } : item,
+      ),
+    }));
+  };
+
+  const handleUpdateItem = (id: string, patch: Partial<PlannerItem>) => {
+    const nowIso = new Date().toISOString();
+    setData((prev) => ({
+      ...prev,
+      items: prev.items.map((item) =>
+        item.id === id ? { ...item, ...patch, updatedAt: nowIso } : item,
       ),
     }));
   };
@@ -831,7 +843,7 @@ export default function App() {
           </div>
         </header>
 
-        <main className="mx-auto w-full min-w-0 max-w-[1480px] flex-1 px-3 pb-28 pt-4 sm:px-5 lg:px-6 lg:pb-12 lg:pt-6">
+        <main className="mx-auto w-full min-w-0 max-w-[1280px] flex-1 px-4 pb-28 pt-4 sm:px-6 lg:px-8 lg:pb-12 lg:pt-6">
           {tab === 'aaj' && (
             <TodayPage
               data={data}
@@ -850,6 +862,7 @@ export default function App() {
                 })
               }
               onUpdateItemNote={handleUpdateItemNote}
+              onUpdateItem={handleUpdateItem}
               onAddItemStep={handleAddItemStep}
               onToggleItemStep={handleToggleItemStep}
               onMoveItemHour={handleMoveItemHour}
@@ -861,6 +874,16 @@ export default function App() {
               onDelete={handleDelete}
               onToggleRegistration={handleToggleRegistration}
               onAdvanceLinkedIn={handleAdvanceLinkedIn}
+            />
+          )}
+
+          {tab === 'plans' && (
+            <PlansPage
+              data={data}
+              onAddMilestone={handleAddMilestone}
+              onToggleMilestoneStep={handleToggleMilestoneStep}
+              onTogglePacking={handleTogglePacking}
+              onNavigate={navigate}
             />
           )}
 

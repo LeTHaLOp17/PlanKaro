@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { BookOpen, Cake, CalendarClock, Cloud, CloudRain, CloudSnow, Droplets, Flag, Footprints, Moon, Plane, Plus, Smile, Sun, Sunrise, Sunset, Wallet } from 'lucide-react';
 import { daysUntilMmDd } from './FamilyPage';
+import { BlockSheet } from '../components/planner/BlockSheet';
 import DayDial from '../components/planner/DayDial';
 import DayScene, {
   PHASE_HOUR,
@@ -36,6 +37,7 @@ interface TodayPageProps {
   onQuickAdd: (type?: ItemType) => void;
   onAddQuickTask: (title: string) => void;
   onUpdateItemNote: (id: string, note: string) => void;
+  onUpdateItem?: (id: string, patch: Partial<PlannerItem>) => void;
   onAddItemStep: (id: string, text: string) => void;
   onToggleItemStep: (itemId: string, stepId: string) => void;
   onMoveItemHour: (id: string, hour: number) => void;
@@ -69,6 +71,7 @@ export function TodayPage({
   onQuickAdd,
   onAddQuickTask,
   onUpdateItemNote,
+  onUpdateItem,
   onAddItemStep,
   onToggleItemStep,
   onMoveItemHour,
@@ -87,6 +90,7 @@ export function TodayPage({
   const [focusRunning, setFocusRunning] = useState(false);
   const [focusSeconds, setFocusSeconds] = useState(24 * 60);
   const [activeBlockId, setActiveBlockId] = useState<string | null>(null);
+  const [hoveredBusyHour, setHoveredBusyHour] = useState<number | null>(null);
   const [selectedWeekDayIdx, setSelectedWeekDayIdx] = useState<number | null>(null);
   const [hoveredWeekDayIdx, setHoveredWeekDayIdx] = useState<number | null>(null);
   const [selectedMood, setSelectedMood] = useState<JournalMood | null>(
@@ -867,62 +871,84 @@ export function TodayPage({
           </div>
         </div>
 
-        {/* BUSY HOURS bar strip + 4 pastel summary pills (exact match to screenshot) */}
-        <div className="mt-4">
-          <div className="mb-1.5 flex items-center justify-between">
+        {/* BUSY HOURS 17-bar hourly strip (6..22) + red current-hour outline + hover tooltip */}
+        <div className="mt-4 rounded-2xl border border-[var(--dl-line)] p-3.5 sm:p-4">
+          <div className="mb-2.5 flex items-center justify-between gap-2">
             <span className="dl-eyebrow">Busy hours</span>
-            <span className="text-[10.5px] pk-text-muted">Drag any block to reschedule</span>
+            <span className="text-[11px] font-medium pk-text-muted">
+              {hoveredBusyHour !== null
+                ? `${String(hoveredBusyHour).padStart(2, '0')}:00 · ${
+                    timelineItems.filter((it) => new Date(it.dueAt).getHours() === hoveredBusyHour).length
+                  } block(s)`
+                : 'Hover a bar'}
+            </span>
           </div>
-          <div className="grid grid-cols-9 gap-1.5">
-            {[6, 8, 10, 12, 14, 16, 18, 20, 22].map((hr) => {
-              const count = timelineItems.filter((it) => {
-                const h = new Date(it.dueAt).getHours();
-                return h >= hr && h < hr + 2;
-              }).length;
+          <div className="grid gap-1 sm:gap-1.5" style={{ gridTemplateColumns: 'repeat(17, minmax(0, 1fr))' }}>
+            {Array.from({ length: 17 }, (_, i) => i + 6).map((hr) => {
+              const count = timelineItems.filter((it) => new Date(it.dueAt).getHours() === hr).length;
+              const isCurrentHr = hour === hr;
               return (
-                <div key={hr} className="flex flex-col items-center gap-1">
-                  <div className="flex h-10 w-full items-end overflow-hidden rounded-lg bg-[#f2f4fa] dark:bg-white/[0.05]">
+                <button
+                  key={hr}
+                  type="button"
+                  onMouseEnter={() => setHoveredBusyHour(hr)}
+                  onMouseLeave={() => setHoveredBusyHour(null)}
+                  className="flex flex-col items-center gap-1 focus:outline-none"
+                >
+                  <div
+                    className={`flex h-11 w-full items-end overflow-hidden rounded-[8px] bg-[#f2f4fa] transition-transform hover:scale-y-105 dark:bg-white/[0.05] ${
+                      isCurrentHr ? 'ring-[1.5px] ring-[#e5486a]' : ''
+                    }`}
+                  >
                     {count > 0 && (
-                      <div
-                        className="w-full rounded-lg"
+                      <motion.div
+                        initial={{ height: 0 }}
+                        animate={{ height: `${Math.min(100, count * 52)}%` }}
+                        transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+                        className="w-full rounded-[6px]"
                         style={{
-                          height: `${Math.min(100, count * 50)}%`,
                           background: BLOCK_GRADIENTS[hr % BLOCK_GRADIENTS.length],
                         }}
                       />
                     )}
                   </div>
-                  <span className="text-[9.5px] tabular-nums pk-text-muted">{hr}</span>
-                </div>
+                  <span
+                    className={`text-[9.5px] font-semibold tabular-nums ${
+                      isCurrentHr ? 'text-[#e5486a]' : 'pk-text-muted'
+                    }`}
+                  >
+                    {hr % 3 === 0 || isCurrentHr ? hr : '·'}
+                  </span>
+                </button>
               );
             })}
           </div>
+        </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-            <div className="rounded-2xl bg-[#e8ecff] px-3.5 py-2.5 dark:bg-[#3451e8]/20">
-              <p className="text-[10.5px] font-semibold text-[#3451e8]">Planned</p>
-              <p className="font-serif-display text-2xl leading-tight tabular-nums">
-                {timelineItems.length} blocks
-              </p>
-            </div>
-            <div className="rounded-2xl bg-[#e0f6ec] px-3.5 py-2.5 dark:bg-[#0e9f6e]/20">
-              <p className="text-[10.5px] font-semibold text-[#0e9f6e]">Free time</p>
-              <p className="font-serif-display text-2xl leading-tight tabular-nums">
-                {Math.max(1, 16 - timelineItems.length)}h free
-              </p>
-            </div>
-            <div className="rounded-2xl bg-[#efeaff] px-3.5 py-2.5 dark:bg-[#7c5cff]/20">
-              <p className="text-[10.5px] font-semibold text-[#7c5cff]">Done so far</p>
-              <p className="font-serif-display text-2xl leading-tight tabular-nums">
-                {data.items.filter((i) => !i.deletedAt && i.status === 'done').length} done
-              </p>
-            </div>
-            <div className="rounded-2xl bg-[#ffe8ee] px-3.5 py-2.5 dark:bg-[#e5486a]/20">
-              <p className="text-[10.5px] font-semibold text-[#e5486a]">Left today</p>
-              <p className="font-serif-display text-2xl leading-tight tabular-nums">
-                {timelineItems.length} blocks
-              </p>
-            </div>
+        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          <div className="rounded-2xl bg-[#e8ecff] px-3.5 py-2.5 transition-transform hover:-translate-y-0.5 dark:bg-[#3451e8]/20">
+            <p className="text-[10.5px] font-semibold text-[#3451e8]">Planned</p>
+            <p className="font-serif-display text-2xl leading-tight tabular-nums">
+              {timelineItems.length} blocks
+            </p>
+          </div>
+          <div className="rounded-2xl bg-[#e0f6ec] px-3.5 py-2.5 transition-transform hover:-translate-y-0.5 dark:bg-[#0e9f6e]/20">
+            <p className="text-[10.5px] font-semibold text-[#0e9f6e]">Free time</p>
+            <p className="font-serif-display text-2xl leading-tight tabular-nums">
+              {Math.max(1, 16 - timelineItems.length)}h free
+            </p>
+          </div>
+          <div className="rounded-2xl bg-[#efeaff] px-3.5 py-2.5 transition-transform hover:-translate-y-0.5 dark:bg-[#7c5cff]/20">
+            <p className="text-[10.5px] font-semibold text-[#7c5cff]">Done so far</p>
+            <p className="font-serif-display text-2xl leading-tight tabular-nums">
+              {data.items.filter((i) => !i.deletedAt && i.status === 'done').length} done
+            </p>
+          </div>
+          <div className="rounded-2xl bg-[#ffe8ee] px-3.5 py-2.5 transition-transform hover:-translate-y-0.5 dark:bg-[#e5486a]/20">
+            <p className="text-[10.5px] font-semibold text-[#e5486a]">Left today</p>
+            <p className="font-serif-display text-2xl leading-tight tabular-nums">
+              {timelineItems.length} blocks
+            </p>
           </div>
         </div>
       </section>
@@ -959,6 +985,22 @@ export function TodayPage({
           <HabitsBoardCard data={data} />
         </div>
       </section>
+
+      <BlockSheet
+        item={data.items.find((it) => it.id === activeBlockId && !it.deletedAt) ?? null}
+        onClose={() => setActiveBlockId(null)}
+        onUpdate={(id, patch) => {
+          if (onUpdateItem) {
+            onUpdateItem(id, patch);
+          } else if (typeof patch.notes === 'string') {
+            onUpdateItemNote(id, patch.notes);
+          }
+        }}
+        onAddStep={onAddItemStep}
+        onToggleStep={onToggleItemStep}
+        onDone={onDone}
+        onDelete={onDelete}
+      />
     </div>
   );
 }

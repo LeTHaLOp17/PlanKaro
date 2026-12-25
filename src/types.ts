@@ -246,6 +246,7 @@ export interface PlanKaroData {
 export type TabKey =
   | 'aaj'
   | 'calendar'
+  | 'plans'
   | 'events'
   | 'routine'
   | 'money'

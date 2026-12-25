@@ -42,7 +42,7 @@ export function Sidebar({
   const navItems: { key: TabKey; label: string; icon: typeof Home; badge?: number }[] = [
     { key: 'aaj', label: 'Today', icon: Home },
     { key: 'calendar', label: 'Calendar', icon: Calendar },
-    { key: 'milestones', label: 'Plans & Goals', icon: Flag },
+    { key: 'plans', label: 'Plans & Goals', icon: Flag },
     { key: 'routine', label: 'Health & Fitness', icon: HeartPulse },
     { key: 'money', label: 'Money', icon: Wallet },
     { key: 'trips', label: 'Trips & Packing', icon: Luggage },
