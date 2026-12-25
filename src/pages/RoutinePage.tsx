@@ -589,11 +589,11 @@ export function RoutinePage({
             </span>
           </p>
 
-          {/* Animated Walking Journey Trail */}
+          {/* Animated Walking Journey Trail (edge-to-edge) */}
           <div className="overflow-hidden rounded-2xl bg-gradient-to-b from-[#d8f3ec] to-[#e9f8ee]">
-            <svg viewBox="0 0 420 96" className="h-[92px] w-full">
-              {/* Green hills */}
-              <path d="M0 78 Q120 56 260 76 T420 68 L420 96 L0 96 Z" fill="#b7e4c7" opacity="0.8" />
+            <svg viewBox="0 0 420 96" preserveAspectRatio="xMidYMax slice" className="h-[92px] w-full">
+              {/* Green hills spanning edge-to-edge */}
+              <path d="M-20 78 Q120 56 260 76 T440 68 L440 100 L-20 100 Z" fill="#b7e4c7" opacity="0.85" />
               {/* Full dashed path */}
               <path d="M28 70 Q130 34 220 62 T384 52" fill="none" stroke="#ffffff" strokeWidth="6" strokeLinecap="round" strokeDasharray="8 8" />
               {/* Completed green path */}
@@ -634,10 +634,10 @@ export function RoutinePage({
             </svg>
           </div>
 
-          {/* Weekly Steps Recharts Bar Chart */}
-          <div className="h-[130px] w-full">
+          {/* Weekly Steps Recharts Bar Chart (no negative margin so Mon is never clipped!) */}
+          <div className="h-[136px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={weeklyStepsData} margin={{ top: 6, right: 4, left: -24, bottom: 0 }}>
+              <BarChart data={weeklyStepsData} margin={{ top: 8, right: 8, left: 8, bottom: 2 }}>
                 <defs>
                   <linearGradient id="stepsGrad" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="#6ee7b7" />

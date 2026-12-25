@@ -220,7 +220,11 @@ export function SleepCard({ bed, wake, onChange }: SleepCardProps) {
             }}
           >
             <circle r="16" fill="#6338e8" stroke="#ffffff" strokeWidth="3" />
-            <path d="M-2.5,-5.5 A5.5,5.5 0 1,0 5,3 A4.2,4.2 0 1,1 -2.5,-5.5 Z" fill="#ffffff" />
+            <path
+              d="M2.5 -6.2 A6.8 6.8 0 1 0 6.2 2.5 A5.2 5.2 0 1 1 2.5 -6.2 Z"
+              fill="#ffffff"
+              transform="translate(-1, 1)"
+            />
           </g>
 
           {/* Draggable Sun handle (Wake-up) */}

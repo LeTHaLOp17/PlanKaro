@@ -89,10 +89,16 @@ function ridge(W: number, base: number, amp: number, seed: number, steps: number
   }
   d += ` L${W + 40} ${pts[steps][1]} L${W + 40} ${base + 600} Z`;
   const yAt = (x: number) => {
-    const i = Math.max(0, Math.min(steps - 1, Math.floor(x / (W / steps))));
-    const t = (x - pts[i][0]) / (W / steps);
+    const safeW = Number.isFinite(W) && W > 0 ? W : 1200;
+    const safeX = Number.isFinite(x) ? x : 0;
+    const seg = safeW / Math.max(1, steps);
+    const i = Math.max(0, Math.min(steps - 1, Math.floor(safeX / seg)));
+    const p0 = pts[i];
+    const p1 = pts[i + 1] ?? p0;
+    if (!p0 || !p1) return base;
+    const t = (safeX - p0[0]) / seg;
     const e = t * t * (3 - 2 * t);
-    return pts[i][1] + (pts[i + 1][1] - pts[i][1]) * e;
+    return p0[1] + (p1[1] - p0[1]) * e;
   };
   return { d, yAt };
 }

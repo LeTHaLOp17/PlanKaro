@@ -663,13 +663,19 @@ export function PlansPage({
                 <polygon points="40,280 58,266 76,280" fill="#e5486a" />
                 <rect x="54" y="290" width="8" height="12" fill="#3451e8" />
 
-                {/* Dynamic goal flags */}
+                {/* Dynamic goal flags with clean non-overlapping pills */}
                 {goals.slice(0, 5).map((goal, idx) => {
                   const pos = FLAG_COORDS[idx] ?? FLAG_COORDS[FLAG_COORDS.length - 1];
                   const done = goal.steps.filter((s) => s.done).length;
                   const pct = goal.steps.length > 0 ? Math.round((done / goal.steps.length) * 100) : 0;
                   const color = CAT_COLORS[goal.category].bg;
                   const active = activeGoal?.id === goal.id;
+                  const shortName =
+                    goal.title.length <= 14 ? goal.title : `${goal.title.split(' ').slice(0, 2).join(' ')}`;
+                  const pillW = Math.max(96, shortName.length * 6.4 + 42);
+                  // Stagger left/right gently so flag pills never overlap the hiker or each other
+                  const pillX = idx % 2 === 0 ? pos.x - pillW + 18 : pos.x - 16;
+                  const pillY = idx === 1 ? pos.y - 68 : pos.y - 58;
                   return (
                     <g
                       key={goal.id}
@@ -690,23 +696,23 @@ export function PlansPage({
                       />
                       <circle cx={pos.x} cy={pos.y} r={active ? 7 : 5.5} fill="#ffffff" stroke={color} strokeWidth="3" />
                       <rect
-                        x={pos.x - 42}
-                        y={pos.y - 54}
-                        width="102"
+                        x={pillX}
+                        y={pillY}
+                        width={pillW}
                         height="20"
                         rx="10"
                         fill="#ffffff"
-                        opacity="0.96"
+                        opacity="0.97"
                       />
                       <text
-                        x={pos.x + 9}
-                        y={pos.y - 40}
+                        x={pillX + pillW / 2}
+                        y={pillY + 13.5}
                         textAnchor="middle"
                         fontSize="10"
                         fontWeight="700"
                         fill="#0e1530"
                       >
-                        {pct}% · {goal.title.slice(0, 10)}
+                        {pct}% · {shortName}
                       </text>
                     </g>
                   );
@@ -1072,7 +1078,7 @@ export function PlansPage({
               });
 
               return (
-                <div key={trip.id} className="pk-flip-scene h-[240px]">
+                <div key={trip.id} className="pk-flip-scene h-[278px]">
                   <div className="pk-flip-inner h-full w-full" data-flipped={flipped}>
                     {/* Front: Illustrated Postcard */}
                     <button
