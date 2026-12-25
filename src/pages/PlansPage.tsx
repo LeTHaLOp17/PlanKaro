@@ -313,93 +313,177 @@ export function PlansPage({
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
         whileHover={{ y: -2 }}
-        className="relative overflow-hidden rounded-[26px] shadow-[0_18px_40px_-22px_rgba(14,21,48,0.42)] transition-shadow hover:shadow-[0_24px_48px_-20px_rgba(52,81,232,0.4)]"
+        className="relative flex min-h-[260px] flex-col justify-between overflow-hidden rounded-[26px] shadow-[0_20px_44px_-22px_rgba(14,21,48,0.45)] transition-shadow hover:shadow-[0_26px_52px_-20px_rgba(52,81,232,0.42)] sm:min-h-[300px]"
       >
-        <svg viewBox="0 0 1100 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true" className="absolute inset-0 h-full w-full">
+        <svg viewBox="0 0 1100 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" className="absolute inset-0 h-full w-full">
           <defs>
             <linearGradient id="plansHeroSky" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#1e40af" />
-              <stop offset="55%" stopColor="#4f6bff" />
-              <stop offset="100%" stopColor="#9ec2ff" />
+              <stop offset="0%" stopColor="#1e3a8a" />
+              <stop offset="48%" stopColor="#4f6bff" />
+              <stop offset="100%" stopColor="#a8cbff" />
             </linearGradient>
           </defs>
-          <rect width="1100" height="220" fill="url(#plansHeroSky)" />
+          <rect width="1100" height="300" fill="url(#plansHeroSky)" />
 
-          {/* Glowing rising sun */}
+          {/* Faint twinkling stars near top */}
+          {[[120, 34], [240, 22], [460, 28], [690, 26], [820, 42], [960, 24]].map(([cx, cy], i) => (
+            <motion.circle
+              key={cx}
+              cx={cx}
+              cy={cy}
+              r={i % 2 === 0 ? 1.8 : 1.3}
+              fill="#ffffff"
+              animate={{ opacity: [0.2, 0.9, 0.2] }}
+              transition={{ duration: 2.8 + i * 0.5, repeat: Infinity, ease: 'easeInOut' }}
+            />
+          ))}
+
+          {/* Glowing rising sun + halo rings */}
           <motion.circle
-            cx="610"
-            cy="148"
-            r="68"
+            cx="620"
+            cy="196"
+            r="96"
             fill="#fef08a"
-            animate={{ scale: [1, 1.15, 1], opacity: [0.18, 0.32, 0.18] }}
-            transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-            style={{ transformOrigin: '610px 148px' }}
+            animate={{ scale: [1, 1.12, 1], opacity: [0.12, 0.24, 0.12] }}
+            transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
+            style={{ transformOrigin: '620px 196px' }}
           />
           <motion.circle
-            cx="610"
-            cy="148"
-            r="26"
+            cx="620"
+            cy="196"
+            r="58"
+            fill="#fef08a"
+            animate={{ scale: [1, 1.1, 1], opacity: [0.22, 0.35, 0.22] }}
+            transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
+            style={{ transformOrigin: '620px 196px' }}
+          />
+          <motion.circle
+            cx="620"
+            cy="196"
+            r="30"
             fill="#fde047"
-            animate={{ y: [0, -4, 0] }}
+            animate={{ y: [0, -5, 0] }}
             transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
           />
 
-          {/* Floating hot-air balloon */}
-          <motion.g
-            animate={{ y: [0, -10, 0], x: [0, 18, 0] }}
-            transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-          >
-            <ellipse cx="525" cy="96" rx="10" ry="12" fill="#f43f5e" />
-            <ellipse cx="525" cy="96" rx="4" ry="12" fill="#fb7185" opacity="0.7" />
-            <line x1="521" y1="107" x2="522" y2="115" stroke="#fff" strokeWidth="1" />
-            <line x1="529" y1="107" x2="528" y2="115" stroke="#fff" strokeWidth="1" />
-            <rect x="521" y="115" width="8" height="5" rx="1" fill="#fde68a" />
-          </motion.g>
-
-          {/* Drifting cloud */}
+          {/* Drifting clouds */}
           <motion.g
             fill="#fff"
-            opacity="0.24"
-            animate={{ x: [-30, 80, -30] }}
-            transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }}
+            opacity="0.26"
+            animate={{ x: [-40, 110, -40] }}
+            transition={{ duration: 26, repeat: Infinity, ease: 'easeInOut' }}
           >
-            <ellipse cx="280" cy="48" rx="40" ry="13" />
-            <ellipse cx="308" cy="44" rx="26" ry="13" />
+            <ellipse cx="260" cy="64" rx="46" ry="15" />
+            <ellipse cx="294" cy="58" rx="30" ry="16" />
+            <ellipse cx="232" cy="68" rx="26" ry="11" />
+          </motion.g>
+          <motion.g
+            fill="#fff"
+            opacity="0.2"
+            animate={{ x: [40, -100, 40] }}
+            transition={{ duration: 32, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <ellipse cx="760" cy="58" rx="38" ry="13" />
+            <ellipse cx="788" cy="52" rx="24" ry="12" />
           </motion.g>
 
-          {/* Snowy mountain peaks */}
-          <polygon points="810,165 890,62 970,165" fill="#475569" opacity="0.8" />
-          <polygon points="890,62 868,92 882,88 890,98 900,88 912,92" fill="#fff" />
-          <polygon points="750,165 790,104 830,165" fill="#64748b" opacity="0.8" />
-          <polygon points="790,104 778,122 790,126 802,122" fill="#fff" />
+          {/* Gliding flock of birds */}
+          <motion.g
+            stroke="#ffffff"
+            strokeWidth="1.8"
+            fill="none"
+            strokeLinecap="round"
+            opacity="0.72"
+            animate={{ x: [-120, 1160] }}
+            transition={{ duration: 34, repeat: Infinity, ease: 'linear' }}
+          >
+            <path d="M20 102 Q26 95 32 102 Q38 95 44 102" />
+            <path d="M52 114 Q57 108 62 114 Q67 108 72 114" />
+            <path d="M4 118 Q9 112 14 118 Q19 112 24 118" />
+          </motion.g>
 
-          {/* Green rolling ridge & pine trees */}
-          <path d="M0,152 Q280,132 550,154 T1100,144 L1100,220 L0,220 Z" fill="#86efac" opacity="0.7" />
-          <path d="M0,176 Q340,158 700,178 T1100,168 L1100,220 L0,220 Z" fill="#10b981" opacity="0.85" />
-          <path d="M0,196 Q380,186 760,198 T1100,192 L1100,220 L0,220 Z" fill="#1e3a8a" />
-          {[90, 175, 290, 410, 690, 790, 910, 1020].map((tx, i) => (
-            <motion.polygon
-              key={tx}
-              points={`${tx},184 ${tx - 7},162 ${tx + 7},162`}
-              fill={i % 2 === 0 ? '#065f46' : '#047857'}
-              transform={`rotate(180 ${tx} 173)`}
-              animate={{ rotate: [177, 183, 177] }}
-              transition={{ duration: 3.5 + (i % 3) * 0.6, repeat: Infinity, ease: 'easeInOut' }}
-              style={{ transformOrigin: `${tx}px 184px` }}
-            />
-          ))}
+          {/* Distant sunny balloon */}
+          <motion.g
+            animate={{ y: [0, -8, 0], x: [0, -12, 0] }}
+            transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <ellipse cx="702" cy="112" rx="8" ry="9.5" fill="#fbbf24" />
+            <line x1="699" y1="121" x2="700" y2="127" stroke="#fff" strokeWidth="1" opacity="0.8" />
+            <line x1="705" y1="121" x2="704" y2="127" stroke="#fff" strokeWidth="1" opacity="0.8" />
+            <rect x="699" y="127" width="6" height="4" rx="1" fill="#fde68a" />
+          </motion.g>
+
+          {/* Foreground coral hot-air balloon */}
+          <motion.g
+            animate={{ y: [0, -12, 0], x: [0, 20, 0] }}
+            transition={{ duration: 7.5, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <ellipse cx="510" cy="118" rx="14" ry="16" fill="#f43f5e" />
+            <ellipse cx="510" cy="118" rx="5.5" ry="16" fill="#fb7185" opacity="0.72" />
+            <line x1="504" y1="133" x2="506" y2="143" stroke="#fff" strokeWidth="1.2" />
+            <line x1="516" y1="133" x2="514" y2="143" stroke="#fff" strokeWidth="1.2" />
+            <rect x="505" y="143" width="10" height="6" rx="1.5" fill="#fde68a" />
+          </motion.g>
+
+          {/* Snowy mountain range */}
+          <polygon points="780,224 890,82 1000,224" fill="#475569" opacity="0.85" />
+          <polygon points="890,82 860,122 878,116 890,130 904,116 920,122" fill="#fff" />
+          <polygon points="710,224 762,138 814,224" fill="#64748b" opacity="0.82" />
+          <polygon points="762,138 746,162 762,168 778,162" fill="#fff" />
+          <polygon points="940,224 1005,126 1070,224" fill="#334155" opacity="0.78" />
+          <polygon points="1005,126 986,154 1005,160 1024,154" fill="#fff" />
+
+          {/* Waving summit flag */}
+          <motion.g
+            animate={{ rotate: [-4, 5, -4] }}
+            transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+            style={{ transformOrigin: '890px 84px' }}
+          >
+            <line x1="890" y1="84" x2="890" y2="54" stroke="#fff" strokeWidth="2.2" />
+            <polygon points="890,54 918,62 890,70" fill="#facc15" />
+          </motion.g>
+
+          {/* Green rolling ridges & winding trail */}
+          <path d="M0,208 Q280,180 560,210 T1100,196 L1100,300 L0,300 Z" fill="#86efac" opacity="0.72" />
+          <path d="M0,238 Q340,212 700,242 T1100,228 L1100,300 L0,300 Z" fill="#10b981" opacity="0.9" />
+          <path d="M160,256 Q310,232 480,252 T850,242" fill="none" stroke="#fff" strokeWidth="4" strokeDasharray="8 8" opacity="0.55" />
+          <path d="M0,266 Q380,250 760,268 T1100,258 L1100,300 L0,300 Z" fill="#1e3a8a" />
+
+          {/* Little red-roof cabin on ridge */}
+          <g>
+            <rect x="330" y="216" width="28" height="22" rx="2" fill="#fff" />
+            <polygon points="324,217 344,199 364,217" fill="#e5486a" />
+            <rect x="340" y="226" width="8" height="12" fill="#3451e8" />
+            <rect x="333" y="222" width="5" height="5" fill="#fde047" />
+          </g>
+
+          {/* Swaying pine trees */}
+          {[70, 145, 225, 285, 415, 470, 685, 755, 835, 925, 1020].map((tx, i) => {
+            const base = i % 2 === 0 ? 248 : 254;
+            const h = i % 3 === 0 ? 28 : 22;
+            return (
+              <motion.polygon
+                key={tx}
+                points={`${tx},${base - h} ${tx - 8},${base} ${tx + 8},${base}`}
+                fill={i % 2 === 0 ? '#065f46' : '#047857'}
+                animate={{ rotate: [-2.5, 2.5, -2.5] }}
+                transition={{ duration: 3.4 + (i % 3) * 0.6, repeat: Infinity, ease: 'easeInOut' }}
+                style={{ transformOrigin: `${tx}px ${base}px` }}
+              />
+            );
+          })}
         </svg>
 
-        <div className="relative z-10 flex flex-col gap-4 p-6 text-white sm:flex-row sm:items-end sm:justify-between sm:p-8">
+        <div className="relative z-10 flex flex-col gap-4 p-6 text-white sm:flex-row sm:items-start sm:justify-between sm:p-8">
           <div>
             <p className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-white/85">
-              Plans · {overallPct}% up the mountain
+              Plans · Your year, step by step
             </p>
-            <h1 className="font-serif-display mt-1 text-[40px] leading-[1.02] text-white sm:text-[50px]">
+            <h1 className="font-serif-display mt-1 text-[44px] leading-[1.0] text-white sm:text-[54px]">
               Plans
             </h1>
-            <p className="mt-1.5 text-[13px] text-white/90">
-              {nextTrip ? `${nextTrip.destination} in ${nextTrip.days} days` : 'Your year, step by step'}
+            <p className="mt-1.5 max-w-md text-[13.5px] text-white/90">
+              Goals as flags up the mountain, trips on flip postcards, and a weekly look back.
             </p>
           </div>
 
@@ -429,6 +513,41 @@ export function PlansPage({
               );
             })}
           </div>
+        </div>
+
+        {/* Bottom frosted milestone chips */}
+        <div className="relative z-10 grid grid-cols-2 gap-2.5 px-6 pb-6 sm:flex sm:flex-wrap sm:px-8 sm:pb-7">
+          {[
+            { label: 'Mountain climb', value: `${overallPct}%`, pct: overallPct },
+            { label: 'Goals active', value: `${goals.length}`, pct: Math.min(100, goals.length * 25) },
+            {
+              label: 'Next trip',
+              value: nextTrip ? `${nextTrip.days}d` : '—',
+              pct: nextTrip ? Math.max(12, 100 - Math.min(88, nextTrip.days)) : 0,
+            },
+          ].map((chip, idx) => (
+            <motion.div
+              key={chip.label}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 + idx * 0.06, duration: 0.3 }}
+              whileHover={{ y: -2, backgroundColor: 'rgba(255,255,255,0.22)' }}
+              className="min-w-[140px] flex-1 rounded-2xl border border-white/25 bg-white/15 px-3.5 py-2.5 text-white backdrop-blur-md transition-colors sm:max-w-[210px]"
+            >
+              <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wider text-white/80">
+                <span>{chip.label}</span>
+                <span className="tabular-nums text-white">{chip.value}</span>
+              </div>
+              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/20">
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: `${chip.pct}%` }}
+                  transition={{ type: 'spring', stiffness: 180, damping: 24, delay: 0.15 + idx * 0.06 }}
+                  className="h-full rounded-full bg-white"
+                />
+              </div>
+            </motion.div>
+          ))}
         </div>
       </motion.section>
 
