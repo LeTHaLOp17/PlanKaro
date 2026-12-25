@@ -911,6 +911,7 @@ export default function App() {
               onAddMilestone={handleAddMilestone}
               onToggleMilestoneStep={handleToggleMilestoneStep}
               onTogglePacking={handleTogglePacking}
+              onAddPackingItem={handleAddPackingItem}
               onNavigate={navigate}
             />
           )}
@@ -984,6 +985,7 @@ export default function App() {
               onAddPurchase={handleAddPurchase}
               onTogglePurchaseBought={handleTogglePurchaseBought}
               onDeletePurchase={handleDeletePurchase}
+              onNavigate={navigate}
             />
           )}
 

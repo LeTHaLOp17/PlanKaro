@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  ArrowUpRight,
   Check,
   Luggage,
   MapPin,
@@ -15,7 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { PageHeroBanner } from '../components/PageHeroBanner';
-import type { PackingCategory, PurchaseItem, Trip } from '../types';
+import type { PackingCategory, PurchaseItem, TabKey, Trip } from '../types';
 
 interface AccountOption {
   id: string;
@@ -599,6 +600,7 @@ interface TripsPageProps {
     accountId?: string,
   ) => void;
   onDeletePurchase: (id: string) => void;
+  onNavigate?: (tab: TabKey) => void;
 }
 
 export function TripsPage({
@@ -610,6 +612,7 @@ export function TripsPage({
   onAddPurchase,
   onTogglePurchaseBought,
   onDeletePurchase,
+  onNavigate,
 }: TripsPageProps) {
   const [tripName, setTripName] = useState('');
   const [dest, setDest] = useState('');
@@ -828,7 +831,7 @@ export function TripsPage({
               </motion.span>
               <div>
                 <h2 className="font-serif-display text-[23px] leading-none">Plan a new trip</h2>
-                <p className="mt-0.5 text-[11.5px] pk-text-muted">Creates a 3D flip postcard with its own packing list.</p>
+                <p className="mt-0.5 text-[11.5px] pk-text-muted">Synced live with Plans &amp; Goals — creates a 3D flip postcard on both pages.</p>
               </div>
             </div>
           </div>
@@ -878,12 +881,24 @@ export function TripsPage({
 
       {/* 3D Flip Trip Postcards */}
       <div className="space-y-2.5">
-        <div className="flex items-center justify-between px-1">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
           <h2 className="font-serif-display text-[25px] leading-none">Your destination postcards</h2>
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#e3f1ff] px-2.5 py-1 text-[10.5px] font-bold text-[#0284c7]">
-            <RotateCw className="h-3 w-3" />
-            Click any card to flip
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#e3f1ff] px-2.5 py-1 text-[10.5px] font-bold text-[#0284c7]">
+              <RotateCw className="h-3 w-3" />
+              Click any card to flip
+            </span>
+            {onNavigate && (
+              <button
+                type="button"
+                onClick={() => onNavigate('plans')}
+                className="inline-flex items-center gap-1 rounded-full bg-[#efeaff] px-3 py-1 text-[10.5px] font-bold text-[#7c5cff] transition hover:bg-[#e1d7ff]"
+              >
+                Synced with Plans &amp; Goals
+                <ArrowUpRight className="h-3 w-3" />
+              </button>
+            )}
+          </div>
         </div>
         <div className="grid gap-5 lg:grid-cols-2">
           {trips.map((trip, i) => (

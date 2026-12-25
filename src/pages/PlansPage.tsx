@@ -26,7 +26,7 @@ import {
   Target,
 } from 'lucide-react';
 import { getLocalDateKey } from '../lib/schedule';
-import type { Milestone, MilestoneCategory, PlanKaroData, TabKey, Trip } from '../types';
+import type { Milestone, MilestoneCategory, PackingCategory, PlanKaroData, TabKey, Trip } from '../types';
 
 type PlansTab = 'goals' | 'trips' | 'week' | 'review';
 
@@ -174,6 +174,7 @@ interface PlansPageProps {
   onAddMilestone: (m: Omit<Milestone, 'id' | 'createdAt'>) => void;
   onToggleMilestoneStep: (milestoneId: string, stepId: string) => void;
   onTogglePacking: (tripId: string, packingId: string) => void;
+  onAddPackingItem?: (tripId: string, label: string, category: PackingCategory) => void;
   onNavigate: (tab: TabKey) => void;
 }
 
@@ -182,6 +183,7 @@ export function PlansPage({
   onAddMilestone,
   onToggleMilestoneStep,
   onTogglePacking,
+  onAddPackingItem,
   onNavigate,
 }: PlansPageProps) {
   const [subTab, setSubTab] = useState<PlansTab>('goals');
@@ -192,6 +194,7 @@ export function PlansPage({
 
   // Trips 3D flip state
   const [flippedTrips, setFlippedTrips] = useState<Record<string, boolean>>({});
+  const [tripPackText, setTripPackText] = useState<Record<string, string>>({});
 
   // This week draggable board state (local plans layered with real items)
   const [boardPlans, setBoardPlans] = useState<
@@ -1046,17 +1049,43 @@ export function PlansPage({
       {/* TAB 2: TRIPS & EVENTS 3D FLIP POSTCARDS */}
       {subTab === 'trips' && (
         <section className="dl-card p-5 sm:p-6">
-          <div className="mb-5 flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#e3f1ff] text-[#1d8fe1]">
-              <Plane className="h-4 w-4" />
-            </span>
-            <div>
-              <h2 className="font-serif-display text-[25px] leading-none text-[var(--dl-ink)]">
-                Trips &amp; events
-              </h2>
-              <p className="mt-1 text-[12px] text-[var(--dl-ink-3)]">
-                Tap a postcard to flip it to the packing list
-              </p>
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#e3f1ff] text-[#1d8fe1]">
+                <Plane className="h-4 w-4" />
+              </span>
+              <div>
+                <h2 className="font-serif-display text-[25px] leading-none text-[var(--dl-ink)]">
+                  Trips &amp; events
+                </h2>
+                <p className="mt-1 text-[12px] text-[var(--dl-ink-3)]">
+                  Synced live with Trips &amp; Purchases · tap a postcard to pack
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {(() => {
+                const toBuyTotal = data.purchases
+                  .filter((p) => !p.bought)
+                  .reduce((sum, p) => sum + p.estimatedPriceInr, 0);
+                return toBuyTotal > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('trips')}
+                    className="rounded-full bg-[#ffe8ee] px-3 py-1.5 text-[11px] font-bold text-[#e5486a] transition hover:opacity-85 tabular-nums"
+                  >
+                    Shopping left: ₹{toBuyTotal.toLocaleString('en-IN')}
+                  </button>
+                ) : null;
+              })()}
+              <button
+                type="button"
+                onClick={() => onNavigate('trips')}
+                className="inline-flex items-center gap-1 rounded-full bg-[#3451e8] px-3.5 py-1.5 text-[11.5px] font-bold text-white shadow-sm transition hover:bg-[#2238c2]"
+              >
+                Open Trips &amp; Purchases
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </button>
             </div>
           </div>
 
@@ -1172,16 +1201,59 @@ export function PlansPage({
                         ))}
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setFlippedTrips((prev) => ({ ...prev, [trip.id]: false }))
-                        }
-                        className="mt-2 inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#3451e8] hover:underline"
-                      >
-                        <RotateCcw className="h-3 w-3" />
-                        Tap to flip back
-                      </button>
+                      {onAddPackingItem && (
+                        <form
+                          onClick={(e) => e.stopPropagation()}
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            const val = (tripPackText[trip.id] ?? '').trim();
+                            if (!val) return;
+                            onAddPackingItem(trip.id, val, 'essentials');
+                            setTripPackText((prev) => ({ ...prev, [trip.id]: '' }));
+                          }}
+                          className="mt-2 flex gap-1.5"
+                        >
+                          <input
+                            type="text"
+                            placeholder="Add item..."
+                            value={tripPackText[trip.id] ?? ''}
+                            onChange={(e) =>
+                              setTripPackText((prev) => ({ ...prev, [trip.id]: e.target.value }))
+                            }
+                            className="h-7 flex-1 rounded-full border border-[var(--dl-line)] bg-[var(--dl-surface-2)] px-2.5 text-[11px] outline-none focus:border-[#3451e8]"
+                          />
+                          <button
+                            type="submit"
+                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#3451e8] text-white hover:bg-[#2238c2]"
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                          </button>
+                        </form>
+                      )}
+
+                      <div className="mt-2 flex items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setFlippedTrips((prev) => ({ ...prev, [trip.id]: false }))
+                          }
+                          className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#3451e8] hover:underline"
+                        >
+                          <RotateCcw className="h-3 w-3" />
+                          Tap to flip back
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onNavigate('trips');
+                          }}
+                          className="inline-flex items-center gap-0.5 text-[10.5px] font-bold text-[var(--dl-ink-3)] hover:text-[#3451e8]"
+                        >
+                          Manage
+                          <ArrowUpRight className="h-3 w-3" />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
