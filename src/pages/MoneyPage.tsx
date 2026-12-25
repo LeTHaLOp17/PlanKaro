@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import {
   AlertCircle,
   CheckCircle2,
@@ -310,37 +311,43 @@ export function MoneyPage({
             <p className="text-xs pk-text-muted">No expenses this month.</p>
           ) : (
             <div className="flex flex-col items-center gap-5 sm:flex-row">
-              {/* Interactive Multi-Segment Donut Chart */}
-              <div className="relative h-36 w-36 shrink-0">
-                <svg viewBox="0 0 120 120" className="h-36 w-36 -rotate-90">
-                  <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(138,145,171,0.16)" strokeWidth="18" />
-                  {(() => {
-                    const palette = ['#3451e8', '#0e9f6e', '#7c5cff', '#f5a700', '#e5486a', '#1d8fe1'];
-                    const circ = 2 * Math.PI * 46;
-                    let acc = 0;
-                    return categoryTotals.map((c, idx) => {
-                      const frac = c.total / Math.max(1, monthSpent);
-                      const len = Math.max(4, frac * circ - 4);
-                      const offset = -acc;
-                      acc += frac * circ;
-                      return (
-                        <circle
-                          key={c.key}
-                          cx="60"
-                          cy="60"
-                          r="46"
-                          fill="none"
-                          stroke={palette[idx % palette.length]}
-                          strokeWidth="18"
-                          strokeLinecap="round"
-                          strokeDasharray={`${len} ${circ}`}
-                          strokeDashoffset={offset}
-                        />
-                      );
-                    });
-                  })()}
-                </svg>
-                <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+              {/* Interactive Recharts Multi-Segment Donut Chart */}
+              <div className="relative h-40 w-40 shrink-0">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Tooltip
+                      content={({ active, payload }) => {
+                        if (!active || !payload?.length) return null;
+                        const row = payload[0].payload as { label: string; total: number };
+                        const pct = Math.round((row.total / Math.max(1, monthSpent)) * 100);
+                        return (
+                          <div className="rounded-xl border border-[#e4e7f1] bg-white/95 px-3 py-1.5 text-xs shadow-lg backdrop-blur-md">
+                            <p className="font-bold text-[#0e1530]">{row.label}</p>
+                            <p className="font-semibold text-[#3451e8]">
+                              ₹{row.total.toLocaleString('en-IN')} ({pct}%)
+                            </p>
+                          </div>
+                        );
+                      }}
+                    />
+                    <Pie
+                      data={categoryTotals}
+                      dataKey="total"
+                      nameKey="label"
+                      innerRadius={48}
+                      outerRadius={68}
+                      paddingAngle={4}
+                      cornerRadius={8}
+                      stroke="none"
+                    >
+                      {categoryTotals.map((c, idx) => {
+                        const palette = ['#3451e8', '#0e9f6e', '#7c5cff', '#f5a700', '#e5486a', '#1d8fe1'];
+                        return <Cell key={c.key} fill={palette[idx % palette.length]} />;
+                      })}
+                    </Pie>
+                  </PieChart>
+                </ResponsiveContainer>
+                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
                   <span className="text-[10px] font-semibold uppercase tracking-wider pk-text-muted">
                     Spent
                   </span>

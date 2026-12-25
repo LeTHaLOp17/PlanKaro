@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { Bar, BarChart, Cell, ReferenceLine, ResponsiveContainer, Tooltip } from 'recharts';
 import { BookOpen, Cake, CalendarClock, Cloud, CloudRain, CloudSnow, Droplets, Flag, Footprints, Moon, Plane, Plus, Smile, Sun, Sunrise, Sunset, Wallet } from 'lucide-react';
 import { daysUntilMmDd } from './FamilyPage';
 import { BlockSheet } from '../components/planner/BlockSheet';
@@ -637,8 +638,6 @@ export function TodayPage({
           const activeDays = weekStats.filter((w) => w.focusHrs > 0);
           const totalFocus = weekStats.reduce((s, w) => s + w.focusHrs, 0);
           const avgFocus = activeDays.length > 0 ? totalFocus / activeDays.length : 0;
-          const maxFocus = Math.max(4, ...weekStats.map((w) => w.focusHrs));
-          const avgLinePct = Math.min(90, Math.max(10, Math.round((avgFocus / maxFocus) * 100)));
           const inspectIdx = hoveredWeekDayIdx ?? selectedWeekDayIdx;
           const inspectedDay = inspectIdx !== null ? weekStats[inspectIdx] : null;
 
@@ -686,47 +685,69 @@ export function TodayPage({
                 </AnimatePresence>
               </div>
 
-              <div className="relative mt-6">
-                {/* Dashed horizontal average guide line */}
-                <div
-                  className="pointer-events-none absolute right-0 left-0 border-t border-dashed border-[#d8dfef] dark:border-white/15"
-                  style={{ bottom: `calc(${avgLinePct}% * 0.72 + 52px)` }}
-                />
+              <div className="relative mt-5">
+                <div className="h-[168px] w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={weekStats} margin={{ top: 8, right: 4, left: 4, bottom: 2 }} barCategoryGap="16%">
+                      <defs>
+                        <linearGradient id="wkSkyBar" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#8bd0ff" />
+                          <stop offset="100%" stopColor="#58adf7" />
+                        </linearGradient>
+                        <linearGradient id="wkRoyalBar" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#5570ff" />
+                          <stop offset="100%" stopColor="#2c46d8" />
+                        </linearGradient>
+                      </defs>
+                      <ReferenceLine y={avgFocus} stroke="#cfd7ec" strokeDasharray="4 4" />
+                      <Tooltip
+                        cursor={{ fill: 'rgba(52, 81, 232, 0.06)', radius: 12 }}
+                        content={({ active, payload }) => {
+                          if (!active || !payload?.length) return null;
+                          const row = payload[0].payload as (typeof weekStats)[number];
+                          return (
+                            <div className="rounded-xl border border-[#e4e7f1] bg-white/95 px-3 py-2 text-[11.5px] shadow-lg backdrop-blur-md">
+                              <p className="font-bold text-[#0e1530]">
+                                {row.day} {row.dateNum} {row.isToday ? '· Today' : ''}
+                              </p>
+                              <p className="mt-1 font-semibold text-[#3451e8]">{row.focusHrs.toFixed(1)}h focus</p>
+                              <p className="text-[#4a5272]">{row.tasksDone} tasks · ₹{row.spent} spent</p>
+                              <p className="font-semibold text-[#0e9f6e]">{row.healthPct}% health</p>
+                            </div>
+                          );
+                        }}
+                      />
+                      <Bar
+                        dataKey="focusHrs"
+                        radius={[12, 12, 12, 12]}
+                        background={{ fill: 'rgba(244, 246, 252, 0.95)', radius: 12 }}
+                        onClick={(_, idx) => setSelectedWeekDayIdx(selectedWeekDayIdx === idx ? null : idx)}
+                        onMouseEnter={(_, idx) => setHoveredWeekDayIdx(idx)}
+                        onMouseLeave={() => setHoveredWeekDayIdx(null)}
+                        className="cursor-pointer"
+                      >
+                        {weekStats.map((entry) => (
+                          <Cell
+                            key={entry.key}
+                            fill={entry.isToday ? 'url(#wkRoyalBar)' : 'url(#wkSkyBar)'}
+                          />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
 
-                <div className="relative grid grid-cols-7 gap-2 sm:gap-2.5">
+                {/* Clean Mon..Sun day & date pills aligned under the 7 bars */}
+                <div className="mt-2 grid grid-cols-7 gap-1 px-1">
                   {weekStats.map((b, idx) => {
-                    const barHeightPct = b.focusHrs > 0 ? Math.max(14, Math.round((b.focusHrs / maxFocus) * 100)) : 0;
                     const isFocused = inspectIdx === idx;
                     return (
                       <button
                         key={b.key}
                         type="button"
-                        onMouseEnter={() => setHoveredWeekDayIdx(idx)}
-                        onMouseLeave={() => setHoveredWeekDayIdx(null)}
                         onClick={() => setSelectedWeekDayIdx(selectedWeekDayIdx === idx ? null : idx)}
-                        className="group flex flex-col items-center gap-2 focus:outline-none"
+                        className="flex flex-col items-center gap-1 focus:outline-none"
                       >
-                        <div
-                          className={`relative flex h-[150px] w-full items-end overflow-hidden rounded-[14px] bg-[#f4f6fc] transition-colors sm:h-[164px] dark:bg-white/[0.05] ${
-                            isFocused ? 'ring-1 ring-[#3451e8]/30' : ''
-                          }`}
-                        >
-                          {barHeightPct > 0 ? (
-                            <motion.div
-                              initial={{ height: 0 }}
-                              animate={{ height: `${barHeightPct}%` }}
-                              transition={{ type: 'spring', stiffness: 260, damping: 26, delay: idx * 0.04 }}
-                              className={`w-full rounded-[12px] transition-colors ${
-                                b.isToday
-                                  ? 'bg-[#3451e8] group-hover:bg-[#2238c2]'
-                                  : 'bg-[#7dc4ff] group-hover:bg-[#57aff8]'
-                              }`}
-                            />
-                          ) : (
-                            <div className="h-[3px] w-full rounded-full bg-[#e2e6f2] dark:bg-white/10" />
-                          )}
-                        </div>
-
                         <span
                           className={`text-[11px] font-semibold ${
                             b.isToday

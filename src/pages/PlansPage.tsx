@@ -1,6 +1,18 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
+  Area,
+  Bar,
+  CartesianGrid,
+  Cell,
+  ComposedChart,
+  Line,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import {
   ArrowUpRight,
   BarChart3,
   CalendarDays,
@@ -273,10 +285,20 @@ export function PlansPage({
     { x: 492, y: 66 },
   ];
 
-  // Monthly chart demo + live current month
+  // Monthly chart demo + live current month with running total
   const currentMonthIdx = new Date().getMonth();
+  const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const monthlyBars = [2, 3, 1, 4, 3, 5, 2, 4, 6, 3, 5, Math.max(2, goals.reduce((s, g) => s + g.steps.filter((x) => x.done).length, 0) % 7)];
   const totalMilestonesYear = monthlyBars.reduce((a, b) => a + b, 0);
+  const chartData = MONTH_LABELS.reduce<{ month: string; steps: number; total: number; isCurr: boolean }[]>(
+    (acc, month, idx) => {
+      const steps = monthlyBars[idx];
+      const prevTotal = acc.length > 0 ? acc[acc.length - 1].total : 0;
+      acc.push({ month, steps, total: prevTotal + steps, isCurr: idx === currentMonthIdx });
+      return acc;
+    },
+    [],
+  );
 
   return (
     <motion.div
@@ -704,38 +726,78 @@ export function PlansPage({
                 </span>
               </div>
 
-              <div className="mt-6 grid h-[196px] grid-cols-12 items-end gap-2">
-                {['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].map(
-                  (mon, idx) => {
-                    const val = monthlyBars[idx];
-                    const hPct = Math.round((val / 6) * 100);
-                    const isCurr = idx === currentMonthIdx;
-                    return (
-                      <div key={mon} className="flex h-full flex-col items-center justify-end gap-1.5">
-                        <div className="flex h-full w-full items-end">
-                          <motion.div
-                            initial={{ height: 0 }}
-                            animate={{ height: `${hPct}%` }}
-                            transition={{ type: 'spring', stiffness: 220, damping: 24, delay: idx * 0.03 }}
-                            className="w-full rounded-t-lg"
-                            style={{
-                              background: isCurr
-                                ? 'linear-gradient(180deg, #ff7390 0%, #e5486a 100%)'
-                                : 'linear-gradient(180deg, #9a7dff 0%, #6d4cf5 100%)',
-                            }}
-                          />
-                        </div>
-                        <span
-                          className={`text-[10.5px] font-semibold ${
-                            isCurr ? 'text-[#e5486a]' : 'text-[var(--dl-ink-3)]'
-                          }`}
-                        >
-                          {mon}
-                        </span>
-                      </div>
-                    );
-                  },
-                )}
+              <div className="mt-4 h-[230px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <ComposedChart data={chartData} margin={{ top: 14, right: 12, left: -24, bottom: 2 }}>
+                    <defs>
+                      <linearGradient id="msBarPurple" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#9a7dff" />
+                        <stop offset="100%" stopColor="#6543f0" />
+                      </linearGradient>
+                      <linearGradient id="msBarCoral" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#ff7390" />
+                        <stop offset="100%" stopColor="#e5486a" />
+                      </linearGradient>
+                      <linearGradient id="msAreaBlue" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#3451e8" stopOpacity="0.22" />
+                        <stop offset="100%" stopColor="#3451e8" stopOpacity="0.01" />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 4" vertical={false} stroke="#e4e7f1" />
+                    <XAxis
+                      dataKey="month"
+                      axisLine={false}
+                      tickLine={false}
+                      tick={{ fill: '#8a91ab', fontSize: 11, fontWeight: 600 }}
+                    />
+                    <YAxis
+                      yAxisId="left"
+                      axisLine={false}
+                      tickLine={false}
+                      tick={{ fill: '#8a91ab', fontSize: 10.5 }}
+                      allowDecimals={false}
+                    />
+                    <YAxis yAxisId="right" orientation="right" hide />
+                    <Tooltip
+                      cursor={{ fill: 'rgba(52, 81, 232, 0.06)', radius: 8 }}
+                      content={({ active, payload }) => {
+                        if (!active || !payload?.length) return null;
+                        const row = payload[0].payload as { month: string; steps: number; total: number; isCurr: boolean };
+                        return (
+                          <div className="rounded-xl border border-[#e4e7f1] bg-white/95 px-3 py-2 text-xs shadow-lg backdrop-blur-md">
+                            <p className="font-bold text-[#0e1530]">{row.month} {row.isCurr ? '· This month' : ''}</p>
+                            <p className="mt-0.5 font-semibold text-[#7c5cff]">+{row.steps} milestones</p>
+                            <p className="font-semibold text-[#3451e8]">{row.total} cumulative total</p>
+                          </div>
+                        );
+                      }}
+                    />
+                    <Bar yAxisId="left" dataKey="steps" radius={[8, 8, 4, 4]} maxBarSize={26}>
+                      {chartData.map((entry) => (
+                        <Cell
+                          key={entry.month}
+                          fill={entry.isCurr ? 'url(#msBarCoral)' : 'url(#msBarPurple)'}
+                        />
+                      ))}
+                    </Bar>
+                    <Area
+                      yAxisId="right"
+                      type="monotone"
+                      dataKey="total"
+                      stroke="none"
+                      fill="url(#msAreaBlue)"
+                    />
+                    <Line
+                      yAxisId="right"
+                      type="monotone"
+                      dataKey="total"
+                      stroke="#3451e8"
+                      strokeWidth={2.5}
+                      dot={{ r: 3.5, fill: '#ffffff', stroke: '#3451e8', strokeWidth: 2 }}
+                      activeDot={{ r: 5.5, fill: '#3451e8', stroke: '#ffffff', strokeWidth: 2 }}
+                    />
+                  </ComposedChart>
+                </ResponsiveContainer>
               </div>
             </section>
           </div>
