@@ -90,6 +90,8 @@ export function MoneyPage({
   const [editingBudget, setEditingBudget] = useState(false);
   const [budgetDraft, setBudgetDraft] = useState(String(money.monthlyBudgetInr));
   const [coinDropCount, setCoinDropCount] = useState(0);
+  const [piggyCustomAmt, setPiggyCustomAmt] = useState('250');
+  const [goalCustomAmt, setGoalCustomAmt] = useState<Record<string, string>>({});
 
   // Purchase & Savings Goals state
   const [goals, setGoals] = useState<PurchaseGoal[]>(loadPurchaseGoals);
@@ -345,22 +347,45 @@ export function MoneyPage({
                 </motion.g>
               </svg>
             </div>
-            <div className="flex gap-1.5">
-              <button
-                type="button"
-                onClick={() => triggerSavings(500)}
-                className="rounded-full bg-[#fef3c7] px-3 py-1 text-[11px] font-bold text-[#b87600] transition-transform hover:scale-105 active:scale-95"
-              >
-                +₹500 jar
-              </button>
-              <button
-                type="button"
-                onClick={() => triggerSavings(1000)}
-                className="rounded-full bg-[#0e1530] px-3 py-1 text-[11px] font-bold text-white transition-transform hover:scale-105 active:scale-95 dark:bg-[#4560f0]"
-              >
-                +₹1,000
-              </button>
+            <div className="flex flex-wrap items-center justify-center gap-1.5">
+              {[100, 250, 500, 1000].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => triggerSavings(preset)}
+                  className="rounded-full bg-[#fef3c7] px-2.5 py-1 text-[10.5px] font-bold text-[#b87600] transition-transform hover:scale-105 active:scale-95"
+                >
+                  +₹{preset}
+                </button>
+              ))}
             </div>
+            <form
+              className="flex items-center gap-1.5"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const val = Number.parseInt(piggyCustomAmt, 10);
+                if (Number.isFinite(val) && val > 0) {
+                  triggerSavings(val);
+                  setPiggyCustomAmt('');
+                }
+              }}
+            >
+              <input
+                type="number"
+                min="1"
+                value={piggyCustomAmt}
+                onChange={(e) => setPiggyCustomAmt(e.target.value)}
+                placeholder="Any ₹"
+                aria-label="Custom savings amount"
+                className="h-8 w-24 rounded-full border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-xs font-semibold tabular-nums outline-none focus:border-[#d48a00]"
+              />
+              <button
+                type="submit"
+                className="h-8 rounded-full bg-[#0e1530] px-3 text-[11px] font-bold text-white transition-transform hover:scale-105 active:scale-95 dark:bg-[#4560f0]"
+              >
+                + Add
+              </button>
+            </form>
           </div>
         </div>
       </section>
@@ -619,22 +644,59 @@ export function MoneyPage({
                   </div>
                 </div>
 
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleTopUpGoal(g.id, 500)}
-                    className="h-8 flex-1 rounded-full bg-[var(--dl-surface)] text-[11px] font-bold text-[var(--dl-ink)] shadow-sm hover:bg-[#e8ecff] hover:text-[#3451e8]"
-                  >
-                    +₹500
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleTopUpGoal(g.id, 1000)}
-                    className="h-8 flex-1 rounded-full text-[11px] font-bold text-white shadow-sm"
-                    style={{ backgroundColor: g.color }}
-                  >
-                    +₹1,000
-                  </button>
+                <div className="flex flex-col gap-2">
+                  <div className="flex gap-1.5">
+                    {[100, 250, 500, 1000].map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => handleTopUpGoal(g.id, preset)}
+                        className="h-7 flex-1 rounded-full bg-[var(--dl-surface)] text-[10.5px] font-bold text-[var(--dl-ink)] shadow-sm transition-colors hover:bg-[#e8ecff] hover:text-[#3451e8]"
+                      >
+                        +₹{preset}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="number"
+                      min="1"
+                      placeholder="Custom ₹"
+                      value={goalCustomAmt[g.id] ?? ''}
+                      onChange={(e) =>
+                        setGoalCustomAmt((prev) => ({ ...prev, [g.id]: e.target.value }))
+                      }
+                      aria-label={`Custom amount for ${g.name}`}
+                      className="h-8 min-w-0 flex-1 rounded-full border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-xs font-semibold tabular-nums outline-none focus:border-[#3451e8]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const val = Number.parseInt(goalCustomAmt[g.id] ?? '', 10);
+                        if (Number.isFinite(val) && val > 0) {
+                          handleTopUpGoal(g.id, val);
+                          setGoalCustomAmt((prev) => ({ ...prev, [g.id]: '' }));
+                        }
+                      }}
+                      className="h-8 rounded-full px-3 text-[11px] font-bold text-white shadow-sm transition-transform hover:scale-105 active:scale-95"
+                      style={{ backgroundColor: g.color }}
+                    >
+                      + Add
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const val = Number.parseInt(goalCustomAmt[g.id] ?? '', 10);
+                        if (Number.isFinite(val) && val > 0) {
+                          handleTopUpGoal(g.id, -val);
+                          setGoalCustomAmt((prev) => ({ ...prev, [g.id]: '' }));
+                        }
+                      }}
+                      className="h-8 rounded-full bg-[#ffe8ee] px-2.5 text-[11px] font-bold text-[#e5486a] transition-colors hover:bg-[#ffd4df]"
+                    >
+                      −
+                    </button>
+                  </div>
                 </div>
               </div>
             );
