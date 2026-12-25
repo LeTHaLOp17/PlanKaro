@@ -125,12 +125,34 @@ export function MoneyPage({
   const [goalTarget, setGoalTarget] = useState('');
   const [goalEmoji, setGoalEmoji] = useState('🛍️');
 
-  // Split / Paid for someone else state
+  // Split / Paid for someone else state + saved friend names
   const [splits, setSplits] = useState<SplitEntry[]>(loadSplits);
   const [splitPerson, setSplitPerson] = useState('');
   const [splitAmount, setSplitAmount] = useState('');
   const [splitNote, setSplitNote] = useState('');
   const [splitFilter, setSplitFilter] = useState<'pending' | 'settled' | 'all'>('pending');
+
+  // Inline split inside Log Expense form
+  const [enableInlineSplit, setEnableInlineSplit] = useState(false);
+  const [includeMe, setIncludeMe] = useState(true);
+  const [splitMembers, setSplitMembers] = useState<string[]>([]);
+  const [memberInput, setMemberInput] = useState('');
+  const [savedNames, setSavedNames] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem('plankaro_split_names_v1');
+      if (raw) {
+        const parsed = JSON.parse(raw) as string[];
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {
+      // ignore
+    }
+    return [];
+  });
+
+  useEffect(() => {
+    localStorage.setItem('plankaro_split_names_v1', JSON.stringify(savedNames));
+  }, [savedNames]);
 
   useEffect(() => {
     localStorage.setItem(GOALS_KEY, JSON.stringify(goals));
@@ -212,18 +234,63 @@ export function MoneyPage({
       .sort((a, b) => b.total - a.total);
   }, [monthExpenses]);
 
+  const addMemberChip = (rawName: string) => {
+    const clean = rawName.trim();
+    if (!clean) return;
+    setSplitMembers((prev) =>
+      prev.some((n) => n.toLowerCase() === clean.toLowerCase()) ? prev : [...prev, clean],
+    );
+    setSavedNames((prev) =>
+      prev.some((n) => n.toLowerCase() === clean.toLowerCase()) ? prev : [...prev, clean],
+    );
+    setMemberInput('');
+  };
+
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
     const val = Number.parseFloat(amount);
     if (!Number.isFinite(val) || val <= 0) return;
+    const roundedTotal = Math.round(val);
+    const expenseNote = note.trim() || CATEGORIES.find((c) => c.key === category)?.label || 'Expense';
+
+    // Always log the FULL expense you paid (leaves your account/budget accurately)
     onAddExpense({
       date: todayKey,
-      amountInr: Math.round(val),
+      amountInr: roundedTotal,
       category,
-      note: note.trim() || CATEGORIES.find((c) => c.key === category)?.label || 'Expense',
+      note:
+        enableInlineSplit && splitMembers.length > 0
+          ? `${expenseNote} (split w/ ${splitMembers.join(', ')})`
+          : expenseNote,
     });
+
+    // Automatically create equal-share split reminders for each other person
+    if (enableInlineSplit && splitMembers.length > 0) {
+      const headcount = splitMembers.length + (includeMe ? 1 : 0);
+      const perPerson = Math.round(roundedTotal / Math.max(1, headcount));
+      const newEntries: SplitEntry[] = splitMembers.map((person) => ({
+        id: crypto.randomUUID(),
+        person,
+        amount: perPerson,
+        note: `${expenseNote} (${roundedTotal.toLocaleString('en-IN')} ÷ ${headcount})`,
+        date: todayKey,
+        settled: false,
+      }));
+      setSplits((prev) => [...newEntries, ...prev]);
+      setSavedNames((prev) => {
+        const merged = [...prev];
+        for (const m of splitMembers) {
+          if (!merged.some((n) => n.toLowerCase() === m.toLowerCase())) merged.push(m);
+        }
+        return merged;
+      });
+    }
+
     setAmount('');
     setNote('');
+    setSplitMembers([]);
+    setMemberInput('');
+    setEnableInlineSplit(false);
   };
 
   const handleSaveBudget = (e: React.FormEvent) => {
@@ -294,6 +361,10 @@ export function MoneyPage({
       },
       ...prev,
     ]);
+    const cleanPerson = splitPerson.trim();
+    setSavedNames((prev) =>
+      prev.some((n) => n.toLowerCase() === cleanPerson.toLowerCase()) ? prev : [...prev, cleanPerson],
+    );
     setSplitPerson('');
     setSplitAmount('');
     setSplitNote('');
@@ -907,15 +978,29 @@ export function MoneyPage({
       {/* ROW 5: Log Expense + Recent Expenses */}
       <div className="grid gap-5 lg:grid-cols-2">
         <form onSubmit={handleAdd} className="dl-card space-y-3 p-5">
-          <h2 className="font-serif-display flex items-center gap-2 text-[22px] leading-none">
-            <PiggyBank className="h-4 w-4 text-[#0e9f6e]" />
-            Log Expense
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-serif-display flex items-center gap-2 text-[22px] leading-none">
+              <PiggyBank className="h-4 w-4 text-[#0e9f6e]" />
+              Log Expense
+            </h2>
+            <button
+              type="button"
+              onClick={() => setEnableInlineSplit((v) => !v)}
+              className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[11px] font-bold transition-colors ${
+                enableInlineSplit
+                  ? 'bg-[#e0559b] text-white'
+                  : 'border border-[var(--dl-line)] bg-[var(--dl-surface-2)] text-[var(--dl-ink-2)] hover:border-[#e0559b] hover:text-[#e0559b]'
+              }`}
+            >
+              <Users className="h-3.5 w-3.5" />
+              {enableInlineSplit ? 'Split ON' : 'Split equally'}
+            </button>
+          </div>
           <div className="grid gap-2.5 sm:grid-cols-3">
             <input
               type="number"
               min="1"
-              placeholder="Amount ₹"
+              placeholder="Amount ₹ (e.g. 2000)"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               className="h-10 rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-xs font-semibold tabular-nums outline-none focus:border-[#3451e8]"
@@ -933,19 +1018,132 @@ export function MoneyPage({
             </select>
             <input
               type="text"
-              placeholder="Note (e.g. Lunch)"
+              placeholder="Note (e.g. Dinner)"
               value={note}
               onChange={(e) => setNote(e.target.value)}
               className="h-10 rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-xs outline-none focus:border-[#3451e8]"
             />
           </div>
+
+          <AnimatePresence>
+            {enableInlineSplit && (() => {
+              const totalAmt = Number.parseFloat(amount) || 0;
+              const headcount = splitMembers.length + (includeMe ? 1 : 0);
+              const perPerson = headcount > 0 ? Math.round(totalAmt / headcount) : 0;
+              const suggestions = savedNames.filter(
+                (n) =>
+                  !splitMembers.some((m) => m.toLowerCase() === n.toLowerCase()) &&
+                  n.toLowerCase().includes(memberInput.trim().toLowerCase()),
+              );
+
+              return (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="space-y-2.5 overflow-hidden rounded-2xl border border-[#f5c2dc] bg-[#fff5fa] p-3.5 dark:border-[#e0559b]/30 dark:bg-[#2a1728]"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                    <span className="font-bold text-[#e0559b]">
+                      Split people (full ₹{Math.round(totalAmt).toLocaleString('en-IN')} stays in your expense)
+                    </span>
+                    <label className="inline-flex cursor-pointer items-center gap-1.5 font-semibold text-[var(--dl-ink-2)]">
+                      <input
+                        type="checkbox"
+                        checked={includeMe}
+                        onChange={(e) => setIncludeMe(e.target.checked)}
+                        className="h-3.5 w-3.5 accent-[#e0559b]"
+                      />
+                      Include me
+                    </label>
+                  </div>
+
+                  {/* Selected member chips */}
+                  {splitMembers.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {includeMe && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#e8ecff] px-2.5 py-1 text-[11px] font-bold text-[#3451e8]">
+                          You · ₹{perPerson}
+                        </span>
+                      )}
+                      {splitMembers.map((person) => (
+                        <button
+                          key={person}
+                          type="button"
+                          onClick={() =>
+                            setSplitMembers((prev) => prev.filter((p) => p !== person))
+                          }
+                          className="inline-flex items-center gap-1 rounded-full bg-[#e0559b] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#c84386]"
+                          title="Remove person"
+                        >
+                          {person} · ₹{perPerson} ×
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Add name input */}
+                  <div className="flex gap-1.5">
+                    <input
+                      type="text"
+                      placeholder="Type friend's name & press Enter…"
+                      value={memberInput}
+                      onChange={(e) => setMemberInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          addMemberChip(memberInput);
+                        }
+                      }}
+                      className="h-9 min-w-0 flex-1 rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-xs outline-none focus:border-[#e0559b]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => addMemberChip(memberInput)}
+                      className="h-9 rounded-full bg-[#e0559b] px-3 text-xs font-bold text-white hover:bg-[#c84386]"
+                    >
+                      + Add
+                    </button>
+                  </div>
+
+                  {/* Saved name autocomplete suggestion chips */}
+                  {suggestions.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider pk-text-muted">
+                        Saved:
+                      </span>
+                      {suggestions.slice(0, 8).map((name) => (
+                        <button
+                          key={name}
+                          type="button"
+                          onClick={() => addMemberChip(name)}
+                          className="rounded-full border border-[var(--dl-line)] bg-[var(--dl-surface)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--dl-ink)] hover:border-[#e0559b] hover:text-[#e0559b]"
+                        >
+                          + {name}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {totalAmt > 0 && splitMembers.length > 0 && (
+                    <p className="text-[11px] font-semibold text-[#b53277] dark:text-[#f5a0cd]">
+                      ₹{Math.round(totalAmt).toLocaleString('en-IN')} ÷ {headcount} people = ₹
+                      {perPerson.toLocaleString('en-IN')} each (₹
+                      {(perPerson * splitMembers.length).toLocaleString('en-IN')} auto-added to Splits)
+                    </p>
+                  )}
+                </motion.div>
+              );
+            })()}
+          </AnimatePresence>
+
           <div className="flex justify-end">
             <button
               type="submit"
               className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#3451e8] px-5 text-xs font-semibold text-white hover:bg-[#2238c2]"
             >
               <Plus className="h-4 w-4" />
-              Add Expense
+              {enableInlineSplit && splitMembers.length > 0 ? 'Add Expense & Split' : 'Add Expense'}
             </button>
           </div>
         </form>
