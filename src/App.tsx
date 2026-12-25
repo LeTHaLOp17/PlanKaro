@@ -1033,6 +1033,7 @@ export default function App() {
               onToggleJournalToday={handleToggleJournalToday}
               onToggleNoSugarToday={handleToggleNoSugarToday}
               onNavigate={navigate}
+              data={data}
             />
           )}
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Bar,
@@ -14,6 +14,7 @@ import {
   Award,
   Check,
   Flame,
+  Footprints,
   RotateCw,
   Sparkles,
   Trophy,
@@ -21,7 +22,15 @@ import {
 } from 'lucide-react';
 import { FlameIcon } from '../components/FlameIcon';
 import { PageHeroBanner } from '../components/PageHeroBanner';
-import type { StreakTracker, TabKey } from '../types';
+import {
+  computeAutoActivityFlags,
+  loadActivityStreaks,
+  saveActivityStreaks,
+  setStreakDoneToday,
+  type ActivityStreakKey,
+  type ActivityStreaksState,
+} from '../lib/activityStreaks';
+import type { PlanKaroData, StreakTracker, TabKey } from '../types';
 
 interface JournalPageProps {
   journalStreak: StreakTracker;
@@ -29,7 +38,10 @@ interface JournalPageProps {
   onToggleJournalToday: () => void;
   onToggleNoSugarToday: () => void;
   onNavigate?: (tab: TabKey) => void;
+  data?: PlanKaroData;
 }
+
+type StreakFilter = 'all' | 'wellness' | 'activity';
 
 const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const DAY_SHORT = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -44,7 +56,7 @@ const MILESTONES: { days: number; name: string; emoji: string }[] = [
 /* ── Fire Spark Celebration Burst ─────────────────────────────────────────── */
 function FireBurst({ burstKey }: { burstKey: number }) {
   if (!burstKey) return null;
-  const colors = ['#f97316', '#facc15', '#e5486a', '#7c5cff', '#fb923c', '#0e9f6e'];
+  const colors = ['#f97316', '#facc15', '#e5486a', '#7c5cff', '#0e9f6e', '#0ea5e9'];
   return (
     <div key={burstKey} className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center overflow-hidden">
       <div className="relative">
@@ -78,20 +90,28 @@ function StreakFlipCard({
   title,
   subtitle,
   tip,
+  emoji,
   tracker,
   accent,
   accentEnd,
   soft,
+  autoSynced,
+  sourceLabel,
+  onOpenSource,
   onToggle,
   onCelebrate,
 }: {
   title: string;
   subtitle: string;
   tip: string;
+  emoji: string;
   tracker: StreakTracker;
   accent: string;
   accentEnd: string;
   soft: string;
+  autoSynced?: boolean;
+  sourceLabel?: string;
+  onOpenSource?: () => void;
   onToggle: () => void;
   onCelebrate: (msg: string) => void;
 }) {
@@ -104,14 +124,14 @@ function StreakFlipCard({
     const wasDone = tracker.doneToday;
     onToggle();
     if (!wasDone) {
-      onCelebrate(`🔥 ${title.replace('?', '')} locked in! Keep the flame burning!`);
+      onCelebrate(`${emoji} ${title.replace('?', '')} locked in! Keep the flame burning!`);
     }
   };
 
   return (
     <div
       data-no-tilt
-      className="group h-[340px] cursor-pointer [perspective:1300px]"
+      className="group h-[346px] cursor-pointer [perspective:1300px]"
       onClick={() => setFlipped((f) => !f)}
     >
       <motion.div
@@ -121,7 +141,7 @@ function StreakFlipCard({
       >
         {/* ── FRONT: Live Flame Card ── */}
         <div
-          className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[26px] border border-[var(--dl-line)] p-6 shadow-[0_18px_40px_-24px_rgba(14,21,48,0.4)] transition-shadow group-hover:shadow-[0_26px_54px_-20px_rgba(249,115,22,0.3)] [backface-visibility:hidden]"
+          className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[26px] border border-[var(--dl-line)] p-5 sm:p-6 shadow-[0_18px_40px_-24px_rgba(14,21,48,0.4)] transition-shadow group-hover:shadow-[0_26px_54px_-20px_rgba(249,115,22,0.3)] [backface-visibility:hidden]"
           style={{
             background: tracker.doneToday
               ? `linear-gradient(145deg, ${soft} 0%, var(--dl-surface) 92%)`
@@ -129,16 +149,23 @@ function StreakFlipCard({
           }}
         >
           {/* Top header */}
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <span
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider"
-                style={{ backgroundColor: soft, color: accent }}
-              >
-                <Zap className="h-3 w-3" />
-                {subtitle}
-              </span>
-              <h2 className="mt-2 font-serif-display text-[30px] leading-none text-[var(--dl-ink)]">
+          <div className="flex items-start justify-between gap-2.5">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span
+                  className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider"
+                  style={{ backgroundColor: soft, color: accent }}
+                >
+                  <span>{emoji}</span>
+                  {subtitle}
+                </span>
+                {autoSynced && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#dcfce7] px-2 py-0.5 text-[9.5px] font-extrabold text-[#0e9f6e]">
+                    ⚡ Auto-synced
+                  </span>
+                )}
+              </div>
+              <h2 className="mt-2 truncate font-serif-display text-[28px] leading-none text-[var(--dl-ink)]">
                 {title}
               </h2>
             </div>
@@ -147,15 +174,15 @@ function StreakFlipCard({
               whileTap={{ scale: 0.92 }}
               type="button"
               onClick={handleTick}
-              className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-5 text-xs font-extrabold text-white shadow-md transition hover:opacity-95"
+              className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-xs font-extrabold text-white shadow-md transition hover:opacity-95"
               style={{
                 background: tracker.doneToday
                   ? 'linear-gradient(135deg, #0e9f6e, #059669)'
                   : `linear-gradient(135deg, ${accent}, ${accentEnd})`,
               }}
             >
-              <Check className="h-4 w-4 stroke-[3]" />
-              {tracker.doneToday ? 'Done today' : 'Mark done'}
+              <Check className="h-3.5 w-3.5 stroke-[3]" />
+              {tracker.doneToday ? 'Done' : 'Mark done'}
             </motion.button>
           </div>
 
@@ -167,10 +194,10 @@ function StreakFlipCard({
               className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl shadow-inner"
               style={{ background: soft }}
             >
-              <FlameIcon size={40} active={tracker.streak > 0} />
+              <FlameIcon size={38} active={tracker.streak > 0} />
             </motion.div>
             <div>
-              <p className="font-serif-display text-[48px] leading-none tabular-nums" style={{ color: accent }}>
+              <p className="font-serif-display text-[46px] leading-none tabular-nums" style={{ color: accent }}>
                 {tracker.streak}
                 <span className="ml-1.5 font-sans text-sm font-bold pk-text-muted">
                   day streak
@@ -184,12 +211,28 @@ function StreakFlipCard({
 
           {/* 7-day flame strip */}
           <div>
-            <div className="mb-2 flex items-center justify-between text-[10.5px] font-bold uppercase tracking-wider pk-text-muted">
+            <div className="mb-2 flex items-center justify-between gap-2 text-[10.5px] font-bold uppercase tracking-wider pk-text-muted">
               <span>This week</span>
-              <span className="inline-flex items-center gap-1 normal-case tracking-normal text-[#3451e8]">
-                <RotateCw className="h-3 w-3 transition-transform duration-500 group-hover:rotate-180" />
-                Tap card for trophies
-              </span>
+              <div className="flex items-center gap-2 normal-case tracking-normal">
+                {sourceLabel && onOpenSource && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onOpenSource();
+                    }}
+                    className="inline-flex items-center gap-0.5 font-bold hover:underline"
+                    style={{ color: accent }}
+                  >
+                    {sourceLabel}
+                    <ArrowUpRight className="h-3 w-3" />
+                  </button>
+                )}
+                <span className="inline-flex items-center gap-1 text-[#3451e8]">
+                  <RotateCw className="h-3 w-3 transition-transform duration-500 group-hover:rotate-180" />
+                  Trophies
+                </span>
+              </div>
             </div>
             <div className="grid grid-cols-7 gap-1.5">
               {DAY_SHORT.map((d, i) => {
@@ -198,14 +241,14 @@ function StreakFlipCard({
                   <motion.div
                     key={i}
                     whileHover={{ y: -2, scale: 1.06 }}
-                    className="flex h-11 flex-col items-center justify-center rounded-xl text-[11px] font-extrabold shadow-sm"
+                    className="flex h-10 flex-col items-center justify-center rounded-xl text-[11px] font-extrabold shadow-sm"
                     style={
                       on
                         ? { background: `linear-gradient(145deg, ${accent}, ${accentEnd})`, color: '#fff' }
                         : { backgroundColor: 'var(--dl-surface-2)', color: 'var(--dl-ink-3)' }
                     }
                   >
-                    {on ? <FlameIcon size={16} active /> : <span>{d}</span>}
+                    {on ? <FlameIcon size={15} active /> : <span>{d}</span>}
                   </motion.div>
                 );
               })}
@@ -299,9 +342,54 @@ export function JournalPage({
   onToggleJournalToday,
   onToggleNoSugarToday,
   onNavigate,
+  data,
 }: JournalPageProps) {
   const [burstKey, setBurstKey] = useState(0);
   const [toast, setToast] = useState('');
+  const [filter, setFilter] = useState<StreakFilter>('all');
+  const [activity, setActivity] = useState<ActivityStreaksState>(loadActivityStreaks);
+
+  // Auto-mark Walking / Running / Workout streaks whenever Health/Routine hits the goal!
+  useEffect(() => {
+    if (!data) return;
+    const flags = computeAutoActivityFlags(data);
+    setActivity((prev) => {
+      let changed = false;
+      const next = { ...prev };
+      if (flags.walking && !prev.walking.doneToday) {
+        next.walking = setStreakDoneToday(prev.walking, true);
+        changed = true;
+      }
+      if (flags.running && !prev.running.doneToday) {
+        next.running = setStreakDoneToday(prev.running, true);
+        changed = true;
+      }
+      if (flags.workout && !prev.workout.doneToday) {
+        next.workout = setStreakDoneToday(prev.workout, true);
+        changed = true;
+      }
+      if (changed) {
+        saveActivityStreaks(next);
+        return next;
+      }
+      return prev;
+    });
+  }, [data]);
+
+  const toggleActivity = (key: ActivityStreakKey) => {
+    setActivity((prev) => {
+      const next = {
+        ...prev,
+        [key]: setStreakDoneToday(prev[key], !prev[key].doneToday),
+      };
+      saveActivityStreaks(next);
+      return next;
+    });
+  };
+
+  const autoFlags = data
+    ? computeAutoActivityFlags(data)
+    : { walking: false, running: false, workout: false };
 
   const fireCelebrate = (msg: string) => {
     setBurstKey((k) => k + 1);
@@ -309,15 +397,116 @@ export function JournalPage({
     window.setTimeout(() => setToast(''), 3800);
   };
 
-  const doneTodayCount = (journalStreak.doneToday ? 1 : 0) + (noSugar.doneToday ? 1 : 0);
-  const bestCombo = Math.max(journalStreak.bestStreak, noSugar.bestStreak);
+  const cards = [
+    {
+      id: 'journal',
+      group: 'wellness' as const,
+      title: 'Journal written today?',
+      subtitle: 'Follow-up check-in',
+      emoji: '📓',
+      tip: 'Just 3 bullet points before bed keeps the habit effortless.',
+      tracker: journalStreak,
+      accent: '#7c5cff',
+      accentEnd: '#4f46e5',
+      soft: '#efeaff',
+      autoSynced: false,
+      onToggle: onToggleJournalToday,
+    },
+    {
+      id: 'nosugar',
+      group: 'wellness' as const,
+      title: 'No Sugar today?',
+      subtitle: 'Clean eating streak',
+      emoji: '🍃',
+      tip: 'Swap sugary drinks with cold lemon water when cravings hit.',
+      tracker: noSugar,
+      accent: '#e5486a',
+      accentEnd: '#f97316',
+      soft: '#ffe8ee',
+      autoSynced: false,
+      onToggle: onToggleNoSugarToday,
+    },
+    {
+      id: 'walking',
+      group: 'activity' as const,
+      title: 'Walking goal',
+      subtitle: 'Auto from Steps',
+      emoji: '🚶',
+      tip: data
+        ? `Hit ${data.fitness.stepGoal.toLocaleString('en-IN')} steps on Health & this ticks automatically!`
+        : 'Hit your daily step goal and this streak marks itself done.',
+      tracker: activity.walking,
+      accent: '#0e9f6e',
+      accentEnd: '#059669',
+      soft: '#e0f6ec',
+      autoSynced: autoFlags.walking,
+      sourceLabel: 'Steps',
+      onOpenSource: onNavigate ? () => onNavigate('routine') : undefined,
+      onToggle: () => toggleActivity('walking'),
+    },
+    {
+      id: 'running',
+      group: 'activity' as const,
+      title: 'Running streak',
+      subtitle: 'Auto from Run Log',
+      emoji: '🏃',
+      tip: 'Log any run in Health → Running Log and this flame lights up automatically.',
+      tracker: activity.running,
+      accent: '#0284c7',
+      accentEnd: '#3451e8',
+      soft: '#e3f1ff',
+      autoSynced: autoFlags.running,
+      sourceLabel: 'Runs',
+      onOpenSource: onNavigate ? () => onNavigate('routine') : undefined,
+      onToggle: () => toggleActivity('running'),
+    },
+    {
+      id: 'workout',
+      group: 'activity' as const,
+      title: 'Workout streak',
+      subtitle: 'Auto from Gym',
+      emoji: '🏋️',
+      tip: 'Mark today’s workout done on Routine/Health to auto-complete this streak!',
+      tracker: activity.workout,
+      accent: '#ea580c',
+      accentEnd: '#f59e0b',
+      soft: '#ffedd5',
+      autoSynced: autoFlags.workout,
+      sourceLabel: 'Gym',
+      onOpenSource: onNavigate ? () => onNavigate('routine') : undefined,
+      onToggle: () => toggleActivity('workout'),
+    },
+    {
+      id: 'playing',
+      group: 'activity' as const,
+      title: 'Playing / Activity',
+      subtitle: 'Sports & outdoor play',
+      emoji: '🏸',
+      tip: 'Cricket, football, badminton, cycling — any fun movement counts!',
+      tracker: activity.playing,
+      accent: '#db2777',
+      accentEnd: '#7c5cff',
+      soft: '#fce7f3',
+      autoSynced: false,
+      onToggle: () => toggleActivity('playing'),
+    },
+  ];
+
+  const visibleCards = cards.filter((c) => filter === 'all' || c.group === filter);
+  const doneTodayCount = cards.filter((c) => c.tracker.doneToday).length;
+  const combinedDays = cards.reduce((sum, c) => sum + c.tracker.streak, 0);
+  const bestCombo = Math.max(...cards.map((c) => c.tracker.bestStreak));
+  const weekTotal = cards.reduce((sum, c) => sum + c.tracker.week.filter(Boolean).length, 0);
+
   const weekData = DAY_LABELS.map((day, idx) => ({
     day,
-    Journal: journalStreak.week[idx] ? 1 : 0,
-    NoSugar: noSugar.week[idx] ? 1 : 0,
+    Wellness: (journalStreak.week[idx] ? 1 : 0) + (noSugar.week[idx] ? 1 : 0),
+    Activity:
+      (activity.walking.week[idx] ? 1 : 0) +
+      (activity.running.week[idx] ? 1 : 0) +
+      (activity.workout.week[idx] ? 1 : 0) +
+      (activity.playing.week[idx] ? 1 : 0),
   }));
-  const weekTotal =
-    journalStreak.week.filter(Boolean).length + noSugar.week.filter(Boolean).length;
 
   return (
     <div className="animate-page-in space-y-6 pb-10">
@@ -328,17 +517,17 @@ export function JournalPage({
         tall
         eyebrow="Streaks & Check-ins"
         title="Keep the Flame Alive"
-        subtitle="Flip cards to inspect milestone trophies, tick today's check-ins, and build unstoppable daily streaks."
+        subtitle="Walking, Running & Workout auto-sync from Health! Flip any card for milestone trophies."
         milestones={[
           {
-            label: 'Journal streak',
-            value: `${journalStreak.streak}d`,
-            pct: Math.min(100, (journalStreak.streak / 30) * 100),
+            label: 'Done today',
+            value: `${doneTodayCount}/6`,
+            pct: Math.round((doneTodayCount / 6) * 100),
           },
           {
-            label: 'No Sugar streak',
-            value: `${noSugar.streak}d`,
-            pct: Math.min(100, (noSugar.streak / 30) * 100),
+            label: 'Active days',
+            value: `${combinedDays}d`,
+            pct: Math.min(100, combinedDays * 2),
           },
           {
             label: 'Best ever',
@@ -350,10 +539,11 @@ export function JournalPage({
           onNavigate ? (
             <button
               type="button"
-              onClick={() => onNavigate('aaj')}
+              onClick={() => onNavigate('routine')}
               className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-xs font-extrabold text-[#4c1d95] shadow-lg transition hover:scale-105"
             >
-              Back to Home
+              <Footprints className="h-4 w-4 text-[#0e9f6e]" />
+              Open Health
               <ArrowUpRight className="h-4 w-4" />
             </button>
           ) : undefined
@@ -379,30 +569,30 @@ export function JournalPage({
         {[
           {
             label: 'Done today',
-            value: `${doneTodayCount}/2`,
-            sub: doneTodayCount === 2 ? 'Perfect day!' : 'Tick your streaks below',
+            value: `${doneTodayCount}/6`,
+            sub: doneTodayCount === 6 ? 'Perfect sweep!' : 'Keep checking in',
             bg: 'from-[#dcfce7] to-[#bbf7d0]/60 dark:from-[#123326] dark:to-[#10261e]',
             accent: '#0e9f6e',
             icon: Check,
           },
           {
             label: 'Combined days',
-            value: `${journalStreak.streak + noSugar.streak}`,
-            sub: 'Active flame power',
+            value: `${combinedDays}`,
+            sub: 'Total flame power',
             bg: 'from-[#ffedd5] to-[#fed7aa]/60 dark:from-[#3a2315] dark:to-[#2e1c12]',
             accent: '#ea580c',
             icon: Flame,
           },
           {
             label: 'This week',
-            value: `${weekTotal}/14`,
-            sub: 'Total check-ins',
+            value: `${weekTotal}/42`,
+            sub: 'Check-ins logged',
             bg: 'from-[#ede9fe] to-[#ddd6fe]/60 dark:from-[#261d4a] dark:to-[#1d1738]',
             accent: '#7c5cff',
             icon: Zap,
           },
           {
-            label: 'Best combo',
+            label: 'Best streak',
             value: `${bestCombo}d`,
             sub: 'Personal record',
             bg: 'from-[#fce7f3] to-[#fbcfe8]/60 dark:from-[#3a1c2e] dark:to-[#2e1624]',
@@ -438,31 +628,61 @@ export function JournalPage({
         })}
       </div>
 
-      {/* 3D Flip Streak Cards */}
-      <div className="grid gap-5 lg:grid-cols-2">
-        <StreakFlipCard
-          title="Journal written today?"
-          subtitle="Follow-up check-in"
-          tip="Just 3 bullet points before bed keeps the habit effortless."
-          tracker={journalStreak}
-          accent="#7c5cff"
-          accentEnd="#4f46e5"
-          soft="#efeaff"
-          onToggle={onToggleJournalToday}
-          onCelebrate={fireCelebrate}
-        />
+      {/* Filter Pills */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+        <div className="flex flex-wrap gap-1 rounded-full border border-[var(--dl-line)] bg-[var(--dl-surface-2)] p-1">
+          {([
+            { id: 'all', label: 'All (6)' },
+            { id: 'wellness', label: 'Wellness (2)' },
+            { id: 'activity', label: 'Activity (4)' },
+          ] as const).map((tab) => {
+            const active = filter === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setFilter(tab.id)}
+                className={`relative rounded-full px-3.5 py-1.5 text-[11.5px] font-bold transition-colors ${
+                  active ? 'text-white' : 'text-[var(--dl-ink-2)] hover:text-[var(--dl-ink)]'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="streakCategoryPill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-full bg-gradient-to-r from-[#7c5cff] to-[#e5486a] shadow-sm"
+                  />
+                )}
+                <span className="relative z-10">{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+        <span className="text-[11px] font-semibold pk-text-muted">
+          ⚡ Walking, Running &amp; Workout auto-complete when logged in Health
+        </span>
+      </div>
 
-        <StreakFlipCard
-          title="No Sugar today?"
-          subtitle="Clean eating streak"
-          tip="Swap sugary drinks with cold lemon water when cravings hit."
-          tracker={noSugar}
-          accent="#e5486a"
-          accentEnd="#f97316"
-          soft="#ffe8ee"
-          onToggle={onToggleNoSugarToday}
-          onCelebrate={fireCelebrate}
-        />
+      {/* 3D Flip Streak Cards Grid */}
+      <div className="grid gap-5 lg:grid-cols-2">
+        {visibleCards.map((c) => (
+          <StreakFlipCard
+            key={c.id}
+            title={c.title}
+            subtitle={c.subtitle}
+            tip={c.tip}
+            emoji={c.emoji}
+            tracker={c.tracker}
+            accent={c.accent}
+            accentEnd={c.accentEnd}
+            soft={c.soft}
+            autoSynced={c.autoSynced}
+            sourceLabel={c.sourceLabel}
+            onOpenSource={c.onOpenSource}
+            onToggle={c.onToggle}
+            onCelebrate={fireCelebrate}
+          />
+        ))}
       </div>
 
       {/* Weekly Flame Consistency Chart (no tilt on graphs!) */}
@@ -471,22 +691,22 @@ export function JournalPage({
           <div>
             <h2 className="font-serif-display text-[25px] leading-none">Weekly consistency</h2>
             <p className="mt-1 text-xs pk-text-muted">
-              Journal &amp; No Sugar check-ins across the last 7 days
+              Daily Wellness (2) + Activity (4) streaks completed across the week
             </p>
           </div>
           <div className="flex items-center gap-3 text-[11px] font-bold">
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-[#7c5cff]" />
-              Journal
+              Wellness
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#e5486a]" />
-              No Sugar
+              <span className="h-2.5 w-2.5 rounded-full bg-[#0e9f6e]" />
+              Activity
             </span>
           </div>
         </div>
 
-        <div className="h-[190px] w-full min-w-0">
+        <div className="h-[200px] w-full min-w-0">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={weekData} margin={{ top: 8, right: 8, left: -24, bottom: 0 }} barGap={6}>
               <CartesianGrid strokeDasharray="3 4" vertical={false} stroke="#e4e7f1" />
@@ -497,15 +717,14 @@ export function JournalPage({
                 tick={{ fill: '#8a91ab', fontSize: 11.5, fontWeight: 600 }}
               />
               <YAxis
-                domain={[0, 1]}
-                ticks={[0, 1]}
+                domain={[0, 4]}
+                ticks={[0, 1, 2, 3, 4]}
                 axisLine={false}
                 tickLine={false}
                 tick={{ fill: '#8a91ab', fontSize: 10 }}
               />
               <Tooltip
                 cursor={{ fill: 'rgba(124, 92, 255, 0.06)', radius: 8 }}
-                formatter={(val) => (val === 1 ? 'Done ✓' : 'Missed')}
                 contentStyle={{
                   borderRadius: 12,
                   border: '1px solid #e4e7f1',
@@ -513,8 +732,8 @@ export function JournalPage({
                   fontWeight: 600,
                 }}
               />
-              <Bar dataKey="Journal" fill="#7c5cff" radius={[8, 8, 4, 4]} maxBarSize={24} />
-              <Bar dataKey="NoSugar" fill="#e5486a" radius={[8, 8, 4, 4]} maxBarSize={24} />
+              <Bar dataKey="Wellness" fill="#7c5cff" radius={[8, 8, 4, 4]} maxBarSize={24} />
+              <Bar dataKey="Activity" fill="#0e9f6e" radius={[8, 8, 4, 4]} maxBarSize={24} />
             </BarChart>
           </ResponsiveContainer>
         </div>
