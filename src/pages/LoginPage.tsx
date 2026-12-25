@@ -58,8 +58,21 @@ export function LoginPage({ onSignIn }: LoginPageProps) {
       return;
     }
 
-    if (!cleanEmail || password.length < 6) {
-      setErrorMsg('Enter a valid email and a password of at least 6 characters.');
+    if (mode === 'signup') {
+      const strong =
+        password.length >= 8 &&
+        /[A-Z]/.test(password) &&
+        /[a-z]/.test(password) &&
+        /\d/.test(password) &&
+        /[^A-Za-z0-9]/.test(password);
+      if (!cleanEmail || !strong) {
+        setErrorMsg(
+          'Use a strong password: 8+ characters with uppercase, lowercase, number, and symbol.',
+        );
+        return;
+      }
+    } else if (!cleanEmail || password.length < 6) {
+      setErrorMsg('Enter your email and password.');
       return;
     }
 
@@ -223,12 +236,49 @@ export function LoginPage({ onSignIn }: LoginPageProps) {
                     <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8a91ab]" />
                     <input
                       type="password"
-                      placeholder="••••••••"
+                      placeholder={mode === 'signup' ? 'Min 8 chars, Aa1!' : '••••••••'}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       className="h-11 w-full rounded-xl border border-[#e4e7f1] bg-[#f7f8fc] pl-10 pr-4 text-sm outline-none focus:border-[#3451e8] dark:border-white/10 dark:bg-white/[0.05]"
                     />
                   </span>
+                  {mode === 'signup' && password.length > 0 && (() => {
+                    const checks = [
+                      { ok: password.length >= 8, label: '8+ chars' },
+                      { ok: /[A-Z]/.test(password), label: 'Uppercase' },
+                      { ok: /[a-z]/.test(password), label: 'Lowercase' },
+                      { ok: /\d/.test(password), label: 'Number' },
+                      { ok: /[^A-Za-z0-9]/.test(password), label: 'Symbol' },
+                    ];
+                    const score = checks.filter((c) => c.ok).length;
+                    const barColor =
+                      score <= 2 ? '#e5486a' : score <= 4 ? '#f59e0b' : '#0e9f6e';
+                    return (
+                      <div className="mt-2 space-y-1.5">
+                        <div className="grid grid-cols-5 gap-1">
+                          {[1, 2, 3, 4, 5].map((n) => (
+                            <span
+                              key={n}
+                              className="h-1.5 rounded-full transition-colors"
+                              style={{
+                                backgroundColor: n <= score ? barColor : 'rgba(138,145,171,0.2)',
+                              }}
+                            />
+                          ))}
+                        </div>
+                        <div className="flex flex-wrap gap-x-2.5 gap-y-0.5 text-[10.5px] font-semibold">
+                          {checks.map((c) => (
+                            <span
+                              key={c.label}
+                              className={c.ok ? 'text-[#0e9f6e]' : 'pk-text-muted'}
+                            >
+                              {c.ok ? '✓' : '·'} {c.label}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </label>
               </>
             )}

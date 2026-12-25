@@ -144,6 +144,21 @@ export async function signInWithEmail(
   };
 }
 
+export async function updateCloudProfile(
+  name: string,
+  displayName: string,
+): Promise<{ ok: boolean; error?: string }> {
+  const client = getSupabaseClient();
+  if (!client) return { ok: true };
+  const { data: userRes } = await client.auth.getUser();
+  if (!userRes.user) return { ok: true };
+  const { error } = await client.auth.updateUser({
+    data: { full_name: name.trim(), display_name: displayName.trim() },
+  });
+  if (error) return { ok: false, error: error.message };
+  return { ok: true };
+}
+
 export async function signOutCloud(): Promise<void> {
   const client = getSupabaseClient();
   if (!client) return;

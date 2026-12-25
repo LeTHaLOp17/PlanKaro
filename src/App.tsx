@@ -1065,6 +1065,12 @@ export default function App() {
             <SettingsPage
               data={data}
               onUpdateSettings={handleUpdateSettings}
+              onUpdateProfile={(name, displayName) =>
+                setData((prev) => ({
+                  ...prev,
+                  auth: { ...prev.auth, name, displayName },
+                }))
+              }
               onImportData={(imported) => setData(imported)}
               onSignOut={() =>
                 setData((prev) => ({

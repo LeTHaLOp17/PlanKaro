@@ -21,12 +21,14 @@ import {
   pullCloudState,
   pushCloudState,
   signOutCloud,
+  updateCloudProfile,
 } from '../lib/supabase';
 import type { AppSettings, PlanKaroData } from '../types';
 
 interface SettingsPageProps {
   data: PlanKaroData;
   onUpdateSettings: (patch: Partial<AppSettings>) => void;
+  onUpdateProfile?: (name: string, displayName: string) => void;
   onImportData: (data: PlanKaroData) => void;
   onSignOut?: () => void;
   onDeleteAllData?: () => void;
@@ -35,6 +37,7 @@ interface SettingsPageProps {
 export function SettingsPage({
   data,
   onUpdateSettings,
+  onUpdateProfile,
   onImportData,
   onSignOut,
   onDeleteAllData,
@@ -45,6 +48,25 @@ export function SettingsPage({
   const [sbBusy, setSbBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [accountBusy, setAccountBusy] = useState(false);
+  const [profileName, setProfileName] = useState(data.auth.name || '');
+  const [profileDisplay, setProfileDisplay] = useState(data.auth.displayName || data.auth.name || '');
+  const [profileStatus, setProfileStatus] = useState('');
+
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanName = profileName.trim();
+    const cleanDisplay = profileDisplay.trim() || cleanName;
+    if (!cleanName) return;
+    setAccountBusy(true);
+    try {
+      const res = await updateCloudProfile(cleanName, cleanDisplay);
+      onUpdateProfile?.(cleanName, cleanDisplay);
+      setProfileStatus(res.ok ? 'Profile saved ✓' : `Saved locally (${res.error})`);
+      window.setTimeout(() => setProfileStatus(''), 3000);
+    } finally {
+      setAccountBusy(false);
+    }
+  };
 
   const handleSignOutClick = async () => {
     setAccountBusy(true);
@@ -336,10 +358,57 @@ export function SettingsPage({
             <div>
               <h2 className="font-display text-base font-bold">Account &amp; Security</h2>
               <p className="text-xs pk-text-muted">
-                {data.auth.email ? `Signed in as ${data.auth.email}` : `Local profile: ${data.auth.name || 'Friend'}`}
+                Edit your name anytime — your verified email is locked for security.
               </p>
             </div>
           </div>
+
+          <form onSubmit={(e) => void handleSaveProfile(e)} className="space-y-2.5">
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              <label className="text-[11px] font-semibold pk-text-secondary">
+                Full name
+                <input
+                  type="text"
+                  required
+                  value={profileName}
+                  onChange={(e) => setProfileName(e.target.value)}
+                  className="mt-1 h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold outline-none focus:border-[#3451e8] dark:border-white/15 dark:bg-white/[0.06]"
+                />
+              </label>
+              <label className="text-[11px] font-semibold pk-text-secondary">
+                Display name
+                <input
+                  type="text"
+                  required
+                  value={profileDisplay}
+                  onChange={(e) => setProfileDisplay(e.target.value)}
+                  className="mt-1 h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold outline-none focus:border-[#3451e8] dark:border-white/15 dark:bg-white/[0.06]"
+                />
+              </label>
+            </div>
+            <label className="block text-[11px] font-semibold pk-text-secondary">
+              Email (locked)
+              <input
+                type="email"
+                readOnly
+                disabled
+                value={data.auth.email || 'Not signed in'}
+                className="mt-1 h-10 w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-100 px-3 text-xs font-medium text-slate-500 dark:border-white/10 dark:bg-white/[0.03]"
+              />
+            </label>
+            <div className="flex items-center gap-2.5">
+              <button
+                type="submit"
+                disabled={accountBusy}
+                className="h-9 rounded-full bg-[#3451e8] px-4 text-xs font-bold text-white hover:bg-[#2238c2] disabled:opacity-50"
+              >
+                Save profile
+              </button>
+              {profileStatus && (
+                <span className="text-xs font-semibold text-[#0e9f6e]">{profileStatus}</span>
+              )}
+            </div>
+          </form>
 
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             <button
