@@ -72,14 +72,27 @@
     min-height: 100%;
     max-width: 100%;
     overflow-x: clip;
-    font-family: 'Geist', system-ui, -apple-system, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Geist', system-ui, sans-serif;
     font-size: 14px;
     line-height: 1.5;
-    letter-spacing: -0.005em;
+    letter-spacing: -0.01em;
     color: var(--dl-ink);
     background-color: var(--dl-bg);
+    background-image:
+      radial-gradient(600px circle at 10% 8%, rgba(0, 122, 255, 0.09), transparent 55%),
+      radial-gradient(560px circle at 92% 14%, rgba(175, 82, 222, 0.09), transparent 55%),
+      radial-gradient(640px circle at 50% 96%, rgba(52, 199, 89, 0.07), transparent 60%);
+    background-attachment: fixed;
     overscroll-behavior-y: contain;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  .dark body,
+  .dark #root {
+    background-image:
+      radial-gradient(620px circle at 10% 8%, rgba(10, 132, 255, 0.16), transparent 55%),
+      radial-gradient(580px circle at 92% 14%, rgba(191, 90, 242, 0.15), transparent 55%),
+      radial-gradient(680px circle at 50% 96%, rgba(48, 209, 88, 0.1), transparent 60%);
   }
 
   h1,
@@ -106,11 +119,25 @@
   --mx: 50%;
   --my: 50%;
   position: relative;
-  background-color: var(--dl-surface);
-  border: 1px solid var(--dl-line);
-  border-radius: 22px;
-  box-shadow: var(--dl-shadow);
+  background-color: rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 26px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 1px 2px rgba(14, 21, 48, 0.04),
+    0 18px 40px -24px rgba(14, 21, 48, 0.22);
   transition: border-color 180ms ease, box-shadow 220ms ease;
+}
+
+.dark .pk-card,
+.dark .dl-card {
+  background-color: rgba(19, 25, 46, 0.72);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 18px 40px -22px rgba(0, 0, 0, 0.75);
 }
 
 .pk-card:hover,

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight, Clock, Eye, EyeOff, Lock, Mail, ShieldCheck, User } from 'lucide-react';
 import DayScene from '../components/planner/DayScene';
+import { LiquidGlass3D } from '../components/three/LiquidGlass3D';
 import { isSupabaseConfigured, signInWithEmail, signUpWithEmail } from '../lib/supabase';
 
 interface LoginPageProps {
@@ -95,6 +96,9 @@ export function LoginPage({ onSignIn }: LoginPageProps) {
                   <Clock className="h-5 w-5" />
                 </span>
                 <span className="font-serif-display text-2xl">PlanKaro</span>
+              </div>
+              <div className="my-2 flex justify-center">
+                <LiquidGlass3D compact className="h-[190px] w-[260px]" />
               </div>
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/85">

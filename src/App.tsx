@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Calendar, Clock, Inbox, Plus, RotateCcw, Settings } from 'lucide-react';
 import { BottomNav } from './components/BottomNav';
 import { DayNotesRail } from './components/DayNotesRail';
+import { IosDynamicIsland } from './components/IosDynamicIsland';
 import { PwaInstallBanner } from './components/PwaInstallBanner';
 import { QuickAddSheet } from './components/QuickAddSheet';
 import { Sidebar } from './components/Sidebar';
@@ -877,7 +878,13 @@ export default function App() {
           </div>
         </header>
 
-        <main className="mx-auto w-full min-w-0 max-w-[1280px] flex-1 px-4 pb-28 pt-4 sm:px-6 lg:px-8 lg:pb-12 lg:pt-6">
+        <main className="mx-auto w-full min-w-0 max-w-[1280px] flex-1 px-4 pb-28 pt-2 sm:px-6 lg:px-8 lg:pb-12 lg:pt-3">
+          <IosDynamicIsland
+            waterMl={Math.round(data.water.todayLiters * 1000)}
+            steps={data.fitness.todaySteps}
+            monthSpent={monthSpent}
+          />
+          <div className="h-3" />
           {tab === 'aaj' && (
             <TodayPage
               data={data}
