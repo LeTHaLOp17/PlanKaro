@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Calendar, Inbox, Plus, RotateCcw, Settings } from 'lucide-react';
 import { BottomNav } from './components/BottomNav';
 import { BrandLogo } from './components/BrandLogo';
@@ -12,21 +12,22 @@ import { getLocalDateKey, getNextOccurrence, groupItemsByBucket } from './lib/sc
 import { loadData, saveData } from './lib/storage';
 import { isSupabaseConfigured, pullCloudState, pushCloudState } from './lib/supabase';
 import { initCardTilt3D } from './lib/tilt3d';
-import { CalendarPage } from './pages/CalendarPage';
-import { EventsPage } from './pages/EventsPage';
-import { FamilyPage } from './pages/FamilyPage';
-import { InboxPage } from './pages/InboxPage';
-import { JournalPage } from './pages/JournalPage';
 import { LoginPage } from './pages/LoginPage';
-import { MilestonesPage } from './pages/MilestonesPage';
-import { MoneyPage } from './pages/MoneyPage';
-import { MoodHeatmapPage } from './pages/MoodHeatmapPage';
-import { PlansPage } from './pages/PlansPage';
-import { RemindersPage } from './pages/RemindersPage';
-import { RoutinePage } from './pages/RoutinePage';
-import { SettingsPage } from './pages/SettingsPage';
 import { TodayPage } from './pages/TodayPage';
-import { TripsPage } from './pages/TripsPage';
+
+const CalendarPage = lazy(() => import('./pages/CalendarPage').then((m) => ({ default: m.CalendarPage })));
+const EventsPage = lazy(() => import('./pages/EventsPage').then((m) => ({ default: m.EventsPage })));
+const FamilyPage = lazy(() => import('./pages/FamilyPage').then((m) => ({ default: m.FamilyPage })));
+const InboxPage = lazy(() => import('./pages/InboxPage').then((m) => ({ default: m.InboxPage })));
+const JournalPage = lazy(() => import('./pages/JournalPage').then((m) => ({ default: m.JournalPage })));
+const MilestonesPage = lazy(() => import('./pages/MilestonesPage').then((m) => ({ default: m.MilestonesPage })));
+const MoneyPage = lazy(() => import('./pages/MoneyPage').then((m) => ({ default: m.MoneyPage })));
+const MoodHeatmapPage = lazy(() => import('./pages/MoodHeatmapPage').then((m) => ({ default: m.MoodHeatmapPage })));
+const PlansPage = lazy(() => import('./pages/PlansPage').then((m) => ({ default: m.PlansPage })));
+const RemindersPage = lazy(() => import('./pages/RemindersPage').then((m) => ({ default: m.RemindersPage })));
+const RoutinePage = lazy(() => import('./pages/RoutinePage').then((m) => ({ default: m.RoutinePage })));
+const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
+const TripsPage = lazy(() => import('./pages/TripsPage').then((m) => ({ default: m.TripsPage })));
 import type {
   AppSettings,
   ApplicationEntry,
@@ -885,6 +886,13 @@ export default function App() {
             monthSpent={monthSpent}
           />
           <div className="h-3" />
+          <Suspense
+            fallback={
+              <div className="dl-card flex h-44 items-center justify-center text-xs font-semibold pk-text-muted">
+                Loading…
+              </div>
+            }
+          >
           {tab === 'aaj' && (
             <TodayPage
               data={data}
@@ -1103,6 +1111,7 @@ export default function App() {
               }}
             />
           )}
+          </Suspense>
         </main>
       </div>
 
