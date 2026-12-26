@@ -295,8 +295,8 @@ a.dl-card:hover {
 
 [data-tilt]:hover {
   transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-3px);
-  border-color: #cbd3ee;
-  box-shadow: 0 2px 4px rgba(14, 21, 48, 0.04), 0 22px 42px -20px rgba(52, 81, 232, 0.28);
+  border-color: rgba(255, 255, 255, 0.36);
+  box-shadow: 0 2px 4px rgba(14, 21, 48, 0.04), 0 22px 42px -20px rgba(52, 81, 232, 0.24);
 }
 
 [data-tilt]:hover::after {
@@ -304,8 +304,8 @@ a.dl-card:hover {
 }
 
 .dark [data-tilt]:hover {
-  border-color: rgba(130, 150, 255, 0.28);
-  box-shadow: 0 24px 46px -22px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(130, 150, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 24px 46px -22px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
 
 /* Tactile icon hop only on opt-in [data-tilt] cards */
@@ -734,13 +734,13 @@ a.dl-card {
 button.dl-card:hover,
 a.dl-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(255, 255, 255, 0.92);
+  border-color: rgba(255, 255, 255, 0.38);
   box-shadow: var(--dl-shadow-hover);
 }
 
 .dark button.dl-card:hover,
 .dark a.dl-card:hover {
-  border-color: rgba(56, 189, 248, 0.42);
+  border-color: rgba(255, 255, 255, 0.16);
 }
 
 button.dl-card:active,
