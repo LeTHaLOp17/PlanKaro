@@ -553,7 +553,7 @@ export function TodayPage({
                     setSelectedMood(key);
                     onQuickMood(key);
                   }}
-                  className={`relative flex flex-col items-center gap-1.5 rounded-[14px] py-2.5 text-[11.5px] font-semibold transition-all ${
+                  className={`relative flex flex-col items-center gap-1.5 rounded-[14px] py-2 text-[10px] font-semibold transition-all sm:py-2.5 sm:text-[11.5px] ${
                     active
                       ? 'border border-[#e4e7f1] bg-white text-[var(--dl-ink)] shadow-[0_2px_8px_rgba(14,21,48,0.08)] dark:border-white/15 dark:bg-[#19213c]'
                       : 'text-[var(--dl-ink-2)] hover:bg-white/60 dark:hover:bg-white/[0.04]'
@@ -961,21 +961,21 @@ export function TodayPage({
         </div>
 
         <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-          <div className="rounded-2xl bg-[#e8ecff] px-3.5 py-2.5 transition-transform hover:-translate-y-0.5 dark:bg-[#3451e8]/20">
+          <div className="rounded-2xl bg-[#e8ecff] px-3 py-2.5 transition-transform hover:-translate-y-0.5 sm:px-3.5 dark:bg-[#3451e8]/20">
             <p className="text-[10.5px] font-semibold text-[#3451e8]">Planned</p>
-            <p className="font-serif-display text-2xl leading-tight tabular-nums">
+            <p className="font-serif-display text-xl leading-tight tabular-nums sm:text-2xl">
               {timelineItems.length} blocks
             </p>
           </div>
-          <div className="rounded-2xl bg-[#e0f6ec] px-3.5 py-2.5 transition-transform hover:-translate-y-0.5 dark:bg-[#0e9f6e]/20">
+          <div className="rounded-2xl bg-[#e0f6ec] px-3 py-2.5 transition-transform hover:-translate-y-0.5 sm:px-3.5 dark:bg-[#0e9f6e]/20">
             <p className="text-[10.5px] font-semibold text-[#0e9f6e]">Free time</p>
-            <p className="font-serif-display text-2xl leading-tight tabular-nums">
+            <p className="font-serif-display text-xl leading-tight tabular-nums sm:text-2xl">
               {Math.max(1, 16 - timelineItems.length)}h free
             </p>
           </div>
-          <div className="rounded-2xl bg-[#efeaff] px-3.5 py-2.5 transition-transform hover:-translate-y-0.5 dark:bg-[#7c5cff]/20">
+          <div className="rounded-2xl bg-[#efeaff] px-3 py-2.5 transition-transform hover:-translate-y-0.5 sm:px-3.5 dark:bg-[#7c5cff]/20">
             <p className="text-[10.5px] font-semibold text-[#7c5cff]">Done so far</p>
-            <p className="font-serif-display text-2xl leading-tight tabular-nums">
+            <p className="font-serif-display text-xl leading-tight tabular-nums sm:text-2xl">
               {data.items.filter((i) => !i.deletedAt && i.status === 'done').length} done
             </p>
           </div>

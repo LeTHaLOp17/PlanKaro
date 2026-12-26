@@ -802,3 +802,35 @@ textarea:focus {
     transform: none !important;
   }
 }
+
+/* ── Dedicated Mobile & Touch Responsiveness Polish ─────────────────────── */
+.overflow-x-auto {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
+@media (max-width: 639px) {
+  html,
+  body,
+  #root {
+    background-attachment: scroll;
+  }
+
+  .pk-card,
+  .dl-card {
+    border-radius: 22px;
+  }
+
+  /* Prevent iOS Safari auto-zoom on form field focus */
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+@media (hover: none) {
+  [data-tilt]:hover {
+    transform: none;
+  }
+}

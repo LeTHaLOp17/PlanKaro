@@ -825,16 +825,16 @@ export default function App() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Mobile iOS liquid glass top header */}
-        <header className="pk-glass-bar safe-top sticky top-0 z-20 flex items-center justify-between border-b px-3.5 pb-2.5 pt-2.5 lg:hidden">
+        <header className="pk-glass-bar safe-top sticky top-0 z-20 flex items-center justify-between border-b px-3 pb-2 pt-2 lg:hidden">
           <button
             type="button"
             onClick={() => navigate('aaj')}
-            className="flex items-center text-left"
+            className="flex min-w-0 items-center text-left"
           >
-            <BrandLogo size={34} withWordmark />
+            <BrandLogo size={32} withWordmark />
           </button>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1">
             <button
               type="button"
               onClick={() => navigate('calendar')}

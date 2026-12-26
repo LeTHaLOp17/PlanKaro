@@ -151,8 +151,8 @@ export function PageHeroBanner({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
       whileHover={{ y: -2 }}
-      className={`group relative flex flex-col justify-between overflow-hidden rounded-[26px] shadow-[0_20px_44px_-22px_rgba(14,21,48,0.45)] transition-shadow duration-300 hover:shadow-[0_26px_52px_-20px_rgba(52,81,232,0.42)] ${
-        tall ? 'min-h-[290px] sm:min-h-[330px]' : 'min-h-[240px] sm:min-h-[285px]'
+      className={`group relative flex flex-col justify-between overflow-hidden rounded-[22px] sm:rounded-[26px] shadow-[0_20px_44px_-22px_rgba(14,21,48,0.45)] transition-shadow duration-300 hover:shadow-[0_26px_52px_-20px_rgba(52,81,232,0.42)] ${
+        tall ? 'min-h-[250px] sm:min-h-[330px]' : 'min-h-[210px] sm:min-h-[285px]'
       }`}
     >
       <svg
@@ -428,12 +428,12 @@ export function PageHeroBanner({
         {phaseLabel}
       </span>
 
-      <div className="relative z-10 flex flex-col gap-4 p-5 text-white sm:flex-row sm:items-end sm:justify-between sm:p-7">
+      <div className="relative z-10 flex flex-col gap-3 p-4 text-white sm:flex-row sm:items-end sm:justify-between sm:gap-4 sm:p-7">
         <div className="min-w-0">
-          <p className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-white/85">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/85 sm:text-[10.5px]">
             {eyebrow}
           </p>
-          <h1 className="mt-1 font-serif-display text-[36px] leading-[1.02] text-white sm:text-[46px]">
+          <h1 className="mt-1 font-serif-display text-[30px] leading-[1.04] text-white sm:text-[46px]">
             {title}
           </h1>
           <p className="mt-1.5 max-w-xl text-xs text-white/85 sm:text-[13.5px]">{subtitle}</p>
@@ -442,7 +442,7 @@ export function PageHeroBanner({
       </div>
 
       {milestones.length > 0 && (
-        <div className="relative z-10 grid grid-cols-2 gap-2 px-5 pb-5 sm:flex sm:flex-wrap sm:gap-2.5 sm:px-7 sm:pb-6">
+        <div className="relative z-10 grid grid-cols-2 gap-2 px-4 pb-4 sm:flex sm:flex-wrap sm:gap-2.5 sm:px-7 sm:pb-6">
           {milestones.map((m, idx) => (
             <motion.div
               key={m.label}
@@ -450,7 +450,7 @@ export function PageHeroBanner({
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 + idx * 0.06, duration: 0.3 }}
               whileHover={{ y: -2, backgroundColor: 'rgba(255,255,255,0.22)' }}
-              className="min-w-[130px] flex-1 rounded-2xl border border-white/25 bg-white/15 px-3 py-2 text-white backdrop-blur-md transition-colors"
+              className="min-w-0 flex-1 rounded-2xl border border-white/25 bg-white/15 px-2.5 py-2 text-white backdrop-blur-md transition-colors sm:min-w-[130px] sm:px-3"
             >
               <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wider text-white/80">
                 <span className="truncate">{m.label}</span>
