@@ -9,39 +9,39 @@
  * ============================================================================ */
 
 :root {
-  /* True iPhone Glassmorphic Light Mode */
-  --dl-bg: #eef1f7;
-  --dl-surface: rgba(255, 255, 255, 0.56);
-  --dl-surface-2: rgba(255, 255, 255, 0.44);
-  --dl-line: rgba(255, 255, 255, 0.68);
-  --dl-ink: #0f172a;
-  --dl-ink-2: #3b445e;
-  --dl-ink-3: #6c7692;
-  --dl-primary: #007aff;
-  --dl-primary-soft: rgba(0, 122, 255, 0.14);
-  --dl-gold: #c29132;
+  /* Alpine Quartz & Liquid Sapphire — Light Mode */
+  --dl-bg: #e9eef8;
+  --dl-surface: rgba(255, 255, 255, 0.50);
+  --dl-surface-2: rgba(255, 255, 255, 0.38);
+  --dl-line: rgba(255, 255, 255, 0.72);
+  --dl-ink: #0b1220;
+  --dl-ink-2: #364159;
+  --dl-ink-3: #64728f;
+  --dl-primary: #0066ff;
+  --dl-primary-soft: rgba(0, 102, 255, 0.13);
+  --dl-gold: #c89128;
   --dl-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.3),
-    0 2px 4px rgba(15, 23, 42, 0.04),
-    0 12px 28px -10px rgba(15, 23, 42, 0.12),
-    0 26px 56px -20px rgba(0, 122, 255, 0.12);
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.28),
+    0 2px 6px rgba(11, 18, 32, 0.04),
+    0 14px 32px -12px rgba(11, 18, 32, 0.14),
+    0 28px 60px -22px rgba(0, 102, 255, 0.16);
   --dl-shadow-hover:
     inset 0 1px 0 rgba(255, 255, 255, 1),
-    0 4px 8px rgba(15, 23, 42, 0.05),
-    0 18px 40px -12px rgba(0, 122, 255, 0.2),
-    0 32px 64px -24px rgba(175, 82, 222, 0.14);
+    0 4px 10px rgba(11, 18, 32, 0.05),
+    0 20px 44px -12px rgba(0, 102, 255, 0.22),
+    0 34px 66px -22px rgba(109, 74, 255, 0.16);
 
-  --dl-soft-sky: rgba(0, 122, 255, 0.13);
-  --dl-tone-sky: #007aff;
-  --dl-soft-green: rgba(52, 199, 89, 0.14);
-  --dl-tone-green: #1f9d4c;
-  --dl-soft-violet: rgba(175, 82, 222, 0.13);
-  --dl-tone-violet: #8b3fd1;
-  --dl-soft-sun: rgba(255, 184, 0, 0.16);
-  --dl-tone-sun: #b87c00;
-  --dl-soft-coral: rgba(255, 59, 48, 0.12);
-  --dl-tone-coral: #d9304f;
+  --dl-soft-sky: rgba(0, 102, 255, 0.12);
+  --dl-tone-sky: #0066ff;
+  --dl-soft-green: rgba(13, 148, 104, 0.13);
+  --dl-tone-green: #0d9468;
+  --dl-soft-violet: rgba(109, 74, 255, 0.12);
+  --dl-tone-violet: #6d4aff;
+  --dl-soft-sun: rgba(217, 119, 6, 0.14);
+  --dl-tone-sun: #c26a00;
+  --dl-soft-coral: rgba(225, 29, 72, 0.11);
+  --dl-tone-coral: #e11d48;
 
   /* Compatibility aliases for existing pages */
   --surface-canvas: var(--dl-bg);
@@ -57,33 +57,33 @@
 }
 
 .dark {
-  /* True iPhone Glassmorphic Dark Mode */
-  --dl-bg: #080b14;
-  --dl-surface: rgba(22, 27, 42, 0.52);
-  --dl-surface-2: rgba(32, 39, 58, 0.48);
+  /* Cosmic Titanium & Aurora Glass — Dark Mode */
+  --dl-bg: #05070e;
+  --dl-surface: rgba(17, 23, 38, 0.48);
+  --dl-surface-2: rgba(26, 34, 54, 0.46);
   --dl-line: rgba(255, 255, 255, 0.14);
   --dl-ink: #f8fafc;
   --dl-ink-2: #cbd5e1;
-  --dl-ink-3: #8c98b5;
-  --dl-primary: #0a84ff;
-  --dl-primary-soft: rgba(10, 132, 255, 0.2);
-  --dl-gold: #e5c07b;
+  --dl-ink-3: #8392b0;
+  --dl-primary: #38bdf8;
+  --dl-primary-soft: rgba(56, 189, 248, 0.18);
+  --dl-gold: #fbbf24;
   --dl-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
     inset 0 -1px 0 rgba(255, 255, 255, 0.05),
-    0 4px 10px rgba(0, 0, 0, 0.55),
-    0 18px 44px -14px rgba(0, 0, 0, 0.85),
-    0 28px 60px -22px rgba(10, 132, 255, 0.18);
+    0 4px 12px rgba(0, 0, 0, 0.65),
+    0 20px 48px -14px rgba(0, 0, 0, 0.9),
+    0 30px 64px -22px rgba(56, 189, 248, 0.22);
   --dl-shadow-hover:
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    0 22px 52px -16px rgba(10, 132, 255, 0.32),
-    0 32px 68px -26px rgba(191, 90, 242, 0.2);
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 24px 54px -16px rgba(56, 189, 248, 0.32),
+    0 34px 70px -26px rgba(147, 51, 234, 0.24);
 
-  --dl-soft-sky: rgba(10, 132, 255, 0.2);
-  --dl-soft-green: rgba(48, 209, 88, 0.18);
-  --dl-soft-violet: rgba(191, 90, 242, 0.2);
-  --dl-soft-sun: rgba(255, 214, 10, 0.18);
-  --dl-soft-coral: rgba(255, 69, 58, 0.18);
+  --dl-soft-sky: rgba(56, 189, 248, 0.18);
+  --dl-soft-green: rgba(52, 211, 153, 0.16);
+  --dl-soft-violet: rgba(167, 139, 250, 0.18);
+  --dl-soft-sun: rgba(251, 191, 36, 0.16);
+  --dl-soft-coral: rgba(251, 113, 133, 0.16);
 }
 
 @layer base {
@@ -100,10 +100,10 @@
     color: var(--dl-ink);
     background-color: var(--dl-bg);
     background-image:
-      radial-gradient(720px circle at 6% 10%, rgba(56, 189, 248, 0.34), transparent 55%),
-      radial-gradient(680px circle at 92% 8%, rgba(192, 132, 252, 0.30), transparent 55%),
-      radial-gradient(620px circle at 82% 88%, rgba(251, 146, 60, 0.22), transparent 58%),
-      radial-gradient(700px circle at 18% 92%, rgba(52, 211, 153, 0.24), transparent 60%);
+      radial-gradient(760px circle at 5% 8%, rgba(56, 189, 248, 0.42), transparent 54%),
+      radial-gradient(700px circle at 94% 10%, rgba(167, 139, 250, 0.38), transparent 54%),
+      radial-gradient(640px circle at 84% 90%, rgba(253, 164, 175, 0.32), transparent 56%),
+      radial-gradient(720px circle at 16% 94%, rgba(52, 211, 153, 0.30), transparent 58%);
     background-attachment: fixed;
     overscroll-behavior-y: contain;
     -webkit-tap-highlight-color: transparent;
@@ -112,10 +112,10 @@
   .dark body,
   .dark #root {
     background-image:
-      radial-gradient(700px circle at 8% 10%, rgba(10, 132, 255, 0.30), transparent 56%),
-      radial-gradient(680px circle at 92% 10%, rgba(191, 90, 242, 0.28), transparent 56%),
-      radial-gradient(640px circle at 80% 90%, rgba(255, 69, 58, 0.18), transparent 58%),
-      radial-gradient(680px circle at 18% 92%, rgba(48, 209, 88, 0.20), transparent 60%);
+      radial-gradient(740px circle at 6% 8%, rgba(37, 99, 235, 0.36), transparent 54%),
+      radial-gradient(700px circle at 94% 10%, rgba(147, 51, 234, 0.34), transparent 54%),
+      radial-gradient(660px circle at 82% 92%, rgba(225, 29, 72, 0.22), transparent 56%),
+      radial-gradient(700px circle at 16% 94%, rgba(6, 182, 212, 0.26), transparent 58%);
   }
 
   h1,
