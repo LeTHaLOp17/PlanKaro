@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Calendar, Clock, Inbox, Plus, RotateCcw, Settings } from 'lucide-react';
+import { Calendar, Inbox, Plus, RotateCcw, Settings } from 'lucide-react';
 import { BottomNav } from './components/BottomNav';
+import { BrandLogo } from './components/BrandLogo';
 import { DayNotesRail } from './components/DayNotesRail';
 import { IosDynamicIsland } from './components/IosDynamicIsland';
 import { PwaInstallBanner } from './components/PwaInstallBanner';
@@ -820,17 +821,14 @@ export default function App() {
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Mobile iOS glass top header */}
-        <header className="pk-glass-bar safe-top sticky top-0 z-20 flex items-center justify-between border-b px-4 pb-3 lg:hidden">
+        {/* Mobile iOS liquid glass top header */}
+        <header className="pk-glass-bar safe-top sticky top-0 z-20 flex items-center justify-between border-b px-3.5 pb-2.5 pt-2.5 lg:hidden">
           <button
             type="button"
             onClick={() => navigate('aaj')}
-            className="flex items-center gap-2 text-left"
+            className="flex items-center text-left"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#5C7C6D] text-white dark:bg-[#8AB09D] dark:text-[#141917]">
-              <Clock className="h-4 w-4 stroke-[2.2]" />
-            </span>
-            <span className="font-serif-display text-xl leading-none">PlanKaro</span>
+            <BrandLogo size={34} withWordmark />
           </button>
 
           <div className="flex items-center gap-1">
@@ -878,7 +876,7 @@ export default function App() {
           </div>
         </header>
 
-        <main className="mx-auto w-full min-w-0 max-w-[1280px] flex-1 px-4 pb-28 pt-2 sm:px-6 lg:px-8 lg:pb-12 lg:pt-3">
+        <main className="mx-auto w-full min-w-0 max-w-[1280px] flex-1 px-3 pb-28 pt-2 sm:px-6 lg:px-8 lg:pb-12 lg:pt-3">
           <IosDynamicIsland
             waterMl={Math.round(data.water.todayLiters * 1000)}
             steps={data.fitness.todaySteps}

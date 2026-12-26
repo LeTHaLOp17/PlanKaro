@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ArrowRight, Clock, Eye, EyeOff, Lock, Mail, ShieldCheck, User } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, Lock, Mail, ShieldCheck, User } from 'lucide-react';
+import { BrandLogo } from '../components/BrandLogo';
 import DayScene from '../components/planner/DayScene';
 import { isSupabaseConfigured, signInWithEmail, signUpWithEmail } from '../lib/supabase';
 
@@ -91,10 +92,8 @@ export function LoginPage({ onSignIn }: LoginPageProps) {
           <DayScene phase="day" minutes={12 * 60 + 30} className="h-full min-h-[560px] rounded-none">
             <div className="flex h-full flex-col justify-between p-8 text-white">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/25 backdrop-blur-md">
-                  <Clock className="h-5 w-5" />
-                </span>
-                <span className="font-serif-display text-2xl">PlanKaro</span>
+                <BrandLogo size={40} />
+                <span className="font-serif-display text-2xl text-white">Plan<span className="italic text-[#fde68a]">Karo</span></span>
               </div>
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/85">
@@ -117,10 +116,7 @@ export function LoginPage({ onSignIn }: LoginPageProps) {
         {/* Right clean sign-in form */}
         <div className="flex flex-col justify-center p-6 sm:p-10">
           <div className="mb-6 flex items-center gap-2.5 lg:hidden">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#3451e8] text-white">
-              <Clock className="h-5 w-5" />
-            </span>
-            <span className="font-serif-display text-2xl">PlanKaro</span>
+            <BrandLogo size={38} withWordmark />
           </div>
 
           <h1 className="font-serif-display text-[38px] leading-none">
