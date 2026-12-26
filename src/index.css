@@ -720,3 +720,78 @@ body,
     animation: none !important;
   }
 }
+
+/* ── Optical Glass Hover, Focus & Micro-Interaction Suite ───────────────── */
+button.dl-card,
+a.dl-card {
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease,
+    box-shadow 260ms ease,
+    background-color 200ms ease;
+}
+
+button.dl-card:hover,
+a.dl-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.92);
+  box-shadow: var(--dl-shadow-hover);
+}
+
+.dark button.dl-card:hover,
+.dark a.dl-card:hover {
+  border-color: rgba(56, 189, 248, 0.42);
+}
+
+button.dl-card:active,
+a.dl-card:active {
+  transform: translateY(0) scale(0.985);
+}
+
+/* Tactile icon badge bounce inside interactive cards & nav buttons */
+button.dl-card:hover > span > svg,
+button.dl-card:hover .rounded-xl > svg,
+button.dl-card:hover .rounded-2xl > svg,
+nav button:hover > svg {
+  transform: scale(1.1) rotate(-4deg);
+  transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+nav button > svg,
+button.dl-card .rounded-xl > svg,
+button.dl-card .rounded-2xl > svg {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Crisp frosted focus glow on inputs, selects & textareas */
+input:focus,
+select:focus,
+textarea:focus {
+  box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.16);
+}
+
+.dark input:focus,
+.dark select:focus,
+.dark textarea:focus {
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
+}
+
+/* Subtle spring micro-lift on pill CTAs */
+.rounded-full:not(input):not(span):hover:not(:disabled) {
+  filter: brightness(1.03);
+}
+.rounded-full:not(input):not(span):active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.dl-card:hover,
+  a.dl-card:hover,
+  button.dl-card:active,
+  a.dl-card:active,
+  button.dl-card:hover .rounded-xl > svg,
+  button.dl-card:hover .rounded-2xl > svg,
+  nav button:hover > svg {
+    transform: none !important;
+  }
+}
