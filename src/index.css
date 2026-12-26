@@ -638,3 +638,85 @@ a.dl-card:hover {
     animation: none !important;
   }
 }
+
+/* ── Optical Glass Motion Effects (Alpine Quartz / Cosmic Titanium) ─────── */
+@keyframes pkAuroraShift {
+  0%, 100% {
+    background-position: 0% 50%, 100% 0%, 80% 100%, 20% 100%;
+  }
+  50% {
+    background-position: 18% 28%, 82% 24%, 64% 82%, 34% 76%;
+  }
+}
+
+body,
+#root {
+  background-size: 130% 130%, 130% 130%, 130% 130%, 130% 130%;
+  animation: pkAuroraShift 22s ease-in-out infinite;
+}
+
+/* Prismatic specular sweep across opted-in [data-tilt] glass cards on hover */
+@keyframes pkPrismSweep {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+[data-tilt] {
+  overflow: hidden;
+}
+
+[data-tilt]:hover::before {
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.44) 50%,
+    transparent 80%
+  );
+  animation: pkPrismSweep 950ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.dark [data-tilt]:hover::before {
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(56, 189, 248, 0.30) 50%,
+    transparent 80%
+  );
+  animation: pkPrismSweep 950ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Apple-style crisp page entrance with subtle scale + blur settle */
+.animate-page-in {
+  animation: pkGlassEnter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes pkGlassEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body,
+  #root,
+  [data-tilt]:hover::before,
+  .animate-page-in {
+    animation: none !important;
+  }
+}
