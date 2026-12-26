@@ -52,7 +52,7 @@ export function GlassParticles() {
     };
     window.addEventListener('resize', onResize);
 
-    const count = w < 640 ? 18 : 28;
+    const count = w < 640 ? 27 : 42;
     const motes = Array.from({ length: count }, (_, i) => {
       const isLargeOrb = i % 5 === 0;
       return {
