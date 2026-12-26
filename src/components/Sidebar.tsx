@@ -29,8 +29,17 @@ interface SidebarProps {
   onQuickAdd: () => void;
 }
 
+interface NavItem {
+  key: TabKey;
+  label: string;
+  icon: typeof Home;
+  color: string;
+  soft: string;
+  badge?: number;
+}
+
 /**
- * Exact floating 68px icon rail pill matching Day Planner Pro.
+ * Floating iOS Liquid Glass icon rail with larger, jewel-toned semantic icons.
  */
 export function Sidebar({
   active,
@@ -41,24 +50,24 @@ export function Sidebar({
   onChange,
   onQuickAdd,
 }: SidebarProps) {
-  const navItems: { key: TabKey; label: string; icon: typeof Home; badge?: number }[] = [
-    { key: 'aaj', label: 'Today', icon: Home },
-    { key: 'calendar', label: 'Calendar', icon: Calendar },
-    { key: 'plans', label: 'Plans & Goals', icon: Flag },
-    { key: 'milestones', label: 'Milestones', icon: Target },
-    { key: 'routine', label: 'Health & Fitness', icon: HeartPulse },
-    { key: 'money', label: 'Money', icon: Wallet },
-    { key: 'trips', label: 'Trips & Packing', icon: Luggage },
-    { key: 'family', label: 'Family & Festivals', icon: Users },
-    { key: 'journal', label: 'Streaks', icon: Flame },
-    { key: 'heatmap', label: 'Journal', icon: BookHeart },
-    { key: 'inbox', label: 'Reels & Inbox', icon: Inbox, badge: inboxCount },
-    { key: 'reminders', label: 'Telegram Alerts', icon: BellRing },
+  const navItems: NavItem[] = [
+    { key: 'aaj', label: 'Today', icon: Home, color: '#0284c7', soft: 'rgba(2, 132, 199, 0.18)' },
+    { key: 'calendar', label: 'Calendar', icon: Calendar, color: '#2563eb', soft: 'rgba(37, 99, 235, 0.18)' },
+    { key: 'plans', label: 'Plans & Goals', icon: Flag, color: '#4f46e5', soft: 'rgba(79, 70, 229, 0.18)' },
+    { key: 'milestones', label: 'Milestones', icon: Target, color: '#7c3aed', soft: 'rgba(124, 58, 237, 0.18)' },
+    { key: 'routine', label: 'Health & Fitness', icon: HeartPulse, color: '#059669', soft: 'rgba(5, 150, 105, 0.18)' },
+    { key: 'money', label: 'Money', icon: Wallet, color: '#0d9488', soft: 'rgba(13, 148, 136, 0.18)' },
+    { key: 'trips', label: 'Trips & Packing', icon: Luggage, color: '#0ea5e9', soft: 'rgba(14, 165, 233, 0.18)' },
+    { key: 'family', label: 'Family & Festivals', icon: Users, color: '#e11d48', soft: 'rgba(225, 29, 72, 0.18)' },
+    { key: 'journal', label: 'Streaks', icon: Flame, color: '#ea580c', soft: 'rgba(234, 88, 12, 0.20)' },
+    { key: 'heatmap', label: 'Journal', icon: BookHeart, color: '#db2777', soft: 'rgba(219, 39, 119, 0.18)' },
+    { key: 'inbox', label: 'Reels & Inbox', icon: Inbox, color: '#9333ea', soft: 'rgba(147, 51, 234, 0.18)', badge: inboxCount },
+    { key: 'reminders', label: 'Telegram Alerts', icon: BellRing, color: '#d97706', soft: 'rgba(217, 119, 6, 0.20)' },
   ];
 
   return (
-    <aside className="sticky top-0 z-40 hidden h-screen w-[84px] shrink-0 py-4 pl-4 lg:flex">
-      <div className="dl-card flex h-full w-[68px] flex-col items-center justify-between rounded-[26px] py-4">
+    <aside className="sticky top-0 z-40 hidden h-screen w-[90px] shrink-0 py-4 pl-4 lg:flex">
+      <div className="dl-card flex h-full w-[74px] flex-col items-center justify-between rounded-[28px] py-4">
         <div className="flex flex-col items-center gap-2">
           {/* Primary circular + button */}
           <button
@@ -66,13 +75,13 @@ export function Sidebar({
             onClick={onQuickAdd}
             title="Quick Add (⌘K)"
             aria-label="Quick Add"
-            className="mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-[#3451e8] text-white shadow-md shadow-[#3451e8]/30 transition-transform hover:scale-105"
+            className="mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[#0066ff] to-[#6d4aff] text-white shadow-lg shadow-[#0066ff]/35 transition-transform hover:scale-105"
           >
-            <Plus className="h-5 w-5 stroke-[2.4]" />
+            <Plus className="h-6 w-6 stroke-[2.5]" />
           </button>
 
           <nav aria-label="Sidebar navigation" className="flex flex-col items-center gap-1">
-            {navItems.map(({ key, label, icon: Icon, badge }) => {
+            {navItems.map(({ key, label, icon: Icon, color, soft, badge }) => {
               const isActive = active === key;
               return (
                 <button
@@ -82,18 +91,23 @@ export function Sidebar({
                   title={label}
                   aria-label={label}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`group relative flex h-11 w-11 items-center justify-center rounded-2xl transition-colors ${
+                  style={
                     isActive
-                      ? 'bg-[#e8ecff] text-[#3451e8] dark:bg-[#5e78ff]/20 dark:text-[#819bff]'
-                      : 'text-[#8a91ab] hover:bg-[#f7f8fc] hover:text-[#3451e8] dark:hover:bg-white/[0.06]'
+                      ? { backgroundColor: soft, color }
+                      : { color }
+                  }
+                  className={`group relative flex h-12 w-12 items-center justify-center rounded-2xl transition-all hover:scale-105 ${
+                    isActive
+                      ? 'shadow-sm ring-1 ring-white/40 dark:ring-white/15'
+                      : 'opacity-85 hover:bg-white/35 hover:opacity-100 dark:hover:bg-white/[0.08]'
                   }`}
                 >
-                  <Icon className="h-[19px] w-[19px] stroke-[1.9]" />
+                  <Icon className={`h-6 w-6 ${isActive ? 'stroke-[2.4]' : 'stroke-[2.1]'}`} />
                   {typeof badge === 'number' && badge > 0 && (
-                    <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#e5486a]" />
+                    <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-[#e5486a] ring-2 ring-white/80 dark:ring-[#0e1530]" />
                   )}
                   {/* Tooltip pill */}
-                  <span className="pointer-events-none absolute left-[54px] z-50 whitespace-nowrap rounded-xl bg-[#0e1530] px-2.5 py-1 text-[11px] font-semibold text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 dark:bg-white dark:text-[#0e1530]">
+                  <span className="pointer-events-none absolute left-[60px] z-50 whitespace-nowrap rounded-xl bg-[#0e1530] px-2.5 py-1 text-[11px] font-semibold text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 dark:bg-white dark:text-[#0e1530]">
                     {label}
                   </span>
                 </button>
@@ -108,9 +122,14 @@ export function Sidebar({
             onClick={onToggleDark}
             title={isDark ? 'Light mode' : 'Dark mode'}
             aria-label="Toggle theme"
-            className="flex h-10 w-10 items-center justify-center rounded-2xl text-[#8a91ab] transition-colors hover:bg-[#f7f8fc] hover:text-[#3451e8] dark:hover:bg-white/[0.06]"
+            style={{ color: isDark ? '#fbbf24' : '#4f46e5' }}
+            className="flex h-11 w-11 items-center justify-center rounded-2xl opacity-90 transition-all hover:scale-105 hover:bg-white/35 hover:opacity-100 dark:hover:bg-white/[0.08]"
           >
-            {isDark ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
+            {isDark ? (
+              <Sun className="h-[22px] w-[22px] stroke-[2.2]" />
+            ) : (
+              <Moon className="h-[22px] w-[22px] stroke-[2.2]" />
+            )}
           </button>
 
           <button
@@ -118,26 +137,27 @@ export function Sidebar({
             onClick={() => onChange('settings')}
             title="Settings"
             aria-label="Settings"
-            className={`flex h-10 w-10 items-center justify-center rounded-2xl transition-colors ${
+            style={{ color: isDark ? '#94a3b8' : '#334155' }}
+            className={`flex h-11 w-11 items-center justify-center rounded-2xl transition-all hover:scale-105 ${
               active === 'settings'
-                ? 'bg-[#e8ecff] text-[#3451e8]'
-                : 'text-[#8a91ab] hover:bg-[#f7f8fc] hover:text-[#3451e8] dark:hover:bg-white/[0.06]'
+                ? 'bg-white/45 shadow-sm dark:bg-white/[0.12]'
+                : 'opacity-85 hover:bg-white/35 hover:opacity-100 dark:hover:bg-white/[0.08]'
             }`}
           >
-            <Settings className="h-[18px] w-[18px]" />
+            <Settings className="h-[22px] w-[22px] stroke-[2.1]" />
           </button>
 
           {/* Mini circular daily score ring */}
-          <div className="relative mt-1 flex h-10 w-10 items-center justify-center" title={`Daily score: ${dailyScorePct}%`}>
-            <svg viewBox="0 0 36 36" className="h-10 w-10 -rotate-90">
-              <circle cx="18" cy="18" r="14.5" fill="none" stroke="rgba(138,145,171,0.22)" strokeWidth="3" />
+          <div className="relative mt-1 flex h-11 w-11 items-center justify-center" title={`Daily score: ${dailyScorePct}%`}>
+            <svg viewBox="0 0 36 36" className="h-11 w-11 -rotate-90">
+              <circle cx="18" cy="18" r="14.5" fill="none" stroke="rgba(138,145,171,0.28)" strokeWidth="3.2" />
               <circle
                 cx="18"
                 cy="18"
                 r="14.5"
                 fill="none"
                 stroke="#0e9f6e"
-                strokeWidth="3"
+                strokeWidth="3.2"
                 strokeLinecap="round"
                 strokeDasharray={`${(dailyScorePct / 100) * 91.1} 91.1`}
               />

@@ -760,6 +760,16 @@ button.dl-card .rounded-2xl > svg {
   transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Slightly larger, bolder icons inside card header chips across all pages */
+.dl-card .rounded-xl > svg,
+.dl-card .rounded-2xl > svg,
+.pk-card .rounded-xl > svg,
+.pk-card .rounded-2xl > svg {
+  width: 1.3em;
+  height: 1.3em;
+  stroke-width: 2.2;
+}
+
 /* Crisp frosted focus glow on inputs, selects & textareas */
 input:focus,
 select:focus,

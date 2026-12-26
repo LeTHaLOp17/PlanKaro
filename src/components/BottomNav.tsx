@@ -26,23 +26,23 @@ interface BottomNavProps {
   onChange: (tab: TabKey) => void;
 }
 
-const PRIMARY_TABS: { key: TabKey; label: string; icon: typeof Sun }[] = [
-  { key: 'aaj', label: 'Today', icon: Sun },
-  { key: 'calendar', label: 'Calendar', icon: Calendar },
-  { key: 'routine', label: 'Health', icon: Dumbbell },
-  { key: 'money', label: 'Money', icon: Wallet },
+const PRIMARY_TABS: { key: TabKey; label: string; icon: typeof Sun; color: string; soft: string }[] = [
+  { key: 'aaj', label: 'Today', icon: Sun, color: '#f59e0b', soft: 'rgba(245, 158, 11, 0.18)' },
+  { key: 'calendar', label: 'Calendar', icon: Calendar, color: '#2563eb', soft: 'rgba(37, 99, 235, 0.18)' },
+  { key: 'routine', label: 'Health', icon: Dumbbell, color: '#059669', soft: 'rgba(5, 150, 105, 0.18)' },
+  { key: 'money', label: 'Money', icon: Wallet, color: '#0d9488', soft: 'rgba(13, 148, 136, 0.18)' },
 ];
 
 const MORE_ITEMS: { key: TabKey; label: string; icon: typeof Sun; color: string; soft: string }[] = [
-  { key: 'plans', label: 'Plans & Goals', icon: Flag, color: '#3451e8', soft: '#e8ecff' },
-  { key: 'milestones', label: 'Milestones', icon: Target, color: '#7c5cff', soft: '#efeaff' },
-  { key: 'trips', label: 'Trips & Pack', icon: Luggage, color: '#0284c7', soft: '#e0f2fe' },
-  { key: 'family', label: 'Family & Fest', icon: Users, color: '#e5486a', soft: '#ffe8ee' },
-  { key: 'journal', label: 'Streaks', icon: Flame, color: '#ea580c', soft: '#ffedd5' },
-  { key: 'heatmap', label: 'Journal', icon: BookHeart, color: '#db2777', soft: '#fce7f3' },
-  { key: 'inbox', label: 'Reels & Inbox', icon: Inbox, color: '#7c3aed', soft: '#ede9fe' },
-  { key: 'reminders', label: 'Alerts', icon: BellRing, color: '#0d9488', soft: '#ccfbf1' },
-  { key: 'settings', label: 'Settings', icon: Settings, color: '#475569', soft: '#f1f5f9' },
+  { key: 'plans', label: 'Plans & Goals', icon: Flag, color: '#4f46e5', soft: 'rgba(79, 70, 229, 0.18)' },
+  { key: 'milestones', label: 'Milestones', icon: Target, color: '#7c3aed', soft: 'rgba(124, 58, 237, 0.18)' },
+  { key: 'trips', label: 'Trips & Pack', icon: Luggage, color: '#0ea5e9', soft: 'rgba(14, 165, 233, 0.18)' },
+  { key: 'family', label: 'Family & Fest', icon: Users, color: '#e11d48', soft: 'rgba(225, 29, 72, 0.18)' },
+  { key: 'journal', label: 'Streaks', icon: Flame, color: '#ea580c', soft: 'rgba(234, 88, 12, 0.20)' },
+  { key: 'heatmap', label: 'Journal', icon: BookHeart, color: '#db2777', soft: 'rgba(219, 39, 119, 0.18)' },
+  { key: 'inbox', label: 'Reels & Inbox', icon: Inbox, color: '#9333ea', soft: 'rgba(147, 51, 234, 0.18)' },
+  { key: 'reminders', label: 'Alerts', icon: BellRing, color: '#d97706', soft: 'rgba(217, 119, 6, 0.20)' },
+  { key: 'settings', label: 'Settings', icon: Settings, color: '#475569', soft: 'rgba(71, 85, 105, 0.18)' },
 ];
 
 export function BottomNav({ active, inboxCount, onChange }: BottomNavProps) {
@@ -61,7 +61,7 @@ export function BottomNav({ active, inboxCount, onChange }: BottomNavProps) {
         className="pk-glass-bar safe-bottom fixed bottom-0 left-0 right-0 z-30 border-t lg:hidden"
       >
         <div className="mx-auto grid max-w-lg grid-cols-5 gap-1 px-2 pt-1.5 pb-1">
-          {PRIMARY_TABS.map(({ key, label, icon: Icon }) => {
+          {PRIMARY_TABS.map(({ key, label, icon: Icon, color, soft }) => {
             const isActive = active === key;
             return (
               <button
@@ -69,14 +69,13 @@ export function BottomNav({ active, inboxCount, onChange }: BottomNavProps) {
                 type="button"
                 onClick={() => pick(key)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-2xl text-[10px] font-medium transition-colors ${
-                  isActive
-                    ? 'bg-[#e8ecff] font-bold text-[#3451e8] dark:bg-[#5e78ff]/20 dark:text-[#819bff]'
-                    : 'text-[#79827B] dark:text-[#8A968F]'
+                style={isActive ? { backgroundColor: soft, color } : { color }}
+                className={`flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-2xl text-[10px] transition-all ${
+                  isActive ? 'font-bold shadow-sm' : 'font-medium opacity-85'
                 }`}
               >
-                <Icon className={`h-5 w-5 ${isActive ? 'stroke-[2.2]' : 'stroke-[1.7]'}`} />
-                <span>{label}</span>
+                <Icon className={`h-[26px] w-[26px] ${isActive ? 'stroke-[2.4]' : 'stroke-[2.1]'}`} />
+                <span className="text-[var(--dl-ink)]">{label}</span>
               </button>
             );
           })}
@@ -85,16 +84,19 @@ export function BottomNav({ active, inboxCount, onChange }: BottomNavProps) {
             type="button"
             onClick={() => setMoreOpen(true)}
             aria-label="More pages"
-            className={`relative flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-2xl text-[10px] font-medium transition-colors ${
+            style={
               isMoreActive
-                ? 'bg-[#e8ecff] font-bold text-[#3451e8] dark:bg-[#5e78ff]/20 dark:text-[#819bff]'
-                : 'text-[#79827B] dark:text-[#8A968F]'
+                ? { backgroundColor: 'rgba(109, 74, 255, 0.18)', color: '#6d4aff' }
+                : { color: '#6d4aff' }
+            }
+            className={`relative flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-2xl text-[10px] transition-all ${
+              isMoreActive ? 'font-bold shadow-sm' : 'font-medium opacity-85'
             }`}
           >
-            <LayoutGrid className="h-5 w-5" />
-            <span>More</span>
+            <LayoutGrid className={`h-[26px] w-[26px] ${isMoreActive ? 'stroke-[2.4]' : 'stroke-[2.1]'}`} />
+            <span className="text-[var(--dl-ink)]">More</span>
             {inboxCount > 0 && (
-              <span className="absolute right-3 top-2 h-2 w-2 rounded-full bg-[#e5486a]" />
+              <span className="absolute right-3 top-2 h-2.5 w-2.5 rounded-full bg-[#e5486a] ring-2 ring-white/80 dark:ring-[#0e1530]" />
             )}
           </button>
         </div>
@@ -117,7 +119,7 @@ export function BottomNav({ active, inboxCount, onChange }: BottomNavProps) {
                   exit={{ y: '100%' }}
                   transition={{ type: 'spring', stiffness: 360, damping: 32 }}
                   onClick={(e) => e.stopPropagation()}
-                  className="safe-bottom w-full rounded-t-[30px] border-t border-[var(--dl-line)] bg-[var(--dl-surface)] p-5 shadow-2xl"
+                  className="safe-bottom w-full rounded-t-[30px] border-t border-[var(--dl-line)] bg-[var(--dl-surface)] p-5 shadow-2xl backdrop-blur-2xl"
                 >
                   <div className="mb-4 flex items-center justify-between">
                     <div>
@@ -128,9 +130,9 @@ export function BottomNav({ active, inboxCount, onChange }: BottomNavProps) {
                       type="button"
                       onClick={() => setMoreOpen(false)}
                       aria-label="Close menu"
-                      className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--dl-surface-2)] text-[var(--dl-ink-2)]"
+                      className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--dl-surface-2)] text-[var(--dl-ink-2)]"
                     >
-                      <X className="h-4 w-4" />
+                      <X className="h-5 w-5" />
                     </button>
                   </div>
 
@@ -149,10 +151,10 @@ export function BottomNav({ active, inboxCount, onChange }: BottomNavProps) {
                           }`}
                         >
                           <span
-                            className="flex h-10 w-10 items-center justify-center rounded-xl"
+                            className="flex h-12 w-12 items-center justify-center rounded-2xl"
                             style={{ backgroundColor: soft, color }}
                           >
-                            <Icon className="h-5 w-5" />
+                            <Icon className="h-6 w-6 stroke-[2.2]" />
                           </span>
                           <span className="text-[11px] font-bold leading-tight text-[var(--dl-ink)]">
                             {label}
