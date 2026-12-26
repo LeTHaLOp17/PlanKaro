@@ -3,6 +3,7 @@ import { Calendar, Inbox, Plus, RotateCcw, Settings } from 'lucide-react';
 import { BottomNav } from './components/BottomNav';
 import { BrandLogo } from './components/BrandLogo';
 import { DayNotesRail } from './components/DayNotesRail';
+import { GlassParticles } from './components/GlassParticles';
 import { IosDynamicIsland } from './components/IosDynamicIsland';
 import { PwaInstallBanner } from './components/PwaInstallBanner';
 import { QuickAddSheet } from './components/QuickAddSheet';
@@ -809,6 +810,7 @@ export default function App() {
   return (
     <div className="relative flex min-h-screen w-full overflow-x-clip">
       <div className="relative z-10 flex min-h-screen w-full min-w-0">
+      <GlassParticles />
       <Sidebar
         active={tab}
         inboxCount={inboxCount}
