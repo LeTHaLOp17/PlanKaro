@@ -243,18 +243,18 @@
 
 .pk-card:hover,
 .dl-card:hover {
-  border-color: var(--dl-hover-line);
+  border-color: var(--dl-line);
 }
 
 button.dl-card:hover,
 a.dl-card:hover {
-  border-color: #c5cef0;
-  box-shadow: 0 12px 28px -18px rgba(52, 81, 232, 0.28);
+  border-color: var(--dl-line);
+  box-shadow: var(--dl-shadow-hover);
 }
 
 .dark button.dl-card:hover,
 .dark a.dl-card:hover {
-  border-color: rgba(130, 150, 255, 0.3);
+  border-color: var(--dl-line);
 }
 
 /* Opt-in 3D tilt & specular sheen ONLY for showcase cards marked [data-tilt] */
@@ -295,7 +295,6 @@ a.dl-card:hover {
 
 [data-tilt]:hover {
   transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-3px);
-  border-color: rgba(255, 255, 255, 0.36);
   box-shadow: 0 2px 4px rgba(14, 21, 48, 0.04), 0 22px 42px -20px rgba(52, 81, 232, 0.24);
 }
 
@@ -304,8 +303,7 @@ a.dl-card:hover {
 }
 
 .dark [data-tilt]:hover {
-  border-color: rgba(255, 255, 255, 0.14);
-  box-shadow: 0 24px 46px -22px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  box-shadow: 0 24px 46px -22px rgba(0, 0, 0, 0.78);
 }
 
 /* Tactile icon hop only on opt-in [data-tilt] cards */
@@ -734,13 +732,12 @@ a.dl-card {
 button.dl-card:hover,
 a.dl-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(255, 255, 255, 0.38);
   box-shadow: var(--dl-shadow-hover);
 }
 
 .dark button.dl-card:hover,
 .dark a.dl-card:hover {
-  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: var(--dl-shadow-hover);
 }
 
 button.dl-card:active,
