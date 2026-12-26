@@ -66,8 +66,8 @@ export function Sidebar({
   ];
 
   return (
-    <aside className="sticky top-0 z-40 hidden h-screen w-[90px] shrink-0 py-4 pl-4 lg:flex">
-      <div className="dl-card flex h-full w-[74px] flex-col items-center justify-between rounded-[28px] py-4">
+    <aside className="sticky top-0 z-40 hidden h-screen w-[94px] shrink-0 py-4 pl-4 lg:flex">
+      <div className="dl-card flex h-full w-[78px] flex-col items-center justify-between rounded-[28px] py-4">
         <div className="flex flex-col items-center gap-2">
           {/* Primary circular + button */}
           <button
@@ -96,13 +96,13 @@ export function Sidebar({
                       ? { backgroundColor: soft, color }
                       : { color }
                   }
-                  className={`group relative flex h-12 w-12 items-center justify-center rounded-2xl transition-all hover:scale-105 ${
+                  className={`group relative flex h-[50px] w-[50px] items-center justify-center rounded-2xl transition-all hover:scale-105 ${
                     isActive
                       ? 'shadow-sm ring-1 ring-white/40 dark:ring-white/15'
                       : 'opacity-85 hover:bg-white/35 hover:opacity-100 dark:hover:bg-white/[0.08]'
                   }`}
                 >
-                  <Icon className={`h-6 w-6 ${isActive ? 'stroke-[2.4]' : 'stroke-[2.1]'}`} />
+                  <Icon className={`h-[28px] w-[28px] ${isActive ? 'stroke-[2.7]' : 'stroke-[2.4]'}`} />
                   {typeof badge === 'number' && badge > 0 && (
                     <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-[#e5486a] ring-2 ring-white/80 dark:ring-[#0e1530]" />
                   )}
@@ -126,9 +126,9 @@ export function Sidebar({
             className="flex h-11 w-11 items-center justify-center rounded-2xl opacity-90 transition-all hover:scale-105 hover:bg-white/35 hover:opacity-100 dark:hover:bg-white/[0.08]"
           >
             {isDark ? (
-              <Sun className="h-[22px] w-[22px] stroke-[2.2]" />
+              <Sun className="h-[26px] w-[26px] stroke-[2.5]" />
             ) : (
-              <Moon className="h-[22px] w-[22px] stroke-[2.2]" />
+              <Moon className="h-[26px] w-[26px] stroke-[2.5]" />
             )}
           </button>
 
@@ -144,7 +144,7 @@ export function Sidebar({
                 : 'opacity-85 hover:bg-white/35 hover:opacity-100 dark:hover:bg-white/[0.08]'
             }`}
           >
-            <Settings className="h-[22px] w-[22px] stroke-[2.1]" />
+            <Settings className="h-[26px] w-[26px] stroke-[2.5]" />
           </button>
 
           {/* Mini circular daily score ring */}

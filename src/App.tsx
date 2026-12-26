@@ -834,32 +834,32 @@ export default function App() {
             <BrandLogo size={34} withWordmark />
           </button>
 
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => navigate('calendar')}
               aria-label="Open Calendar"
-              className={`flex h-9 w-9 items-center justify-center rounded-[10px] ${
+              className={`flex h-11 w-11 items-center justify-center rounded-2xl transition active:scale-95 ${
                 tab === 'calendar'
-                  ? 'bg-[#007AFF]/12 text-[#007AFF] dark:bg-[#0A84FF]/20 dark:text-[#0A84FF]'
-                  : 'text-[#6E6E73] dark:text-[#8E8E93]'
+                  ? 'bg-[#2563eb]/18 text-[#2563eb]'
+                  : 'text-[#2563eb]/85 hover:bg-white/30'
               }`}
             >
-              <Calendar className="h-[18px] w-[18px]" />
+              <Calendar className="h-[26px] w-[26px] stroke-[2.5]" />
             </button>
             <button
               type="button"
               onClick={() => navigate('inbox')}
               aria-label="Open Inbox"
-              className={`relative flex h-9 w-9 items-center justify-center rounded-[10px] ${
+              className={`relative flex h-11 w-11 items-center justify-center rounded-2xl transition active:scale-95 ${
                 tab === 'inbox'
-                  ? 'bg-[#007AFF]/12 text-[#007AFF] dark:bg-[#0A84FF]/20 dark:text-[#0A84FF]'
-                  : 'text-[#6E6E73] dark:text-[#8E8E93]'
+                  ? 'bg-[#9333ea]/18 text-[#9333ea]'
+                  : 'text-[#9333ea]/85 hover:bg-white/30'
               }`}
             >
-              <Inbox className="h-[18px] w-[18px]" />
+              <Inbox className="h-[26px] w-[26px] stroke-[2.5]" />
               {inboxCount > 0 && (
-                <span className="absolute right-0.5 top-0.5 flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-[#007AFF] px-1 text-[9px] font-bold text-white dark:bg-[#0A84FF]">
+                <span className="absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#e5486a] px-1 text-[9px] font-bold text-white ring-2 ring-white/80 dark:ring-[#0e1530]">
                   {inboxCount}
                 </span>
               )}
@@ -868,13 +868,13 @@ export default function App() {
               type="button"
               onClick={() => navigate('settings')}
               aria-label="Open Settings"
-              className={`flex h-9 w-9 items-center justify-center rounded-[10px] ${
+              className={`flex h-11 w-11 items-center justify-center rounded-2xl transition active:scale-95 ${
                 tab === 'settings'
-                  ? 'bg-[#007AFF]/12 text-[#007AFF] dark:bg-[#0A84FF]/20 dark:text-[#0A84FF]'
-                  : 'text-[#6E6E73] dark:text-[#8E8E93]'
+                  ? 'bg-[#475569]/18 text-[#334155] dark:text-[#e2e8f0]'
+                  : 'text-[#475569] hover:bg-white/30 dark:text-[#94a3b8]'
               }`}
             >
-              <Settings className="h-[18px] w-[18px]" />
+              <Settings className="h-[26px] w-[26px] stroke-[2.5]" />
             </button>
           </div>
         </header>

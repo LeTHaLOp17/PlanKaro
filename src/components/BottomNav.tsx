@@ -74,7 +74,7 @@ export function BottomNav({ active, inboxCount, onChange }: BottomNavProps) {
                   isActive ? 'font-bold shadow-sm' : 'font-medium opacity-85'
                 }`}
               >
-                <Icon className={`h-[26px] w-[26px] ${isActive ? 'stroke-[2.4]' : 'stroke-[2.1]'}`} />
+                <Icon className={`h-[28px] w-[28px] ${isActive ? 'stroke-[2.7]' : 'stroke-[2.4]'}`} />
                 <span className="text-[var(--dl-ink)]">{label}</span>
               </button>
             );
@@ -93,7 +93,7 @@ export function BottomNav({ active, inboxCount, onChange }: BottomNavProps) {
               isMoreActive ? 'font-bold shadow-sm' : 'font-medium opacity-85'
             }`}
           >
-            <LayoutGrid className={`h-[26px] w-[26px] ${isMoreActive ? 'stroke-[2.4]' : 'stroke-[2.1]'}`} />
+            <LayoutGrid className={`h-[28px] w-[28px] ${isMoreActive ? 'stroke-[2.7]' : 'stroke-[2.4]'}`} />
             <span className="text-[var(--dl-ink)]">More</span>
             {inboxCount > 0 && (
               <span className="absolute right-3 top-2 h-2.5 w-2.5 rounded-full bg-[#e5486a] ring-2 ring-white/80 dark:ring-[#0e1530]" />
