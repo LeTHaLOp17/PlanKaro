@@ -4,7 +4,6 @@ import { Bar, BarChart, Cell, ReferenceLine, ResponsiveContainer, Tooltip } from
 import { BellRing, BookOpen, Cake, CalendarClock, Cloud, CloudRain, CloudSnow, Droplets, Flag, Footprints, Moon, Plane, Plus, Smile, Sun, Sunrise, Sunset, Wallet } from 'lucide-react';
 import { daysUntilMmDd } from './FamilyPage';
 import { BlockSheet } from '../components/planner/BlockSheet';
-import { LiquidGlass3D } from '../components/three/LiquidGlass3D';
 import DayDial from '../components/planner/DayDial';
 import DayScene, {
   PHASE_HOUR,
@@ -1131,24 +1130,6 @@ export function TodayPage({
             </button>
           );
         })()}
-      </section>
-
-      {/* 8. INTERACTIVE 3D LIQUID GLASS SPACE */}
-      <section className="dl-card grid items-center gap-4 overflow-hidden p-5 sm:grid-cols-12 sm:p-6">
-        <div className="space-y-2 sm:col-span-7">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e8ecff] px-3 py-1 text-[10.5px] font-extrabold uppercase tracking-wider text-[#007aff] dark:bg-[#0a84ff]/20 dark:text-[#64b5ff]">
-            iOS Liquid Glass · Live 3D
-          </span>
-          <h2 className="font-serif-display text-[30px] leading-tight">
-            Your day in 3D motion
-          </h2>
-          <p className="max-w-md text-xs leading-relaxed pk-text-muted sm:text-[13px]">
-            Hover or glide over the crystal prism — it runs on real-time GPU WebGL (Three.js) and shifts color automatically with your Dawn, Day, Dusk &amp; Night sky.
-          </p>
-        </div>
-        <div className="sm:col-span-5">
-          <LiquidGlass3D className="h-[220px] w-full sm:h-[240px]" />
-        </div>
       </section>
 
       <BlockSheet
