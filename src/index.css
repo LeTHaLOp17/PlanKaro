@@ -9,14 +9,14 @@
  * ============================================================================ */
 
 :root {
-  /* Alpine Quartz & Liquid Sapphire — Light Mode */
-  --dl-bg: #e9eef8;
-  --dl-surface: rgba(255, 255, 255, 0.50);
-  --dl-surface-2: rgba(255, 255, 255, 0.38);
-  --dl-line: rgba(255, 255, 255, 0.72);
-  --dl-ink: #0b1220;
-  --dl-ink-2: #364159;
-  --dl-ink-3: #64728f;
+  /* Alpine Quartz & Liquid Sapphire — Light Mode (deeper backdrop + clearer glass) */
+  --dl-bg: #cdd8ec;
+  --dl-surface: rgba(255, 255, 255, 0.30);
+  --dl-surface-2: rgba(255, 255, 255, 0.22);
+  --dl-line: rgba(255, 255, 255, 0.58);
+  --dl-ink: #09101f;
+  --dl-ink-2: #243047;
+  --dl-ink-3: #4b5975;
   --dl-primary: #0066ff;
   --dl-primary-soft: rgba(0, 102, 255, 0.13);
   --dl-gold: #c89128;
@@ -100,10 +100,10 @@
     color: var(--dl-ink);
     background-color: var(--dl-bg);
     background-image:
-      radial-gradient(760px circle at 5% 8%, rgba(56, 189, 248, 0.42), transparent 54%),
-      radial-gradient(700px circle at 94% 10%, rgba(167, 139, 250, 0.38), transparent 54%),
-      radial-gradient(640px circle at 84% 90%, rgba(253, 164, 175, 0.32), transparent 56%),
-      radial-gradient(720px circle at 16% 94%, rgba(52, 211, 153, 0.30), transparent 58%);
+      radial-gradient(880px circle at 6% 10%, rgba(37, 99, 235, 0.44), transparent 56%),
+      radial-gradient(820px circle at 94% 12%, rgba(124, 58, 237, 0.40), transparent 56%),
+      radial-gradient(760px circle at 84% 88%, rgba(244, 63, 94, 0.32), transparent 58%),
+      radial-gradient(840px circle at 14% 92%, rgba(16, 185, 129, 0.34), transparent 58%);
     background-attachment: fixed;
     overscroll-behavior-y: contain;
     -webkit-tap-highlight-color: transparent;
@@ -146,7 +146,7 @@
   background-color: var(--dl-surface);
   -webkit-backdrop-filter: blur(32px) saturate(210%);
   backdrop-filter: blur(32px) saturate(210%);
-  border: 1px solid rgba(255, 255, 255, 0.72);
+  border: 1px solid var(--dl-line);
   border-radius: 26px;
   box-shadow: var(--dl-shadow);
   transition: border-color 180ms ease, box-shadow 220ms ease;
@@ -199,8 +199,8 @@
 .pk-card.bg-gradient-to-br {
   background-image: linear-gradient(
     145deg,
-    rgba(255, 255, 255, 0.62) 0%,
-    rgba(255, 255, 255, 0.42) 100%
+    rgba(255, 255, 255, 0.40) 0%,
+    rgba(255, 255, 255, 0.22) 100%
   ) !important;
 }
 
@@ -222,10 +222,10 @@
 .dl-kpi-coral {
   background-image: linear-gradient(
     160deg,
-    rgba(255, 255, 255, 0.66) 0%,
-    rgba(255, 255, 255, 0.42) 100%
+    rgba(255, 255, 255, 0.44) 0%,
+    rgba(255, 255, 255, 0.22) 100%
   ) !important;
-  border-color: rgba(255, 255, 255, 0.78) !important;
+  border-color: rgba(255, 255, 255, 0.60) !important;
 }
 
 .dark .dl-kpi-sky,
