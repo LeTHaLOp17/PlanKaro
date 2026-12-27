@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { Calendar, Inbox, Plus, RotateCcw, Settings } from 'lucide-react';
+import { Calendar, Inbox, Plus, Settings } from 'lucide-react';
+import { UndoToast } from './components/UndoToast';
 import { BottomNav } from './components/BottomNav';
 import { BrandLogo } from './components/BrandLogo';
 import { DayNotesRail } from './components/DayNotesRail';
@@ -80,7 +81,7 @@ export default function App() {
   const [quickAddTitle, setQuickAddTitle] = useState('');
   const [quickAddNotes, setQuickAddNotes] = useState('');
   const [quickAddDueAt, setQuickAddDueAt] = useState<string | undefined>(undefined);
-  const [undoState, setUndoState] = useState<{ label: string; prev: PlanKaroData } | null>(null);
+  const [undoState, setUndoState] = useState<{ id: number; label: string; prev: PlanKaroData } | null>(null);
   const undoTimerRef = useRef<number | null>(null);
 
   const navigate = (next: TabKey) => {
@@ -146,7 +147,7 @@ export default function App() {
 
   const showUndo = (label: string, prev: PlanKaroData) => {
     if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
-    setUndoState({ label, prev });
+    setUndoState({ id: Date.now(), label, prev });
     undoTimerRef.current = window.setTimeout(() => setUndoState(null), 5000);
   };
 
@@ -1128,19 +1129,15 @@ export default function App() {
         onDeleteNote={handleDiscardCapture}
       />
 
-      {undoState && (
-        <div className="fixed bottom-24 left-1/2 z-40 flex w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 items-center justify-between rounded-[14px] bg-[#1C1C1E] px-4 py-3 text-xs font-medium text-white shadow-xl dark:bg-white dark:text-black lg:bottom-6">
-          <span className="truncate pr-3">{undoState.label}</span>
-          <button
-            type="button"
-            onClick={handleUndo}
-            className="inline-flex shrink-0 items-center gap-1 font-semibold text-[#0A84FF] dark:text-[#007AFF]"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            Undo
-          </button>
-        </div>
-      )}
+      <UndoToast
+        toastKey={undoState?.id}
+        label={undoState?.label ?? null}
+        onUndo={handleUndo}
+        onDismiss={() => {
+          setUndoState(null);
+          if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
+        }}
+      />
 
       <PwaInstallBanner />
 

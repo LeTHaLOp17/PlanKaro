@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Bar, BarChart, Cell, ReferenceLine, ResponsiveContainer, Tooltip } from 'recharts';
 import { BellRing, BookOpen, Cake, CalendarClock, Cloud, CloudRain, CloudSnow, Droplets, Flag, Footprints, Moon, Plane, Plus, Smile, Sun, Sunrise, Sunset, Wallet } from 'lucide-react';
 import { daysUntilMmDd } from './FamilyPage';
+import { AnimatedNumber } from '../components/AnimatedNumber';
 import { BlockSheet } from '../components/planner/BlockSheet';
 import DayDial from '../components/planner/DayDial';
 import DayScene, {
@@ -92,6 +93,8 @@ export function TodayPage({
   const [focusRunning, setFocusRunning] = useState(false);
   const [focusSeconds, setFocusSeconds] = useState(24 * 60);
   const [activeBlockId, setActiveBlockId] = useState<string | null>(null);
+  const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [dragOverHr, setDragOverHr] = useState<number | null>(null);
   const [hoveredBusyHour, setHoveredBusyHour] = useState<number | null>(null);
   const [selectedWeekDayIdx, setSelectedWeekDayIdx] = useState<number | null>(null);
   const [hoveredWeekDayIdx, setHoveredWeekDayIdx] = useState<number | null>(null);
@@ -397,7 +400,7 @@ export function TodayPage({
             </button>
           </div>
           <p className="mt-3 font-serif-display text-[30px] leading-none tabular-nums">
-            {Math.round(data.water.todayLiters * 1000)}
+            <AnimatedNumber value={Math.round(data.water.todayLiters * 1000)} />
             <span className="ml-1 font-sans text-xs pk-text-muted">/ 4000ml</span>
           </p>
           <p className="mt-1 text-[11px] pk-text-muted">4L bottle today</p>
@@ -417,7 +420,7 @@ export function TodayPage({
             <Footprints className="h-5 w-5" />
           </span>
           <p className="mt-3 font-serif-display text-[30px] leading-none tabular-nums">
-            {data.fitness.todaySteps.toLocaleString('en-IN')}
+            <AnimatedNumber value={data.fitness.todaySteps} />
           </p>
           <p className="mt-1 text-[11px] pk-text-muted">
             of {(data.fitness.stepGoal / 1000).toFixed(0)}k steps
@@ -438,7 +441,7 @@ export function TodayPage({
             <BookOpen className="h-5 w-5" />
           </span>
           <p className="mt-3 font-serif-display text-[30px] leading-none tabular-nums">
-            {assignmentsCount}
+            <AnimatedNumber value={assignmentsCount} />
             <span className="ml-1 font-sans text-xs pk-text-muted">due</span>
           </p>
           <p className="mt-1 text-[11px] pk-text-muted">Assignments</p>
@@ -458,7 +461,7 @@ export function TodayPage({
             <Wallet className="h-5 w-5" />
           </span>
           <p className="mt-3 font-serif-display text-[30px] leading-none tabular-nums">
-            ₹{monthSpent.toLocaleString('en-IN')}
+            <AnimatedNumber value={monthSpent} prefix="₹" />
           </p>
           <p className="mt-1 text-[11px] pk-text-muted">
             spent this month · ₹{todaySpent} today
@@ -479,7 +482,11 @@ export function TodayPage({
             {tripDays !== null ? <Plane className="h-5 w-5" /> : <Flag className="h-5 w-5" />}
           </span>
           <p className="mt-3 font-serif-display text-[30px] leading-none tabular-nums">
-            {tripDays !== null ? `${tripDays}d` : `${milestonePct}%`}
+            {tripDays !== null ? (
+              <AnimatedNumber value={tripDays} suffix="d" />
+            ) : (
+              <AnimatedNumber value={milestonePct} suffix="%" />
+            )}
           </p>
           <p className="mt-1 truncate text-[11px] pk-text-muted">
             {nextTrip ? `to ${nextTrip.destination}` : 'milestones'}
@@ -838,31 +845,73 @@ export function TodayPage({
                 const h = new Date(it.dueAt).getHours();
                 return h >= hr && h < hr + 2;
               });
+              const isDropTarget = dragOverHr === hr && draggingId !== null;
               return (
-                <div
+                <motion.div
+                  layout
                   key={hr}
-                  onDragOver={(e) => e.preventDefault()}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    if (dragOverHr !== hr) setDragOverHr(hr);
+                  }}
+                  onDragLeave={() => {
+                    if (dragOverHr === hr) setDragOverHr(null);
+                  }}
                   onDrop={(e) => {
-                    const id = e.dataTransfer.getData('text/plain');
+                    e.preventDefault();
+                    const id = e.dataTransfer.getData('text/plain') || draggingId;
+                    setDragOverHr(null);
+                    setDraggingId(null);
                     if (id) onMoveItemHour(id, hr);
                   }}
-                  className="min-h-[96px] rounded-2xl border border-dashed border-[#e4e7f1] bg-[#f7f8fc]/70 p-1.5 dark:border-white/10 dark:bg-white/[0.03]"
+                  animate={{
+                    scale: isDropTarget ? 1.03 : 1,
+                  }}
+                  transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                  className={`min-h-[96px] rounded-2xl border border-dashed p-1.5 transition-colors ${
+                    isDropTarget
+                      ? 'border-[#0066ff] bg-[#0066ff]/12 shadow-[0_0_24px_rgba(0,102,255,0.22)] dark:border-[#38bdf8] dark:bg-[#38bdf8]/15'
+                      : 'border-[#e4e7f1] bg-[#f7f8fc]/70 dark:border-white/10 dark:bg-white/[0.03]'
+                  }`}
                 >
-                  <p className="mb-1.5 px-1 text-[10px] font-semibold tabular-nums pk-text-muted">
+                  <p className={`mb-1.5 px-1 text-[10px] font-semibold tabular-nums ${isDropTarget ? 'text-[#0066ff] dark:text-[#38bdf8]' : 'pk-text-muted'}`}>
                     {String(hr).padStart(2, '0')}:00
                   </p>
                   <div className="space-y-1.5">
+                    <AnimatePresence mode="popLayout">
                     {slotItems.map((item, i) => {
                       const isOpen = activeBlockId === item.id;
+                      const isDragging = draggingId === item.id;
                       return (
-                        <div key={item.id}>
+                        <motion.div
+                          key={item.id}
+                          layout
+                          initial={{ opacity: 0, scale: 0.9, y: 6 }}
+                          animate={{
+                            opacity: isDragging ? 0.55 : 1,
+                            scale: isDragging ? 1.05 : 1,
+                            rotate: isDragging ? 1.5 : 0,
+                            y: 0,
+                          }}
+                          exit={{ opacity: 0, scale: 0.85 }}
+                          transition={{ type: 'spring', stiffness: 440, damping: 30 }}
+                        >
                           <button
                             type="button"
                             draggable
-                            onDragStart={(e) => e.dataTransfer.setData('text/plain', item.id)}
+                            onDragStart={(e) => {
+                              e.dataTransfer.setData('text/plain', item.id);
+                              setDraggingId(item.id);
+                            }}
+                            onDragEnd={() => {
+                              setDraggingId(null);
+                              setDragOverHr(null);
+                            }}
                             onClick={() => setActiveBlockId(isOpen ? null : item.id)}
                             style={{ background: BLOCK_GRADIENTS[(hr + i) % BLOCK_GRADIENTS.length] }}
-                            className="w-full cursor-grab rounded-[14px] p-2 text-left text-white shadow-sm active:cursor-grabbing"
+                            className={`w-full cursor-grab rounded-[14px] p-2 text-left text-white shadow-sm transition-shadow active:cursor-grabbing ${
+                              isDragging ? 'shadow-xl ring-2 ring-white/70' : 'hover:shadow-md'
+                            }`}
                           >
                             <p className="truncate text-[11px] font-semibold">{item.title}</p>
                             <p className="text-[9.5px] opacity-85">
@@ -874,7 +923,11 @@ export function TodayPage({
                             </p>
                           </button>
                           {isOpen && (
-                            <div className="mt-1 flex gap-1">
+                            <motion.div
+                              initial={{ opacity: 0, y: -4 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              className="mt-1 flex gap-1"
+                            >
                               <button
                                 type="button"
                                 onClick={() => {
@@ -895,13 +948,14 @@ export function TodayPage({
                               >
                                 Del
                               </button>
-                            </div>
+                            </motion.div>
                           )}
-                        </div>
+                        </motion.div>
                       );
                     })}
+                    </AnimatePresence>
                   </div>
-                </div>
+                </motion.div>
               );
             })}
           </div>
