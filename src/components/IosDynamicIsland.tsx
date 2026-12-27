@@ -32,7 +32,7 @@ export function IosDynamicIsland({ waterMl, steps, monthSpent }: IosDynamicIslan
   });
 
   return (
-    <div className="pointer-events-none sticky top-2.5 z-30 flex justify-center">
+    <div className="pointer-events-none sticky top-[66px] z-10 flex justify-center lg:top-2.5 lg:z-30">
       <motion.button
         layout
         type="button"

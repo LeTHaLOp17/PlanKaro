@@ -9,11 +9,17 @@
  * ============================================================================ */
 
 :root {
-  /* Alpine Quartz & Liquid Sapphire — Light Mode (deeper backdrop + clearer glass) */
-  --dl-bg: #cdd8ec;
-  --dl-surface: rgba(255, 255, 255, 0.30);
-  --dl-surface-2: rgba(255, 255, 255, 0.22);
-  --dl-line: rgba(255, 255, 255, 0.58);
+  /* Coordinated Global Illumination (top-left key light + cool bottom-right bounce) */
+  --gi-angle: 132deg;
+  --gi-key: rgba(255, 255, 255, 0.92);
+  --gi-bounce: rgba(99, 102, 241, 0.16);
+  --gi-ambient: rgba(14, 165, 233, 0.14);
+
+  /* Alpine Quartz & Liquid Sapphire — Light Mode (layered transparent glass) */
+  --dl-bg: #c6d3ea;
+  --dl-surface: rgba(255, 255, 255, 0.28);
+  --dl-surface-2: rgba(255, 255, 255, 0.20);
+  --dl-line: rgba(255, 255, 255, 0.56);
   --dl-ink: #09101f;
   --dl-ink-2: #243047;
   --dl-ink-3: #4b5975;
@@ -21,16 +27,19 @@
   --dl-primary-soft: rgba(0, 102, 255, 0.13);
   --dl-gold: #c89128;
   --dl-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.98),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.28),
-    0 2px 6px rgba(11, 18, 32, 0.04),
-    0 14px 32px -12px rgba(11, 18, 32, 0.14),
-    0 28px 60px -22px rgba(0, 102, 255, 0.16);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+    inset 1px 0 0 rgba(255, 255, 255, 0.52),
+    inset 0 -1.5px 0 rgba(11, 18, 32, 0.08),
+    0 4px 10px -2px rgba(11, 18, 32, 0.06),
+    0 18px 38px -14px rgba(11, 18, 32, 0.18),
+    0 32px 68px -22px var(--gi-ambient);
   --dl-shadow-hover:
-    inset 0 1px 0 rgba(255, 255, 255, 1),
-    0 4px 10px rgba(11, 18, 32, 0.05),
-    0 20px 44px -12px rgba(0, 102, 255, 0.22),
-    0 34px 66px -22px rgba(109, 74, 255, 0.16);
+    inset 0 1.5px 0 rgba(255, 255, 255, 1),
+    inset 1px 0 0 rgba(255, 255, 255, 0.65),
+    inset 0 -1.5px 0 rgba(11, 18, 32, 0.09),
+    0 8px 18px -4px rgba(11, 18, 32, 0.08),
+    0 24px 50px -14px rgba(0, 102, 255, 0.24),
+    0 38px 72px -24px var(--gi-bounce);
 
   --dl-soft-sky: rgba(0, 102, 255, 0.12);
   --dl-tone-sky: #0066ff;
@@ -57,10 +66,16 @@
 }
 
 .dark {
+  /* Coordinated Global Illumination — Dark Mode */
+  --gi-angle: 132deg;
+  --gi-key: rgba(255, 255, 255, 0.38);
+  --gi-bounce: rgba(147, 51, 234, 0.26);
+  --gi-ambient: rgba(56, 189, 248, 0.24);
+
   /* Cosmic Titanium & Aurora Glass — Dark Mode */
   --dl-bg: #05070e;
-  --dl-surface: rgba(17, 23, 38, 0.48);
-  --dl-surface-2: rgba(26, 34, 54, 0.46);
+  --dl-surface: rgba(17, 23, 38, 0.44);
+  --dl-surface-2: rgba(26, 34, 54, 0.40);
   --dl-line: rgba(255, 255, 255, 0.14);
   --dl-ink: #f8fafc;
   --dl-ink-2: #cbd5e1;
@@ -69,15 +84,18 @@
   --dl-primary-soft: rgba(56, 189, 248, 0.18);
   --dl-gold: #fbbf24;
   --dl-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
-    0 4px 12px rgba(0, 0, 0, 0.65),
-    0 20px 48px -14px rgba(0, 0, 0, 0.9),
-    0 30px 64px -22px rgba(56, 189, 248, 0.22);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.28),
+    inset 1px 0 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1.5px 0 rgba(0, 0, 0, 0.45),
+    0 6px 14px rgba(0, 0, 0, 0.65),
+    0 22px 52px -14px rgba(0, 0, 0, 0.92),
+    0 34px 70px -22px var(--gi-ambient);
   --dl-shadow-hover:
-    inset 0 1px 0 rgba(255, 255, 255, 0.34),
-    0 24px 54px -16px rgba(56, 189, 248, 0.32),
-    0 34px 70px -26px rgba(147, 51, 234, 0.24);
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.38),
+    inset 1px 0 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1.5px 0 rgba(0, 0, 0, 0.5),
+    0 26px 58px -16px rgba(56, 189, 248, 0.34),
+    0 38px 76px -24px var(--gi-bounce);
 
   --dl-soft-sky: rgba(56, 189, 248, 0.18);
   --dl-soft-green: rgba(52, 211, 153, 0.16);
@@ -135,62 +153,98 @@
   }
 }
 
+/* Layered Optical Glass System: Layer 1 (cards) */
 .pk-card,
-.dl-card,
-.pk-glass-bar {
+.dl-card {
   --rx: 0deg;
   --ry: 0deg;
   --mx: 50%;
   --my: 50%;
   position: relative;
   background-color: var(--dl-surface);
-  -webkit-backdrop-filter: blur(32px) saturate(210%);
-  backdrop-filter: blur(32px) saturate(210%);
-  border: 1px solid var(--dl-line);
+  background-image: linear-gradient(
+    var(--gi-angle),
+    rgba(255, 255, 255, 0.32) 0%,
+    rgba(255, 255, 255, 0.08) 46%,
+    rgba(255, 255, 255, 0.18) 100%
+  );
+  -webkit-backdrop-filter: blur(34px) saturate(215%);
+  backdrop-filter: blur(34px) saturate(215%);
+  border: 1px solid transparent;
   border-radius: 26px;
   box-shadow: var(--dl-shadow);
-  transition: border-color 180ms ease, box-shadow 220ms ease;
+  transition: box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Layer 2 (elevated floating glass bars — NEVER override fixed/sticky positioning!) */
 .pk-glass-bar {
   border-radius: 0;
   border-left: none;
   border-right: none;
+  -webkit-backdrop-filter: blur(42px) saturate(230%);
+  backdrop-filter: blur(42px) saturate(230%);
+  background-color: rgba(255, 255, 255, 0.56);
+  border-color: rgba(255, 255, 255, 0.62);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 10px 30px -14px rgba(11, 18, 32, 0.16);
 }
 
-/* Subtle PBR diagonal planar reflection sweep across frosted glass cards */
+/* Bevelled 3D chamfered edge catching global illumination light */
 .dl-card::before,
 .pk-card::before {
   content: '';
   position: absolute;
   inset: 0;
   border-radius: inherit;
+  padding: 1.5px;
   pointer-events: none;
   background: linear-gradient(
-    128deg,
-    rgba(255, 255, 255, 0.26) 0%,
-    rgba(255, 255, 255, 0.06) 28%,
-    transparent 54%
+    var(--gi-angle),
+    var(--gi-key) 0%,
+    rgba(255, 255, 255, 0.28) 28%,
+    rgba(255, 255, 255, 0.04) 52%,
+    rgba(11, 18, 32, 0.12) 78%,
+    rgba(255, 255, 255, 0.46) 100%
   );
-  z-index: 0;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  z-index: 1;
 }
 
 .dark .dl-card::before,
 .dark .pk-card::before {
   background: linear-gradient(
-    128deg,
-    rgba(255, 255, 255, 0.11) 0%,
-    rgba(255, 255, 255, 0.025) 28%,
-    transparent 54%
+    var(--gi-angle),
+    rgba(255, 255, 255, 0.44) 0%,
+    rgba(56, 189, 248, 0.18) 26%,
+    rgba(255, 255, 255, 0.04) 52%,
+    rgba(0, 0, 0, 0.35) 78%,
+    rgba(167, 139, 250, 0.32) 100%
   );
 }
 
 .dark .pk-card,
-.dark .dl-card,
-.dark .pk-glass-bar {
+.dark .dl-card {
   background-color: var(--dl-surface);
-  border-color: rgba(255, 255, 255, 0.15);
+  background-image: linear-gradient(
+    var(--gi-angle),
+    rgba(255, 255, 255, 0.10) 0%,
+    rgba(255, 255, 255, 0.02) 48%,
+    rgba(56, 189, 248, 0.06) 100%
+  );
+  border-color: transparent;
   box-shadow: var(--dl-shadow);
+}
+
+.dark .pk-glass-bar {
+  background-color: rgba(14, 19, 32, 0.54);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 12px 34px -14px rgba(0, 0, 0, 0.72);
 }
 
 /* Frosted glass translucent harmony for gradient cards */
@@ -243,18 +297,18 @@
 
 .pk-card:hover,
 .dl-card:hover {
-  border-color: var(--dl-line);
+  border-color: transparent;
 }
 
 button.dl-card:hover,
 a.dl-card:hover {
-  border-color: var(--dl-line);
+  border-color: transparent;
   box-shadow: var(--dl-shadow-hover);
 }
 
 .dark button.dl-card:hover,
 .dark a.dl-card:hover {
-  border-color: var(--dl-line);
+  border-color: transparent;
 }
 
 /* Opt-in 3D tilt & specular sheen ONLY for showcase cards marked [data-tilt] */
@@ -673,23 +727,13 @@ body,
 }
 
 [data-tilt]:hover::before {
-  background: linear-gradient(
-    115deg,
-    transparent 20%,
-    rgba(255, 255, 255, 0.44) 50%,
-    transparent 80%
-  );
-  animation: pkPrismSweep 950ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  opacity: 1;
+  filter: brightness(1.18);
 }
 
 .dark [data-tilt]:hover::before {
-  background: linear-gradient(
-    115deg,
-    transparent 20%,
-    rgba(56, 189, 248, 0.30) 50%,
-    transparent 80%
-  );
-  animation: pkPrismSweep 950ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  opacity: 1;
+  filter: brightness(1.22);
 }
 
 /* Apple-style crisp page entrance with subtle scale + blur settle */
@@ -819,6 +863,13 @@ textarea:focus {
   .pk-card,
   .dl-card {
     border-radius: 22px;
+    -webkit-backdrop-filter: blur(22px) saturate(195%);
+    backdrop-filter: blur(22px) saturate(195%);
+  }
+
+  .pk-glass-bar {
+    -webkit-backdrop-filter: blur(28px) saturate(210%);
+    backdrop-filter: blur(28px) saturate(210%);
   }
 
   /* Prevent iOS Safari auto-zoom on form field focus */

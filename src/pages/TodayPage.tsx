@@ -702,7 +702,7 @@ export function TodayPage({
               <div className="relative mt-5">
                 <div className="h-[168px] w-full">
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={weekStats} margin={{ top: 8, right: 4, left: 4, bottom: 2 }} barCategoryGap="16%">
+                    <BarChart data={weekStats} margin={{ top: 8, right: 2, left: 2, bottom: 2 }} barCategoryGap="18%">
                       <defs>
                         <linearGradient id="wkSkyBar" x1="0" y1="0" x2="0" y2="1">
                           <stop offset="0%" stopColor="#8bd0ff" />
@@ -733,6 +733,7 @@ export function TodayPage({
                       />
                       <Bar
                         dataKey="focusHrs"
+                        maxBarSize={38}
                         radius={[12, 12, 12, 12]}
                         background={{ fill: 'rgba(244, 246, 252, 0.95)', radius: 12 }}
                         onClick={(_, idx) => setSelectedWeekDayIdx(selectedWeekDayIdx === idx ? null : idx)}
@@ -1106,7 +1107,7 @@ export function TodayPage({
                     <p className="mt-1 text-xs pk-text-muted">Telegram alerts for meds, events &amp; birthdays</p>
                   </div>
                 </div>
-                <span className="rounded-full bg-[#e0f2fe] px-3 py-1 text-[11px] font-bold text-[#0284c7]">
+                <span className="shrink-0 whitespace-nowrap rounded-full bg-[#e0f2fe] px-3 py-1 text-[11px] font-bold text-[#0284c7]">
                   Open ↗
                 </span>
               </div>

@@ -879,7 +879,7 @@ export default function App() {
           </div>
         </header>
 
-        <main className="mx-auto w-full min-w-0 max-w-[1280px] flex-1 px-3 pb-28 pt-2 sm:px-6 lg:px-8 lg:pb-12 lg:pt-3">
+        <main className="mx-auto w-full min-w-0 max-w-[1280px] flex-1 px-3 pb-36 pt-2 sm:px-6 lg:px-8 lg:pb-12 lg:pt-3">
           <IosDynamicIsland
             waterMl={Math.round(data.water.todayLiters * 1000)}
             steps={data.fitness.todaySteps}
