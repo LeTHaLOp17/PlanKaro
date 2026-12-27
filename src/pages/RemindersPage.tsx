@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { PageHeroBanner } from '../components/PageHeroBanner';
 import { ShareCardModal, type ShareCardPayload } from '../components/ShareCardModal';
+import { sendTelegramMessage } from '../lib/telegram';
 import type { BirthdayEntry, PlannerItem, TabKey } from '../types';
 
 type RemKind = 'medicine' | 'event' | 'birthday' | 'custom';
@@ -420,6 +421,24 @@ export function RemindersPage({
                   >
                     {r.active ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
                     {r.active ? 'Active' : 'Paused'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const res = await sendTelegramMessage(
+                        `${meta.emoji} PlanKaro Reminder (${r.time}): ${r.title}`,
+                      );
+                      showToast(
+                        res.ok
+                          ? `Sent "${r.title}" to Telegram! 📨`
+                          : res.error || 'Could not send to Telegram.',
+                      );
+                    }}
+                    aria-label="Send reminder to Telegram now"
+                    className="inline-flex h-9 items-center justify-center gap-1 rounded-full bg-[#e0f2fe] px-3 text-xs font-bold text-[#0284c7] transition hover:bg-[#bae6fd] dark:bg-[#0284c7]/20 dark:text-[#38bdf8]"
+                  >
+                    <Send className="h-3.5 w-3.5" />
+                    Send
                   </button>
                   <button
                     type="button"

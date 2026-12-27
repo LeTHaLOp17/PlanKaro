@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { PageHeroBanner } from '../components/PageHeroBanner';
 import { exportDataAsJson } from '../lib/storage';
+import { getTelegramConfig, saveTelegramConfig, sendTelegramMessage } from '../lib/telegram';
 import {
   deleteCloudState,
   isSupabaseConfigured,
@@ -51,6 +52,27 @@ export function SettingsPage({
   const [profileName, setProfileName] = useState(data.auth.name || '');
   const [profileDisplay, setProfileDisplay] = useState(data.auth.displayName || data.auth.name || '');
   const [profileStatus, setProfileStatus] = useState('');
+  const [tgToken, setTgToken] = useState(() => getTelegramConfig().botToken);
+  const [tgChatId, setTgChatId] = useState(() => getTelegramConfig().chatId);
+  const [tgStatus, setTgStatus] = useState('');
+  const [tgBusy, setTgBusy] = useState(false);
+
+  const handleSaveAndTestTelegram = async () => {
+    saveTelegramConfig({ botToken: tgToken, chatId: tgChatId });
+    onUpdateSettings({ telegramConnected: Boolean(tgToken.trim() && tgChatId.trim()) });
+    if (!tgToken.trim() || !tgChatId.trim()) {
+      setTgStatus('Enter both your Bot Token and numeric Chat ID.');
+      return;
+    }
+    setTgBusy(true);
+    setTgStatus('Sending test ping…');
+    const res = await sendTelegramMessage(
+      `✅ PlanKaro Telegram connected!\nHi ${data.auth.displayName || data.auth.name || 'Friend'} — your reminders are ready.`,
+      { botToken: tgToken, chatId: tgChatId },
+    );
+    setTgBusy(false);
+    setTgStatus(res.ok ? 'Test ping delivered! Check Telegram ✓' : res.error || 'Failed to send.');
+  };
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -240,19 +262,61 @@ export function SettingsPage({
             </span>
           </div>
 
-          <input
-            type="text"
-            placeholder="@YourPlanKaroBot"
-            value={settings.telegramHandle}
-            onChange={(e) => onUpdateSettings({ telegramHandle: e.target.value })}
-            className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-900"
-          />
+          <div className="space-y-2.5">
+            <input
+              type="text"
+              placeholder="@YourPlanKaroBot (optional handle)"
+              value={settings.telegramHandle}
+              onChange={(e) => onUpdateSettings({ telegramHandle: e.target.value })}
+              className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-900"
+            />
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              <input
+                type="password"
+                autoComplete="off"
+                placeholder="Bot Token (from @BotFather)"
+                value={tgToken}
+                onChange={(e) => {
+                  setTgToken(e.target.value);
+                  saveTelegramConfig({ botToken: e.target.value, chatId: tgChatId });
+                }}
+                className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-900"
+              />
+              <input
+                type="text"
+                inputMode="numeric"
+                placeholder="Numeric Chat ID (e.g. 123456789)"
+                value={tgChatId}
+                onChange={(e) => {
+                  setTgChatId(e.target.value);
+                  saveTelegramConfig({ botToken: tgToken, chatId: e.target.value });
+                }}
+                className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-900"
+              />
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                disabled={tgBusy}
+                onClick={handleSaveAndTestTelegram}
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#0066ff] to-[#6d4aff] px-4 text-xs font-bold text-white shadow-sm transition hover:brightness-105 disabled:opacity-60"
+              >
+                <Send className="h-3.5 w-3.5" />
+                {tgBusy ? 'Sending…' : 'Save & Send Test Ping'}
+              </button>
+              {tgStatus && (
+                <span className="text-xs font-semibold text-[#0284c7] dark:text-[#38bdf8]">
+                  {tgStatus}
+                </span>
+              )}
+            </div>
+          </div>
 
           <ol className="space-y-1.5 rounded-xl bg-slate-50 p-3 text-[11.5px] pk-text-secondary dark:bg-white/[0.04]">
-            <li><strong>1.</strong> Open Telegram → search <strong>@BotFather</strong> → send <code className="font-mono">/newbot</code>.</li>
-            <li><strong>2.</strong> Copy your Bot username (ends in <code className="font-mono">bot</code>) and save it above.</li>
-            <li><strong>3.</strong> Open your new bot, tap <strong>Start</strong>, and send <code className="font-mono">Hi</code> once.</li>
-            <li><strong>4.</strong> Search <strong>@userinfobot</strong> → tap <strong>Start</strong> to copy your numeric Chat ID.</li>
+            <li><strong>1.</strong> Open Telegram → search <strong>@BotFather</strong> → send <code className="font-mono">/newbot</code> and copy your Bot Token.</li>
+            <li><strong>2.</strong> Open your new bot, tap <strong>Start</strong>, and send <code className="font-mono">Hi</code> once.</li>
+            <li><strong>3.</strong> Search <strong>@userinfobot</strong> → tap <strong>Start</strong> to copy your numeric Chat ID.</li>
+            <li><strong>4.</strong> Token stays only in this device&apos;s browser storage; tap <strong>Save &amp; Send Test Ping</strong> to verify instantly.</li>
           </ol>
         </section>
 

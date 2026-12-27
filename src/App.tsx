@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Calendar, Inbox, Plus, Settings } from 'lucide-react';
 import { UndoToast } from './components/UndoToast';
 import { SplashScreen } from './components/SplashScreen';
+import { getTelegramConfig } from './lib/telegram';
 import { BottomNav } from './components/BottomNav';
 import { BrandLogo } from './components/BrandLogo';
 import { DayNotesRail } from './components/DayNotesRail';
@@ -1080,6 +1081,7 @@ export default function App() {
             <RemindersPage
               items={data.items}
               birthdays={data.birthdays}
+              telegramChatId={getTelegramConfig().chatId || undefined}
               onNavigate={navigate}
             />
           )}

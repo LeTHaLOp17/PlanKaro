@@ -11,7 +11,7 @@ import {
   Plus,
   Sparkles,
 } from 'lucide-react';
-import { INDIAN_FESTIVALS_2026_2027 } from './FamilyPage';
+import { INDIAN_FESTIVALS_2026_2027 } from '../lib/festivals';
 import { getLocalDateKey } from '../lib/schedule';
 import type {
   ApplicationEntry,
