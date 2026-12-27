@@ -498,9 +498,9 @@ function TripFlipCard({
                   whileTap={{ scale: 0.98 }}
                   type="button"
                   onClick={() => onTogglePacking(trip.id, item.id)}
-                  className="flex w-full items-center justify-between rounded-xl bg-[var(--dl-surface-2)]/85 px-3 py-2 text-left text-xs transition-colors hover:bg-[#e3f1ff]/65 dark:hover:bg-[#1e3254]"
+                  className="flex w-full min-w-0 items-center justify-between gap-2 rounded-xl bg-[var(--dl-surface-2)]/85 px-3 py-2 text-left text-xs transition-colors hover:bg-[#e3f1ff]/65 dark:hover:bg-[#1e3254]"
                 >
-                  <span className="flex items-center gap-2.5">
+                  <span className="flex min-w-0 items-center gap-2.5">
                     <span
                       className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-all ${
                         item.packed
@@ -510,11 +510,11 @@ function TripFlipCard({
                     >
                       {item.packed && <Check className="h-3.5 w-3.5 stroke-[3]" />}
                     </span>
-                    <span className={item.packed ? 'line-through opacity-50' : 'font-semibold'}>
+                    <span className={`truncate ${item.packed ? 'line-through opacity-50' : 'font-semibold'}`}>
                       {item.label}
                     </span>
                   </span>
-                  <span className="rounded-full bg-[var(--dl-surface)] px-2 py-0.5 text-[9.5px] font-bold uppercase pk-text-muted">
+                  <span className="shrink-0 rounded-full bg-[var(--dl-surface)] px-2 py-0.5 text-[9.5px] font-bold uppercase pk-text-muted">
                     {item.category}
                   </span>
                 </motion.button>
@@ -538,7 +538,7 @@ function TripFlipCard({
               placeholder="Add packing item..."
               value={packText}
               onChange={(e) => onPackTextChange(e.target.value)}
-              className="h-9 flex-1 rounded-full border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3.5 text-xs outline-none focus:border-[#1d8fe1]"
+              className="h-9 min-w-0 flex-1 rounded-full border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3.5 text-xs outline-none focus:border-[#1d8fe1]"
             />
             <button
               type="submit"
@@ -792,20 +792,20 @@ export function TripsPage({
               key={card.label}
               whileHover={{ y: -3, scale: 1.015 }}
               transition={{ type: 'spring', stiffness: 320, damping: 22 }}
-              className={`group rounded-[22px] border border-[var(--dl-line)] bg-gradient-to-br ${card.bg} p-4 shadow-sm`}
+              className={`group min-w-0 rounded-[22px] border border-[var(--dl-line)] bg-gradient-to-br ${card.bg} p-3.5 shadow-sm sm:p-4`}
             >
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold tracking-wide uppercase pk-text-muted">
+              <div className="flex items-center justify-between gap-2">
+                <span className="truncate text-[10.5px] font-bold tracking-wide uppercase pk-text-muted sm:text-[11px]">
                   {card.label}
                 </span>
                 <span
-                  className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/80 shadow-sm transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 dark:bg-white/10"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/80 shadow-sm transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 dark:bg-white/10"
                   style={{ color: card.accent }}
                 >
                   <Icon className="h-4 w-4" />
                 </span>
               </div>
-              <p className="mt-2 font-serif-display text-[30px] leading-none tabular-nums" style={{ color: card.accent }}>
+              <p className="mt-2 truncate font-serif-display text-[24px] leading-none tabular-nums sm:text-[30px]" style={{ color: card.accent }}>
                 {card.value}
               </p>
               <p className="mt-1 truncate text-[11px] font-medium pk-text-muted">{card.sub}</p>
@@ -835,14 +835,14 @@ export function TripsPage({
               </div>
             </div>
           </div>
-          <div className="grid gap-2.5 sm:grid-cols-4">
+          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
             <input
               type="text"
               required
               placeholder="Trip name (e.g. Goa Trip)"
               value={tripName}
               onChange={(e) => setTripName(e.target.value)}
-              className="h-10 rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-xs font-medium outline-none focus:border-[#0ea5e9] focus:ring-2 focus:ring-[#0ea5e9]/20"
+              className="h-10 min-w-0 w-full rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-xs font-medium outline-none focus:border-[#0ea5e9] focus:ring-2 focus:ring-[#0ea5e9]/20"
             />
             <input
               type="text"
@@ -850,22 +850,22 @@ export function TripsPage({
               placeholder="Destination"
               value={dest}
               onChange={(e) => setDest(e.target.value)}
-              className="h-10 rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-xs font-medium outline-none focus:border-[#0ea5e9] focus:ring-2 focus:ring-[#0ea5e9]/20"
+              className="h-10 min-w-0 w-full rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-xs font-medium outline-none focus:border-[#0ea5e9] focus:ring-2 focus:ring-[#0ea5e9]/20"
             />
             <input
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="h-10 rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-xs font-medium outline-none focus:border-[#0ea5e9] focus:ring-2 focus:ring-[#0ea5e9]/20"
+              className="h-10 min-w-0 w-full rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-xs font-medium outline-none focus:border-[#0ea5e9] focus:ring-2 focus:ring-[#0ea5e9]/20"
             />
-            <div className="flex gap-2">
+            <div className="flex min-w-0 gap-2">
               <input
                 type="number"
                 min="0"
                 placeholder="Budget ₹"
                 value={budget}
                 onChange={(e) => setBudget(e.target.value)}
-                className="h-10 w-full rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-xs font-semibold tabular-nums outline-none focus:border-[#0ea5e9] focus:ring-2 focus:ring-[#0ea5e9]/20"
+                className="h-10 min-w-0 flex-1 rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-xs font-semibold tabular-nums outline-none focus:border-[#0ea5e9] focus:ring-2 focus:ring-[#0ea5e9]/20"
               />
               <motion.button
                 whileTap={{ scale: 0.94 }}
@@ -940,7 +940,7 @@ export function TripsPage({
             </div>
 
             {/* RubberSegment-style spring filter tabs */}
-            <div className="flex flex-wrap gap-1 rounded-full border border-[var(--dl-line)] bg-[var(--dl-surface-2)]/90 p-1">
+            <div className="no-scrollbar flex max-w-full flex-nowrap gap-1 overflow-x-auto rounded-full border border-[var(--dl-line)] bg-[var(--dl-surface-2)]/90 p-1">
               {filterOptions.map((opt) => {
                 const active = filter === opt.id;
                 return (
@@ -968,14 +968,14 @@ export function TripsPage({
             </div>
           </div>
 
-          <form onSubmit={handleCreatePurchase} className="grid gap-2.5 sm:grid-cols-4">
+          <form onSubmit={handleCreatePurchase} className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
             <input
               type="text"
               required
               placeholder="Add item to buy (e.g. Running shoes)..."
               value={buyTitle}
               onChange={(e) => setBuyTitle(e.target.value)}
-              className="h-10 rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3.5 text-xs font-medium outline-none focus:border-[#7c5cff] focus:ring-2 focus:ring-[#7c5cff]/20 sm:col-span-2"
+              className="h-10 min-w-0 w-full rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3.5 text-xs font-medium outline-none focus:border-[#7c5cff] focus:ring-2 focus:ring-[#7c5cff]/20 sm:col-span-2"
             />
             <input
               type="number"
@@ -983,13 +983,13 @@ export function TripsPage({
               placeholder="Est. price ₹"
               value={buyPrice}
               onChange={(e) => setBuyPrice(e.target.value)}
-              className="h-10 rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-xs font-bold tabular-nums outline-none focus:border-[#7c5cff] focus:ring-2 focus:ring-[#7c5cff]/20"
+              className="h-10 min-w-0 w-full rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-xs font-bold tabular-nums outline-none focus:border-[#7c5cff] focus:ring-2 focus:ring-[#7c5cff]/20"
             />
-            <div className="flex gap-2">
+            <div className="flex min-w-0 gap-2">
               <select
                 value={buyPriority}
                 onChange={(e) => setBuyPriority(e.target.value as 'need' | 'want')}
-                className="h-10 rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface)] px-2.5 text-xs font-bold outline-none"
+                className="h-10 w-24 shrink-0 rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface)] px-2.5 text-xs font-bold outline-none"
               >
                 <option value="need">Need</option>
                 <option value="want">Want</option>
@@ -997,7 +997,7 @@ export function TripsPage({
               <motion.button
                 whileTap={{ scale: 0.94 }}
                 type="submit"
-                className="h-10 flex-1 rounded-full bg-gradient-to-r from-[#7c5cff] to-[#ec4899] text-xs font-bold text-white shadow-md hover:opacity-95"
+                className="h-10 min-w-[84px] flex-1 whitespace-nowrap rounded-full bg-gradient-to-r from-[#7c5cff] to-[#ec4899] px-4 text-xs font-bold text-white shadow-md hover:opacity-95"
               >
                 + Add
               </motion.button>
@@ -1025,12 +1025,12 @@ export function TripsPage({
                         : 'border-[var(--dl-line)] bg-[var(--dl-surface)]'
                     }`}
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-3 sm:flex-nowrap">
                       {/* Animated Emoji Badge */}
                       <motion.div
                         whileHover={{ rotate: [0, -10, 10, 0], scale: 1.12 }}
                         transition={{ duration: 0.45 }}
-                        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-[22px] shadow-inner ${
+                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-[20px] shadow-inner sm:h-12 sm:w-12 sm:text-[22px] ${
                           item.bought
                             ? 'bg-[#dcfce7] dark:bg-[#143d2d]'
                             : isNeed
@@ -1059,7 +1059,7 @@ export function TripsPage({
                           </span>
                         </div>
                         <p
-                          className={`mt-1 truncate text-[14.5px] font-bold ${
+                          className={`mt-1 truncate text-[14px] font-bold sm:text-[14.5px] ${
                             item.bought ? 'line-through opacity-55' : ''
                           }`}
                         >
@@ -1067,19 +1067,19 @@ export function TripsPage({
                         </p>
                       </div>
 
-                      <div className="flex shrink-0 items-center gap-1.5">
+                      <div className="ml-auto flex w-full shrink-0 items-center justify-end gap-1.5 sm:ml-0 sm:w-auto">
                         {!item.bought ? (
                           <motion.button
                             whileTap={{ scale: 0.92 }}
                             type="button"
                             onClick={() => handleOpenBuyPicker(item)}
-                            className="inline-flex h-8.5 items-center gap-1.5 rounded-full bg-gradient-to-r from-[#3451e8] to-[#7c5cff] px-3.5 text-[11px] font-bold text-white shadow-sm hover:opacity-95"
+                            className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-[#3451e8] to-[#7c5cff] px-3.5 text-[11px] font-bold text-white shadow-sm hover:opacity-95"
                           >
                             <Wallet className="h-3.5 w-3.5" />
                             Bought
                           </motion.button>
                         ) : (
-                          <span className="rounded-full bg-[#e0f6ec] px-2.5 py-1 text-[11px] font-extrabold text-[#0e9f6e]">
+                          <span className="shrink-0 whitespace-nowrap rounded-full bg-[#e0f6ec] px-2.5 py-1 text-[11px] font-extrabold text-[#0e9f6e]">
                             Done
                           </span>
                         )}
@@ -1087,9 +1087,9 @@ export function TripsPage({
                           type="button"
                           onClick={() => onDeletePurchase(item.id)}
                           aria-label="Delete purchase"
-                          className="rounded-lg p-1.5 text-[var(--dl-ink-3)] transition hover:bg-[#ffe8ee] hover:text-[#e5486a]"
+                          className="rounded-lg p-2 text-[var(--dl-ink-3)] transition hover:bg-[#ffe8ee] hover:text-[#e5486a]"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
                     </div>
@@ -1157,20 +1157,20 @@ export function TripsPage({
                               value={actualPrice}
                               onChange={(e) => setActualPrice(e.target.value)}
                               placeholder="Actual ₹ paid"
-                              className="h-9 w-32 rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-xs font-bold tabular-nums outline-none focus:border-[#3451e8]"
+                              className="h-9 w-full min-w-0 rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-xs font-bold tabular-nums outline-none focus:border-[#3451e8] sm:w-32"
                             />
                             <motion.button
                               whileTap={{ scale: 0.95 }}
                               type="button"
                               onClick={() => handleConfirmBuy(item, true)}
-                              className="h-9 flex-1 rounded-full bg-gradient-to-r from-[#0e9f6e] to-[#059669] px-3 text-[11px] font-extrabold text-white shadow-sm hover:opacity-95"
+                              className="h-9 min-w-[130px] flex-1 whitespace-nowrap rounded-full bg-gradient-to-r from-[#0e9f6e] to-[#059669] px-3 text-[11px] font-extrabold text-white shadow-sm hover:opacity-95"
                             >
                               Pay &amp; add to Money
                             </motion.button>
                             <button
                               type="button"
                               onClick={() => handleConfirmBuy(item, false)}
-                              className="h-9 rounded-full border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-[11px] font-bold text-[var(--dl-ink-2)] hover:bg-[var(--dl-surface-2)]"
+                              className="h-9 shrink-0 whitespace-nowrap rounded-full border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-[11px] font-bold text-[var(--dl-ink-2)] hover:bg-[var(--dl-surface-2)]"
                             >
                               Skip Money
                             </button>

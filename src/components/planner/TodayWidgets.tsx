@@ -107,15 +107,15 @@ export function TodaysListCard({
             type="button"
             onClick={() => onDelete(item.id)}
             aria-label="Delete"
-            className="opacity-0 transition-opacity group-hover:opacity-100 pk-text-muted hover:text-[#e5486a]"
+            className="shrink-0 opacity-65 transition-opacity hover:opacity-100 pk-text-muted hover:text-[#e5486a] sm:opacity-0 sm:group-hover:opacity-100"
           >
             <Trash2 className="h-3.5 w-3.5" />
           </button>
         </div>
 
-        {/* Expandable Note + Checklist Drawer (exact match to screenshot) */}
+        {/* Expandable Note + Checklist Drawer */}
         {isOpen && (
-          <div className="ml-8 mr-2 mt-1.5 space-y-2.5 rounded-2xl border border-[#e4e7f1] bg-[#f7f8fc] p-3 dark:border-white/10 dark:bg-white/[0.04]">
+          <div className="mt-1.5 space-y-2.5 rounded-2xl border border-[#e4e7f1] bg-[#f7f8fc] p-3 sm:ml-8 sm:mr-2 dark:border-white/10 dark:bg-white/[0.04]">
             <textarea
               rows={2}
               placeholder="Add a note…"
@@ -163,11 +163,11 @@ export function TodaysListCard({
                 placeholder="Add a step…"
                 value={stepDraft[item.id] ?? ''}
                 onChange={(e) => setStepDraft((p) => ({ ...p, [item.id]: e.target.value }))}
-                className="h-9 flex-1 rounded-full border border-[#e4e7f1] bg-white px-3.5 text-xs outline-none focus:border-[#3451e8] dark:border-white/10 dark:bg-[#13192e]"
+                className="h-9 min-w-0 flex-1 rounded-full border border-[#e4e7f1] bg-white px-3.5 text-xs outline-none focus:border-[#3451e8] dark:border-white/10 dark:bg-[#13192e]"
               />
               <button
                 type="submit"
-                className="h-9 rounded-full border border-[#e4e7f1] bg-white px-3.5 text-xs font-semibold hover:border-[#3451e8] hover:text-[#3451e8] dark:border-white/15 dark:bg-[#13192e]"
+                className="h-9 shrink-0 rounded-full border border-[#e4e7f1] bg-white px-3.5 text-xs font-semibold hover:border-[#3451e8] hover:text-[#3451e8] dark:border-white/15 dark:bg-[#13192e]"
               >
                 Add
               </button>
@@ -208,11 +208,11 @@ export function TodaysListCard({
           placeholder="Add a task and press Enter…"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          className="h-10 flex-1 rounded-full border border-[#e4e7f1] bg-[#f7f8fc] px-4 text-xs outline-none focus:border-[#3451e8] dark:border-white/10 dark:bg-white/[0.05]"
+          className="h-10 min-w-0 flex-1 rounded-full border border-[#e4e7f1] bg-[#f7f8fc] px-4 text-xs outline-none focus:border-[#3451e8] dark:border-white/10 dark:bg-white/[0.05]"
         />
         <button
           type="submit"
-          className="h-10 rounded-full bg-[#3451e8] px-5 text-xs font-semibold text-white hover:bg-[#2238c2]"
+          className="h-10 shrink-0 rounded-full bg-[#3451e8] px-5 text-xs font-semibold text-white hover:bg-[#2238c2]"
         >
           Add
         </button>
