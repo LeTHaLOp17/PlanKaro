@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Calendar, Inbox, Plus, Settings } from 'lucide-react';
 import { UndoToast } from './components/UndoToast';
+import { SplashScreen } from './components/SplashScreen';
 import { BottomNav } from './components/BottomNav';
 import { BrandLogo } from './components/BrandLogo';
 import { DayNotesRail } from './components/DayNotesRail';
@@ -806,11 +807,17 @@ export default function App() {
   };
 
   if (!data.auth.signedIn) {
-    return <LoginPage onSignIn={handleSignIn} />;
+    return (
+      <>
+        <SplashScreen />
+        <LoginPage onSignIn={handleSignIn} />
+      </>
+    );
   }
 
   return (
     <div className="relative flex min-h-screen w-full overflow-x-clip">
+      <SplashScreen />
       <div className="relative z-10 flex min-h-screen w-full min-w-0">
       <GlassParticles />
       <Sidebar
