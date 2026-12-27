@@ -9,11 +9,14 @@
  * ============================================================================ */
 
 :root {
-  /* Coordinated Global Illumination (top-left key light + cool bottom-right bounce) */
+  /* Coordinated Global Illumination & Image-Based Lighting (default: Day HDRI) */
   --gi-angle: 132deg;
   --gi-key: rgba(255, 255, 255, 0.92);
   --gi-bounce: rgba(99, 102, 241, 0.16);
   --gi-ambient: rgba(14, 165, 233, 0.14);
+  --ibl-zenith: rgba(56, 189, 248, 0.22);
+  --ibl-horizon: rgba(255, 255, 255, 0.36);
+  --ibl-ground: rgba(16, 185, 129, 0.14);
 
   /* Alpine Quartz & Liquid Sapphire — Light Mode (layered transparent glass) */
   --dl-bg: #c6d3ea;
@@ -164,9 +167,9 @@
   background-color: var(--dl-surface);
   background-image: linear-gradient(
     var(--gi-angle),
-    rgba(255, 255, 255, 0.32) 0%,
-    rgba(255, 255, 255, 0.08) 46%,
-    rgba(255, 255, 255, 0.18) 100%
+    var(--ibl-horizon) 0%,
+    rgba(255, 255, 255, 0.08) 44%,
+    var(--ibl-ground) 100%
   );
   -webkit-backdrop-filter: blur(34px) saturate(215%);
   backdrop-filter: blur(34px) saturate(215%);
@@ -884,4 +887,84 @@ textarea:focus {
   [data-tilt]:hover {
     transform: none;
   }
+}
+
+/* ── Image-Based Lighting (IBL) HDRI Sky-to-Ground Environment Profiles ─── */
+/* Synced live from Home Day Dial via documentElement[data-ibl] */
+:root[data-ibl='dawn'] {
+  --gi-angle: 118deg;
+  --gi-key: rgba(255, 237, 213, 0.96);
+  --gi-bounce: rgba(244, 63, 94, 0.20);
+  --gi-ambient: rgba(251, 146, 60, 0.20);
+  --ibl-zenith: rgba(251, 113, 133, 0.22);
+  --ibl-horizon: rgba(255, 247, 237, 0.40);
+  --ibl-ground: rgba(167, 139, 250, 0.18);
+}
+
+:root[data-ibl='day'] {
+  --gi-angle: 132deg;
+  --gi-key: rgba(255, 255, 255, 0.95);
+  --gi-bounce: rgba(37, 99, 235, 0.18);
+  --gi-ambient: rgba(14, 165, 233, 0.18);
+  --ibl-zenith: rgba(56, 189, 248, 0.22);
+  --ibl-horizon: rgba(255, 255, 255, 0.38);
+  --ibl-ground: rgba(16, 185, 129, 0.15);
+}
+
+:root[data-ibl='dusk'] {
+  --gi-angle: 148deg;
+  --gi-key: rgba(254, 215, 170, 0.92);
+  --gi-bounce: rgba(147, 51, 234, 0.24);
+  --gi-ambient: rgba(244, 63, 94, 0.20);
+  --ibl-zenith: rgba(139, 92, 246, 0.26);
+  --ibl-horizon: rgba(254, 215, 170, 0.34);
+  --ibl-ground: rgba(190, 24, 93, 0.18);
+}
+
+:root[data-ibl='night'] {
+  --gi-angle: 155deg;
+  --gi-key: rgba(224, 242, 254, 0.56);
+  --gi-bounce: rgba(147, 51, 234, 0.28);
+  --gi-ambient: rgba(56, 189, 248, 0.26);
+  --ibl-zenith: rgba(30, 58, 138, 0.30);
+  --ibl-horizon: rgba(56, 189, 248, 0.18);
+  --ibl-ground: rgba(147, 51, 234, 0.20);
+}
+
+/* Shift ambient backdrop sphere subtly to match active IBL environment */
+:root[data-ibl='dawn'] body,
+:root[data-ibl='dawn'] #root {
+  background-image:
+    radial-gradient(900px circle at 8% 12%, rgba(251, 146, 60, 0.42), transparent 56%),
+    radial-gradient(840px circle at 92% 14%, rgba(244, 63, 94, 0.36), transparent 56%),
+    radial-gradient(760px circle at 82% 88%, rgba(250, 204, 21, 0.28), transparent 58%),
+    radial-gradient(820px circle at 16% 92%, rgba(167, 139, 250, 0.32), transparent 58%);
+}
+
+:root[data-ibl='dusk'] body,
+:root[data-ibl='dusk'] #root {
+  background-image:
+    radial-gradient(900px circle at 8% 12%, rgba(139, 92, 246, 0.44), transparent 56%),
+    radial-gradient(840px circle at 92% 14%, rgba(244, 63, 94, 0.38), transparent 56%),
+    radial-gradient(760px circle at 80% 88%, rgba(251, 146, 60, 0.30), transparent 58%),
+    radial-gradient(820px circle at 16% 92%, rgba(56, 189, 248, 0.28), transparent 58%);
+}
+
+:root.dark[data-ibl='night'] body,
+:root.dark[data-ibl='night'] #root {
+  background-image:
+    radial-gradient(820px circle at 6% 8%, rgba(29, 78, 216, 0.40), transparent 56%),
+    radial-gradient(780px circle at 94% 10%, rgba(126, 34, 206, 0.38), transparent 56%),
+    radial-gradient(700px circle at 82% 92%, rgba(14, 165, 233, 0.26), transparent 58%),
+    radial-gradient(720px circle at 16% 94%, rgba(236, 72, 153, 0.22), transparent 58%);
+}
+
+/* Smooth transition when sky dial changes the global IBL environment */
+.pk-card,
+.dl-card,
+.pk-glass-bar {
+  transition:
+    box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 420ms ease,
+    background-image 420ms ease;
 }

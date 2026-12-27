@@ -18,6 +18,9 @@ export function getSharedDayPhase(): Phase {
 }
 
 export function setSharedDayPhase(phase: Phase): void {
+  if (typeof document !== 'undefined') {
+    document.documentElement.dataset.ibl = phase;
+  }
   try {
     localStorage.setItem(STORAGE_KEY, phase);
   } catch {
@@ -28,6 +31,10 @@ export function setSharedDayPhase(phase: Phase): void {
 
 export function useSharedDayPhase(): Phase {
   const [phase, setPhase] = useState<Phase>(() => getSharedDayPhase());
+
+  useEffect(() => {
+    document.documentElement.dataset.ibl = phase;
+  }, [phase]);
 
   useEffect(() => {
     const onCustom = (e: Event) => {
