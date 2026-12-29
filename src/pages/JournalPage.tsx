@@ -15,8 +15,11 @@ import {
   Check,
   Flame,
   Footprints,
+  Plus,
+  RotateCcw,
   RotateCw,
   Sparkles,
+  Trash2,
   Trophy,
   Zap,
 } from 'lucide-react';
@@ -24,11 +27,17 @@ import { FlameIcon } from '../components/FlameIcon';
 import { PageHeroBanner } from '../components/PageHeroBanner';
 import {
   computeAutoActivityFlags,
+  createDefaultCustomStreaks,
   loadActivityStreaks,
+  loadCustomStreaks,
+  loadHiddenCoreStreaks,
   saveActivityStreaks,
+  saveCustomStreaks,
+  saveHiddenCoreStreaks,
   setStreakDoneToday,
   type ActivityStreakKey,
   type ActivityStreaksState,
+  type CustomStreak,
 } from '../lib/activityStreaks';
 import type { PlanKaroData, StreakTracker, TabKey } from '../types';
 
@@ -45,6 +54,15 @@ type StreakFilter = 'all' | 'wellness' | 'activity';
 
 const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const DAY_SHORT = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+const STREAK_EMOJIS = ['🔥', '📚', '💧', '🧘', '💻', '🎯', '☀️', '🎸', '🥗', '🧠', '🚴', '✨'];
+const STREAK_PALETTES = [
+  { name: 'Violet', accent: '#7c5cff', accentEnd: '#4f46e5', soft: '#efeaff' },
+  { name: 'Emerald', accent: '#0e9f6e', accentEnd: '#059669', soft: '#e0f6ec' },
+  { name: 'Sky', accent: '#0284c7', accentEnd: '#2563eb', soft: '#e0f2fe' },
+  { name: 'Ember', accent: '#ea580c', accentEnd: '#f59e0b', soft: '#ffedd5' },
+  { name: 'Rose', accent: '#e5486a', accentEnd: '#f43f5e', soft: '#ffe8ee' },
+  { name: 'Teal', accent: '#0d9488', accentEnd: '#0891b2', soft: '#ccfbf1' },
+];
 const MILESTONES: { days: number; name: string; emoji: string }[] = [
   { days: 7, name: 'First Spark', emoji: '🔥' },
   { days: 14, name: 'Blazing', emoji: '⚡' },
@@ -99,6 +117,7 @@ function StreakFlipCard({
   sourceLabel,
   onOpenSource,
   onToggle,
+  onRemove,
   onCelebrate,
 }: {
   title: string;
@@ -113,6 +132,7 @@ function StreakFlipCard({
   sourceLabel?: string;
   onOpenSource?: () => void;
   onToggle: () => void;
+  onRemove?: () => void;
   onCelebrate: (msg: string) => void;
 }) {
   const [flipped, setFlipped] = useState(false);
@@ -170,20 +190,36 @@ function StreakFlipCard({
               </h2>
             </div>
 
-            <motion.button
-              whileTap={{ scale: 0.92 }}
-              type="button"
-              onClick={handleTick}
-              className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-xs font-extrabold text-white shadow-md transition hover:opacity-95"
-              style={{
-                background: tracker.doneToday
-                  ? 'linear-gradient(135deg, #0e9f6e, #059669)'
-                  : `linear-gradient(135deg, ${accent}, ${accentEnd})`,
-              }}
-            >
-              <Check className="h-3.5 w-3.5 stroke-[3]" />
-              {tracker.doneToday ? 'Done' : 'Mark done'}
-            </motion.button>
+            <div className="flex shrink-0 items-center gap-1.5">
+              {onRemove && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onRemove();
+                  }}
+                  aria-label={`Remove ${title}`}
+                  title="Remove streak"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--dl-surface-2)] text-[var(--dl-ink-3)] transition hover:bg-[#ffe8ee] hover:text-[#e5486a]"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              )}
+              <motion.button
+                whileTap={{ scale: 0.92 }}
+                type="button"
+                onClick={handleTick}
+                className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs font-extrabold text-white shadow-md transition hover:opacity-95 sm:px-4"
+                style={{
+                  background: tracker.doneToday
+                    ? 'linear-gradient(135deg, #0e9f6e, #059669)'
+                    : `linear-gradient(135deg, ${accent}, ${accentEnd})`,
+                }}
+              >
+                <Check className="h-3.5 w-3.5 stroke-[3]" />
+                {tracker.doneToday ? 'Done' : 'Mark done'}
+              </motion.button>
+            </div>
           </div>
 
           {/* Big Flame Counter */}
@@ -347,7 +383,99 @@ export function JournalPage({
   const [burstKey, setBurstKey] = useState(0);
   const [toast, setToast] = useState('');
   const [filter, setFilter] = useState<StreakFilter>('all');
+  const userEmail = data?.auth?.email;
   const [activity, setActivity] = useState<ActivityStreaksState>(loadActivityStreaks);
+  const [customStreaks, setCustomStreaks] = useState<CustomStreak[]>(() => loadCustomStreaks(userEmail));
+  const [hiddenCore, setHiddenCore] = useState<string[]>(() => loadHiddenCoreStreaks(userEmail));
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [newTitle, setNewTitle] = useState('');
+  const [newEmoji, setNewEmoji] = useState('🔥');
+  const [newGroup, setNewGroup] = useState<'wellness' | 'activity'>('wellness');
+  const [newPaletteIdx, setNewPaletteIdx] = useState(0);
+  const [newTip, setNewTip] = useState('');
+
+  // Re-load isolated streaks if the signed-in user changes
+  useEffect(() => {
+    setCustomStreaks(loadCustomStreaks(userEmail));
+    setHiddenCore(loadHiddenCoreStreaks(userEmail));
+  }, [userEmail]);
+
+  const toggleCustomStreak = (id: string) => {
+    setCustomStreaks((prev) => {
+      const next = prev.map((s) =>
+        s.id === id ? { ...s, tracker: setStreakDoneToday(s.tracker, !s.tracker.doneToday) } : s,
+      );
+      saveCustomStreaks(next, userEmail);
+      return next;
+    });
+  };
+
+  const removeCustomStreak = (id: string, title: string) => {
+    setCustomStreaks((prev) => {
+      const next = prev.filter((s) => s.id !== id);
+      saveCustomStreaks(next, userEmail);
+      return next;
+    });
+    setToast(`Removed "${title}"`);
+    window.setTimeout(() => setToast(''), 2800);
+  };
+
+  const removeCoreStreak = (id: string, title: string) => {
+    setHiddenCore((prev) => {
+      const next = prev.includes(id) ? prev : [...prev, id];
+      saveHiddenCoreStreaks(next, userEmail);
+      return next;
+    });
+    setToast(`Removed "${title}" (use Restore defaults to bring it back)`);
+    window.setTimeout(() => setToast(''), 3200);
+  };
+
+  const handleRestoreDefaults = () => {
+    const existingIds = new Set(customStreaks.map((s) => s.id));
+    const missingDefaults = createDefaultCustomStreaks().filter((d) => !existingIds.has(d.id));
+    const nextCustom = [...customStreaks, ...missingDefaults];
+    setCustomStreaks(nextCustom);
+    saveCustomStreaks(nextCustom, userEmail);
+    setHiddenCore([]);
+    saveHiddenCoreStreaks([], userEmail);
+    setToast('Restored all default streaks ✨');
+    window.setTimeout(() => setToast(''), 2800);
+  };
+
+  const handleAddCustomStreak = (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = newTitle.trim();
+    if (!clean) return;
+    const pal = STREAK_PALETTES[newPaletteIdx % STREAK_PALETTES.length];
+    const item: CustomStreak = {
+      id: `custom-${crypto.randomUUID()}`,
+      title: clean,
+      subtitle: newGroup === 'wellness' ? 'Personal wellness' : 'Personal activity',
+      emoji: newEmoji,
+      group: newGroup,
+      tip: newTip.trim() || 'Show up for 5 minutes today — consistency beats intensity.',
+      accent: pal.accent,
+      accentEnd: pal.accentEnd,
+      soft: pal.soft,
+      tracker: {
+        streak: 0,
+        bestStreak: 0,
+        doneToday: false,
+        lastCheckedDate: '',
+        week: [false, false, false, false, false, false, false],
+      },
+      source: 'custom',
+    };
+    const next = [item, ...customStreaks];
+    setCustomStreaks(next);
+    saveCustomStreaks(next, userEmail);
+    setNewTitle('');
+    setNewTip('');
+    setShowAddForm(false);
+    setBurstKey((k) => k + 1);
+    setToast(`${newEmoji} Added "${clean}"! Track it independently from every other streak.`);
+    window.setTimeout(() => setToast(''), 3400);
+  };
 
   // Auto-mark Walking / Running / Workout streaks whenever Health/Routine hits the goal!
   useEffect(() => {
@@ -397,7 +525,7 @@ export function JournalPage({
     window.setTimeout(() => setToast(''), 3800);
   };
 
-  const cards = [
+  const coreCards = [
     {
       id: 'journal',
       group: 'wellness' as const,
@@ -411,6 +539,7 @@ export function JournalPage({
       soft: '#efeaff',
       autoSynced: false,
       onToggle: onToggleJournalToday,
+      onRemove: () => removeCoreStreak('journal', 'Journal written today?'),
     },
     {
       id: 'nosugar',
@@ -425,6 +554,7 @@ export function JournalPage({
       soft: '#ffe8ee',
       autoSynced: false,
       onToggle: onToggleNoSugarToday,
+      onRemove: () => removeCoreStreak('nosugar', 'No Sugar today?'),
     },
     {
       id: 'walking',
@@ -443,6 +573,7 @@ export function JournalPage({
       sourceLabel: 'Steps',
       onOpenSource: onNavigate ? () => onNavigate('routine') : undefined,
       onToggle: () => toggleActivity('walking'),
+      onRemove: () => removeCoreStreak('walking', 'Walking goal'),
     },
     {
       id: 'running',
@@ -459,6 +590,7 @@ export function JournalPage({
       sourceLabel: 'Runs',
       onOpenSource: onNavigate ? () => onNavigate('routine') : undefined,
       onToggle: () => toggleActivity('running'),
+      onRemove: () => removeCoreStreak('running', 'Running streak'),
     },
     {
       id: 'workout',
@@ -475,6 +607,7 @@ export function JournalPage({
       sourceLabel: 'Gym',
       onOpenSource: onNavigate ? () => onNavigate('routine') : undefined,
       onToggle: () => toggleActivity('workout'),
+      onRemove: () => removeCoreStreak('workout', 'Workout streak'),
     },
     {
       id: 'playing',
@@ -489,24 +622,48 @@ export function JournalPage({
       soft: '#fce7f3',
       autoSynced: false,
       onToggle: () => toggleActivity('playing'),
+      onRemove: () => removeCoreStreak('playing', 'Playing / Activity'),
     },
-  ];
+  ].filter((c) => !hiddenCore.includes(c.id));
+
+  const customCards = customStreaks.map((s) => ({
+    id: s.id,
+    group: s.group,
+    title: s.title,
+    subtitle: s.subtitle,
+    emoji: s.emoji,
+    tip: s.tip,
+    tracker: s.tracker,
+    accent: s.accent,
+    accentEnd: s.accentEnd,
+    soft: s.soft,
+    autoSynced: false,
+    sourceLabel: undefined as string | undefined,
+    onOpenSource: undefined as (() => void) | undefined,
+    onToggle: () => toggleCustomStreak(s.id),
+    onRemove: () => removeCustomStreak(s.id, s.title),
+  }));
+
+  const cards = [...coreCards, ...customCards];
+  const totalCards = cards.length;
+  const wellnessCount = cards.filter((c) => c.group === 'wellness').length;
+  const activityCount = cards.filter((c) => c.group === 'activity').length;
+  const missingDefaultCount =
+    hiddenCore.length +
+    createDefaultCustomStreaks().filter((d) => !customStreaks.some((s) => s.id === d.id)).length;
 
   const visibleCards = cards.filter((c) => filter === 'all' || c.group === filter);
   const doneTodayCount = cards.filter((c) => c.tracker.doneToday).length;
   const combinedDays = cards.reduce((sum, c) => sum + c.tracker.streak, 0);
-  const bestCombo = Math.max(...cards.map((c) => c.tracker.bestStreak));
+  const bestCombo = cards.length > 0 ? Math.max(...cards.map((c) => c.tracker.bestStreak)) : 0;
   const weekTotal = cards.reduce((sum, c) => sum + c.tracker.week.filter(Boolean).length, 0);
 
   const weekData = DAY_LABELS.map((day, idx) => ({
     day,
-    Wellness: (journalStreak.week[idx] ? 1 : 0) + (noSugar.week[idx] ? 1 : 0),
-    Activity:
-      (activity.walking.week[idx] ? 1 : 0) +
-      (activity.running.week[idx] ? 1 : 0) +
-      (activity.workout.week[idx] ? 1 : 0) +
-      (activity.playing.week[idx] ? 1 : 0),
+    Wellness: cards.filter((c) => c.group === 'wellness' && c.tracker.week[idx]).length,
+    Activity: cards.filter((c) => c.group === 'activity' && c.tracker.week[idx]).length,
   }));
+  const chartMax = Math.max(4, wellnessCount, activityCount);
 
   return (
     <div className="animate-page-in space-y-6 pb-10">
@@ -521,8 +678,8 @@ export function JournalPage({
         milestones={[
           {
             label: 'Done today',
-            value: `${doneTodayCount}/6`,
-            pct: Math.round((doneTodayCount / 6) * 100),
+            value: `${doneTodayCount}/${totalCards}`,
+            pct: totalCards > 0 ? Math.round((doneTodayCount / totalCards) * 100) : 0,
           },
           {
             label: 'Active days',
@@ -569,8 +726,8 @@ export function JournalPage({
         {[
           {
             label: 'Done today',
-            value: `${doneTodayCount}/6`,
-            sub: doneTodayCount === 6 ? 'Perfect sweep!' : 'Keep checking in',
+            value: `${doneTodayCount}/${totalCards}`,
+            sub: totalCards > 0 && doneTodayCount === totalCards ? 'Perfect sweep!' : 'Keep checking in',
             bg: 'from-[#dcfce7] to-[#bbf7d0]/60 dark:from-[#123326] dark:to-[#10261e]',
             accent: '#0e9f6e',
             icon: Check,
@@ -585,7 +742,7 @@ export function JournalPage({
           },
           {
             label: 'This week',
-            value: `${weekTotal}/42`,
+            value: `${weekTotal}/${totalCards * 7}`,
             sub: 'Check-ins logged',
             bg: 'from-[#ede9fe] to-[#ddd6fe]/60 dark:from-[#261d4a] dark:to-[#1d1738]',
             accent: '#7c5cff',
@@ -628,13 +785,13 @@ export function JournalPage({
         })}
       </div>
 
-      {/* Filter Pills */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+      {/* Filter Pills + Add Custom Streak / Restore Defaults */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 px-1">
         <div className="flex flex-wrap gap-1 rounded-full border border-[var(--dl-line)] bg-[var(--dl-surface-2)] p-1">
           {([
-            { id: 'all', label: 'All (6)' },
-            { id: 'wellness', label: 'Wellness (2)' },
-            { id: 'activity', label: 'Activity (4)' },
+            { id: 'all', label: `All (${totalCards})` },
+            { id: 'wellness', label: `Wellness (${wellnessCount})` },
+            { id: 'activity', label: `Activity (${activityCount})` },
           ] as const).map((tab) => {
             const active = filter === tab.id;
             return (
@@ -658,31 +815,154 @@ export function JournalPage({
             );
           })}
         </div>
-        <span className="text-[11px] font-semibold pk-text-muted">
-          ⚡ Walking, Running &amp; Workout auto-complete when logged in Health
-        </span>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {missingDefaultCount > 0 && (
+            <button
+              type="button"
+              onClick={handleRestoreDefaults}
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3 text-[11.5px] font-bold text-[var(--dl-ink-2)] transition hover:text-[#7c5cff]"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Restore defaults ({missingDefaultCount})
+            </button>
+          )}
+          <motion.button
+            whileTap={{ scale: 0.94 }}
+            type="button"
+            onClick={() => setShowAddForm((v) => !v)}
+            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-gradient-to-r from-[#0066ff] to-[#7c5cff] px-4 text-xs font-extrabold text-white shadow-md transition hover:brightness-105"
+          >
+            <Plus className="h-4 w-4 stroke-[2.5]" />
+            {showAddForm ? 'Close' : 'Add streak'}
+          </motion.button>
+        </div>
       </div>
+
+      {/* Add Your Own Isolated Streak Creator Card */}
+      <AnimatePresence>
+        {showAddForm && (
+          <motion.form
+            onSubmit={handleAddCustomStreak}
+            initial={{ opacity: 0, height: 0, y: -8 }}
+            animate={{ opacity: 1, height: 'auto', y: 0 }}
+            exit={{ opacity: 0, height: 0, y: -8 }}
+            transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+            className="dl-card space-y-4 overflow-hidden rounded-[26px] p-5 sm:p-6"
+          >
+            <div>
+              <h2 className="font-serif-display text-[24px] leading-none">Create your own streak</h2>
+              <p className="mt-1 text-xs pk-text-muted">
+                Every streak tracks its own counter, 7-day history, and trophies independently.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <input
+                type="text"
+                required
+                placeholder="Streak name (e.g. Cold shower, DSA 1 problem)"
+                value={newTitle}
+                onChange={(e) => setNewTitle(e.target.value)}
+                className="h-10 min-w-0 w-full rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3.5 text-xs font-medium outline-none sm:col-span-2"
+              />
+              <div className="flex gap-1 rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface-2)] p-1">
+                {(['wellness', 'activity'] as const).map((g) => (
+                  <button
+                    key={g}
+                    type="button"
+                    onClick={() => setNewGroup(g)}
+                    className={`flex-1 rounded-lg text-[11px] font-bold capitalize transition ${
+                      newGroup === g ? 'bg-white text-[#3451e8] shadow-sm dark:bg-[#19213c] dark:text-[#60a5fa]' : 'pk-text-muted'
+                    }`}
+                  >
+                    {g}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <input
+              type="text"
+              placeholder="Optional tip to stay consistent..."
+              value={newTip}
+              onChange={(e) => setNewTip(e.target.value)}
+              className="h-10 w-full rounded-xl border border-[var(--dl-line)] bg-[var(--dl-surface)] px-3.5 text-xs outline-none"
+            />
+
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap gap-1.5">
+                {STREAK_EMOJIS.map((em) => (
+                  <button
+                    key={em}
+                    type="button"
+                    onClick={() => setNewEmoji(em)}
+                    className={`flex h-9 w-9 items-center justify-center rounded-xl text-lg transition ${
+                      newEmoji === em
+                        ? 'scale-110 bg-[#3451e8]/18 ring-2 ring-[#3451e8]'
+                        : 'bg-[var(--dl-surface-2)] hover:scale-105'
+                    }`}
+                  >
+                    {em}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <div className="flex gap-1.5">
+                  {STREAK_PALETTES.map((p, idx) => (
+                    <button
+                      key={p.name}
+                      type="button"
+                      title={p.name}
+                      onClick={() => setNewPaletteIdx(idx)}
+                      className={`h-6 w-6 rounded-full transition ${
+                        newPaletteIdx === idx ? 'scale-110 ring-2 ring-offset-2 ring-[#3451e8]' : 'opacity-75 hover:opacity-100'
+                      }`}
+                      style={{ background: `linear-gradient(135deg, ${p.accent}, ${p.accentEnd})` }}
+                    />
+                  ))}
+                </div>
+                <button
+                  type="submit"
+                  className="ml-2 inline-flex h-10 items-center gap-1.5 rounded-full bg-gradient-to-r from-[#0e9f6e] to-[#059669] px-5 text-xs font-extrabold text-white shadow-md hover:brightness-105"
+                >
+                  <Plus className="h-4 w-4 stroke-[2.5]" />
+                  Add Streak
+                </button>
+              </div>
+            </div>
+          </motion.form>
+        )}
+      </AnimatePresence>
 
       {/* 3D Flip Streak Cards Grid */}
       <div className="grid gap-5 lg:grid-cols-2">
-        {visibleCards.map((c) => (
-          <StreakFlipCard
-            key={c.id}
-            title={c.title}
-            subtitle={c.subtitle}
-            tip={c.tip}
-            emoji={c.emoji}
-            tracker={c.tracker}
-            accent={c.accent}
-            accentEnd={c.accentEnd}
-            soft={c.soft}
-            autoSynced={c.autoSynced}
-            sourceLabel={c.sourceLabel}
-            onOpenSource={c.onOpenSource}
-            onToggle={c.onToggle}
-            onCelebrate={fireCelebrate}
-          />
-        ))}
+        {visibleCards.length === 0 ? (
+          <div className="col-span-full rounded-2xl border border-dashed border-[var(--dl-line)] py-10 text-center text-xs pk-text-muted">
+            No streaks in this tab yet. Tap <strong>Add streak</strong> above or restore defaults!
+          </div>
+        ) : (
+          visibleCards.map((c) => (
+            <StreakFlipCard
+              key={c.id}
+              title={c.title}
+              subtitle={c.subtitle}
+              tip={c.tip}
+              emoji={c.emoji}
+              tracker={c.tracker}
+              accent={c.accent}
+              accentEnd={c.accentEnd}
+              soft={c.soft}
+              autoSynced={c.autoSynced}
+              sourceLabel={c.sourceLabel}
+              onOpenSource={c.onOpenSource}
+              onToggle={c.onToggle}
+              onRemove={c.onRemove}
+              onCelebrate={fireCelebrate}
+            />
+          ))
+        )}
       </div>
 
       {/* Weekly Flame Consistency Chart (no tilt on graphs!) */}
@@ -691,7 +971,7 @@ export function JournalPage({
           <div>
             <h2 className="font-serif-display text-[25px] leading-none">Weekly consistency</h2>
             <p className="mt-1 text-xs pk-text-muted">
-              Daily Wellness (2) + Activity (4) streaks completed across the week
+              Daily Wellness ({wellnessCount}) + Activity ({activityCount}) streaks completed across the week
             </p>
           </div>
           <div className="flex items-center gap-3 text-[11px] font-bold">
@@ -717,8 +997,8 @@ export function JournalPage({
                 tick={{ fill: '#8a91ab', fontSize: 11.5, fontWeight: 600 }}
               />
               <YAxis
-                domain={[0, 4]}
-                ticks={[0, 1, 2, 3, 4]}
+                domain={[0, chartMax]}
+                allowDecimals={false}
                 axisLine={false}
                 tickLine={false}
                 tick={{ fill: '#8a91ab', fontSize: 10 }}

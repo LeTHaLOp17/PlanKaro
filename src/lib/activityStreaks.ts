@@ -114,3 +114,137 @@ export function computeAutoActivityFlags(data: PlanKaroData): {
 
   return { walking, running, workout };
 }
+
+/* ── Removable Default & User-Added Custom Streaks (Isolated per streak & user) ── */
+
+export interface CustomStreak {
+  id: string;
+  title: string;
+  subtitle: string;
+  emoji: string;
+  group: 'wellness' | 'activity';
+  tip: string;
+  accent: string;
+  accentEnd: string;
+  soft: string;
+  tracker: StreakTracker;
+  source: 'default' | 'custom';
+}
+
+const CUSTOM_KEY_BASE = 'plankaro_custom_streaks_v2';
+
+function scopedKey(userEmail?: string): string {
+  const raw = (userEmail || 'default').trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
+  return `${CUSTOM_KEY_BASE}_${raw || 'default'}`;
+}
+
+function emptyTracker(): StreakTracker {
+  return {
+    streak: 0,
+    bestStreak: 0,
+    doneToday: false,
+    lastCheckedDate: '',
+    week: [false, false, false, false, false, false, false],
+  };
+}
+
+export function createDefaultCustomStreaks(): CustomStreak[] {
+  return [
+    {
+      id: 'default-water-3l',
+      title: 'Drink 3L Water',
+      subtitle: 'Hydration habit',
+      emoji: '💧',
+      group: 'wellness',
+      tip: 'Keep a filled bottle on your desk and sip 250ml every hour.',
+      accent: '#0284c7',
+      accentEnd: '#0ea5e9',
+      soft: '#e0f2fe',
+      tracker: emptyTracker(),
+      source: 'default',
+    },
+    {
+      id: 'default-reading',
+      title: 'Read 20 Minutes',
+      subtitle: 'Mind & learning',
+      emoji: '📚',
+      group: 'wellness',
+      tip: 'Just 10 pages before sleep beats zero pages every time.',
+      accent: '#7c3aed',
+      accentEnd: '#4f46e5',
+      soft: '#ede9fe',
+      tracker: emptyTracker(),
+      source: 'default',
+    },
+    {
+      id: 'default-meditate',
+      title: 'Meditate / Breathe',
+      subtitle: 'Calm & focus',
+      emoji: '🧘',
+      group: 'wellness',
+      tip: 'Five slow deep breaths after waking resets your whole nervous system.',
+      accent: '#0d9488',
+      accentEnd: '#0e9f6e',
+      soft: '#ccfbf1',
+      tracker: emptyTracker(),
+      source: 'default',
+    },
+    {
+      id: 'default-sunlight',
+      title: 'Morning Sunlight',
+      subtitle: 'Energy boost',
+      emoji: '☀️',
+      group: 'activity',
+      tip: 'Step outside for 10 minutes within an hour of waking up.',
+      accent: '#d97706',
+      accentEnd: '#ea580c',
+      soft: '#fef3c7',
+      tracker: emptyTracker(),
+      source: 'default',
+    },
+  ];
+}
+
+export function loadCustomStreaks(userEmail?: string): CustomStreak[] {
+  try {
+    const raw = localStorage.getItem(scopedKey(userEmail));
+    if (raw) {
+      const parsed = JSON.parse(raw) as CustomStreak[];
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  const defaults = createDefaultCustomStreaks();
+  saveCustomStreaks(defaults, userEmail);
+  return defaults;
+}
+
+export function saveCustomStreaks(list: CustomStreak[], userEmail?: string): void {
+  try {
+    localStorage.setItem(scopedKey(userEmail), JSON.stringify(list));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function loadHiddenCoreStreaks(userEmail?: string): string[] {
+  try {
+    const raw = localStorage.getItem(`${scopedKey(userEmail)}_hidden_core`);
+    if (raw) {
+      const parsed = JSON.parse(raw) as string[];
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return [];
+}
+
+export function saveHiddenCoreStreaks(ids: string[], userEmail?: string): void {
+  try {
+    localStorage.setItem(`${scopedKey(userEmail)}_hidden_core`, JSON.stringify(ids));
+  } catch {
+    // ignore storage errors
+  }
+}
