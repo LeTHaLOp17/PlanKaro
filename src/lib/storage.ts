@@ -1,231 +1,23 @@
 import type {
-  ApplicationEntry,
   AuthState,
-  BirthdayEntry,
   FitnessState,
-  JournalMood,
-  Milestone,
-  MoneyState,
   PlanKaroData,
-  PurchaseItem,
   StreakTracker,
-  Trip,
   WaterSettings,
 } from '../types';
 import { getLocalDateKey } from './schedule';
 
 const STORAGE_KEY = 'plankaro_data_v1';
+const RESET_2027_FLAG = 'plankaro_reset_2027_clean_v1';
 
-function defaultBirthdays(): BirthdayEntry[] {
-  return [
-    { id: crypto.randomUUID(), name: 'Aarav', relation: 'Friend', date: '12-29' },
-    { id: crypto.randomUUID(), name: 'Diya', relation: 'Sister', date: '01-14' },
-    { id: crypto.randomUUID(), name: 'Mom', relation: 'Family', date: '03-08' },
-  ];
-}
-
-function defaultMoodLog(): Record<string, JournalMood> {
-  const out: Record<string, JournalMood> = {};
-  const moods: JournalMood[] = ['okay', 'good', 'great', 'good', 'low', 'good', 'great'];
-  const now = new Date();
-  for (let i = 1; i <= 18; i++) {
-    const d = new Date(now);
-    d.setDate(now.getDate() - i);
-    out[getLocalDateKey(d)] = moods[i % moods.length];
-  }
-  return out;
-}
-
-function defaultFitness(todayKey: string, isoNow: string): FitnessState {
-  return {
-    todaySteps: 4850,
-    stepGoal: 10000,
-    lastStepsDate: todayKey,
-    runs: [
-      {
-        id: crypto.randomUUID(),
-        date: isoNow,
-        distanceKm: 5.0,
-        durationMinutes: 28.5,
-        notes: 'Morning easy pace run',
-      },
-    ],
-  };
-}
-
-function defaultMoney(todayKey: string, isoNow: string): MoneyState {
-  return {
-    monthlyBudgetInr: 15000,
-    savingsGoalName: 'Jaipur Trip Fund',
-    savingsGoalInr: 20000,
-    savingsCurrentInr: 6500,
-    expenses: [
-      {
-        id: crypto.randomUUID(),
-        date: todayKey,
-        amountInr: 240,
-        category: 'food',
-        note: 'Lunch + Cold coffee',
-        createdAt: isoNow,
-      },
-      {
-        id: crypto.randomUUID(),
-        date: todayKey,
-        amountInr: 120,
-        category: 'travel',
-        note: 'Auto / Metro',
-        createdAt: isoNow,
-      },
-    ],
-  };
-}
-
-function defaultTrips(): Trip[] {
-  const start = new Date();
-  start.setDate(start.getDate() + 18);
-  const end = new Date(start);
-  end.setDate(end.getDate() + 3);
-  return [
-    {
-      id: crypto.randomUUID(),
-      name: 'Weekend Getaway',
-      destination: 'Jaipur',
-      startDate: getLocalDateKey(start),
-      endDate: getLocalDateKey(end),
-      budgetInr: 8000,
-      packing: [
-        { id: crypto.randomUUID(), label: 'ID Proof / Aadhar', category: 'essentials', packed: true },
-        { id: crypto.randomUUID(), label: '1L Water Bottle', category: 'essentials', packed: false },
-        { id: crypto.randomUUID(), label: 'Charger + Power Bank', category: 'tech', packed: false },
-        { id: crypto.randomUUID(), label: 'Running Shoes', category: 'clothes', packed: false },
-        { id: crypto.randomUUID(), label: 'Medicines / First Aid', category: 'health', packed: false },
-        { id: crypto.randomUUID(), label: 'Sunscreen & Facewash', category: 'toiletries', packed: false },
-      ],
-    },
-  ];
-}
-
-function defaultPurchases(): PurchaseItem[] {
-  return [
-    {
-      id: crypto.randomUUID(),
-      title: 'Running Socks (3-pack)',
-      category: 'Fitness',
-      estimatedPriceInr: 499,
-      priority: 'need',
-      bought: false,
-    },
-    {
-      id: crypto.randomUUID(),
-      title: 'USB-C Fast Charging Cable',
-      category: 'Tech',
-      estimatedPriceInr: 599,
-      priority: 'need',
-      bought: false,
-    },
-  ];
-}
-
-function defaultMilestones(isoNow: string): Milestone[] {
-  const nextMonth = new Date();
-  nextMonth.setDate(nextMonth.getDate() + 30);
-  const twoMonths = new Date();
-  twoMonths.setDate(twoMonths.getDate() + 60);
-
-  return [
-    {
-      id: crypto.randomUUID(),
-      title: 'Run a sub-26 min 5K',
-      category: 'fitness',
-      targetDate: getLocalDateKey(nextMonth),
-      note: 'Build consistency with 3 runs/week + hydration.',
-      steps: [
-        { id: crypto.randomUUID(), label: 'Hit 3 easy 5K runs', done: true },
-        { id: crypto.randomUUID(), label: 'Add 1 interval session per week', done: false },
-        { id: crypto.randomUUID(), label: 'Hold 5:10 /km pace on test run', done: false },
-      ],
-      createdAt: isoNow,
-    },
-    {
-      id: crypto.randomUUID(),
-      title: 'Read 30 pages of Atomic Habits',
-      category: 'study',
-      targetDate: getLocalDateKey(twoMonths),
-      note: 'Build a calm daily reading habit before sleep.',
-      steps: [
-        { id: crypto.randomUUID(), label: 'Finish Chapter 1–3', done: true },
-        { id: crypto.randomUUID(), label: 'Read 10 pages every night', done: false },
-        { id: crypto.randomUUID(), label: 'Write summary notes in Journal', done: false },
-      ],
-      createdAt: isoNow,
-    },
-    {
-      id: crypto.randomUUID(),
-      title: 'Save ₹20,000 Trip Fund',
-      category: 'money',
-      targetDate: getLocalDateKey(twoMonths),
-      note: 'Keep daily spend inside safe budget cap.',
-      steps: [
-        { id: crypto.randomUUID(), label: 'Reach ₹5,000 saved', done: true },
-        { id: crypto.randomUUID(), label: 'Reach ₹12,500 saved', done: false },
-        { id: crypto.randomUUID(), label: 'Hit ₹20,000 goal & book tickets', done: false },
-      ],
-      createdAt: isoNow,
-    },
-  ];
-}
-
-function defaultJournalStreak(todayKey: string): StreakTracker {
+function emptyStreak(): StreakTracker {
   return {
     doneToday: false,
     lastCheckedDate: '',
-    streak: 6,
-    bestStreak: 14,
-    week: [true, true, true, false, false, false, false],
+    streak: 0,
+    bestStreak: 0,
+    week: [false, false, false, false, false, false, false],
   };
-  void todayKey;
-}
-
-function defaultNoSugarStreak(todayKey: string): StreakTracker {
-  return {
-    doneToday: false,
-    lastCheckedDate: '',
-    streak: 9,
-    bestStreak: 21,
-    week: [true, true, true, false, false, false, false],
-  };
-  void todayKey;
-}
-
-function defaultApplications(): ApplicationEntry[] {
-  const today = new Date();
-  const inTwoDays = new Date(today);
-  inTwoDays.setDate(today.getDate() + 2);
-  const inFiveDays = new Date(today);
-  inFiveDays.setDate(today.getDate() + 5);
-  return [
-    {
-      id: crypto.randomUUID(),
-      title: 'Frontend Intern Application',
-      org: 'Product Studio',
-      kind: 'job',
-      status: 'followup_due',
-      appliedDate: getLocalDateKey(today),
-      followUpDate: getLocalDateKey(inTwoDays),
-      notes: 'Send polite follow-up email if no reply by afternoon.',
-    },
-    {
-      id: crypto.randomUUID(),
-      title: 'National Hackathon Registration',
-      org: 'Dev Community',
-      kind: 'hackathon',
-      status: 'applied',
-      appliedDate: getLocalDateKey(today),
-      followUpDate: getLocalDateKey(inFiveDays),
-      deadlineDate: getLocalDateKey(inFiveDays),
-      notes: 'Team confirmation pending.',
-    },
-  ];
 }
 
 function defaultAuth(): AuthState {
@@ -236,12 +28,11 @@ function defaultAuth(): AuthState {
   };
 }
 
-function createSeedData(): PlanKaroData {
-  const now = new Date();
-  const todayKey = getLocalDateKey(now);
+function createCleanData(auth: AuthState = defaultAuth()): PlanKaroData {
+  const todayKey = getLocalDateKey(new Date());
 
   return {
-    version: 3,
+    version: 4,
     items: [],
     completions: [],
     captures: [],
@@ -261,20 +52,8 @@ function createSeedData(): PlanKaroData {
       runs: [],
     },
     journal: [],
-    journalStreak: {
-      doneToday: false,
-      lastCheckedDate: '',
-      streak: 0,
-      bestStreak: 0,
-      week: [false, false, false, false, false, false, false],
-    },
-    noSugar: {
-      doneToday: false,
-      lastCheckedDate: '',
-      streak: 0,
-      bestStreak: 0,
-      week: [false, false, false, false, false, false, false],
-    },
+    journalStreak: emptyStreak(),
+    noSugar: emptyStreak(),
     applications: [],
     birthdays: [],
     moodLog: {},
@@ -288,7 +67,7 @@ function createSeedData(): PlanKaroData {
     trips: [],
     purchases: [],
     milestones: [],
-    auth: defaultAuth(),
+    auth,
     settings: {
       sleepStartHour: 23,
       sleepEndHour: 7,
@@ -301,17 +80,47 @@ function createSeedData(): PlanKaroData {
   };
 }
 
+/**
+ * One-time clean slate for New Year 2027: wipes all stale 2026 localStorage
+ * data (streaks, reminders, old mood/gratitude logs & old planner items) so
+ * every device starts fresh with zero previous/dummy data.
+ */
+function ensure2027CleanSlate(): void {
+  try {
+    if (localStorage.getItem(RESET_2027_FLAG) === '1') return;
+    const keysToRemove: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k) continue;
+      if (
+        k === STORAGE_KEY ||
+        k.startsWith('plankaro_activity_streaks') ||
+        k.startsWith('plankaro_custom_streaks') ||
+        k.startsWith('plankaro_telegram_reminders') ||
+        k.startsWith('plankaro_mood_') ||
+        k.startsWith('plankaro_gratitude_')
+      ) {
+        keysToRemove.push(k);
+      }
+    }
+    for (const k of keysToRemove) localStorage.removeItem(k);
+    localStorage.setItem(RESET_2027_FLAG, '1');
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export function loadData(): PlanKaroData {
+  ensure2027CleanSlate();
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) {
-      const seeded = createSeedData();
-      saveData(seeded);
-      return seeded;
+      const clean = createCleanData();
+      saveData(clean);
+      return clean;
     }
     const parsed = JSON.parse(raw) as Partial<PlanKaroData>;
     const todayKey = getLocalDateKey();
-    const isoNow = new Date().toISOString();
 
     const water: WaterSettings = {
       bottleSizeL: 4.0,
@@ -326,16 +135,16 @@ export function loadData(): PlanKaroData {
 
     const fitness: FitnessState = parsed.fitness
       ? {
-          ...parsed.fitness,
           todaySteps:
             parsed.fitness.lastStepsDate === todayKey ? parsed.fitness.todaySteps : 0,
+          stepGoal: parsed.fitness.stepGoal ?? 10000,
           lastStepsDate: todayKey,
           runs: Array.isArray(parsed.fitness.runs) ? parsed.fitness.runs : [],
         }
-      : defaultFitness(todayKey, isoNow);
+      : { todaySteps: 0, stepGoal: 10000, lastStepsDate: todayKey, runs: [] };
 
     return {
-      version: 3,
+      version: 4,
       items: Array.isArray(parsed.items) ? parsed.items : [],
       completions: Array.isArray(parsed.completions) ? parsed.completions : [],
       captures: Array.isArray(parsed.captures) ? parsed.captures : [],
@@ -347,24 +156,26 @@ export function loadData(): PlanKaroData {
             ...parsed.journalStreak,
             doneToday: parsed.journalStreak.lastCheckedDate === todayKey,
           }
-        : defaultJournalStreak(todayKey),
+        : emptyStreak(),
       noSugar: parsed.noSugar
         ? {
             ...parsed.noSugar,
             doneToday: parsed.noSugar.lastCheckedDate === todayKey,
           }
-        : defaultNoSugarStreak(todayKey),
-      applications: Array.isArray(parsed.applications)
-        ? parsed.applications
-        : defaultApplications(),
-      birthdays: Array.isArray(parsed.birthdays) ? parsed.birthdays : defaultBirthdays(),
-      moodLog: parsed.moodLog ?? defaultMoodLog(),
-      money: parsed.money ?? defaultMoney(todayKey, isoNow),
-      trips: Array.isArray(parsed.trips) ? parsed.trips : defaultTrips(),
-      purchases: Array.isArray(parsed.purchases) ? parsed.purchases : defaultPurchases(),
-      milestones: Array.isArray(parsed.milestones)
-        ? parsed.milestones
-        : defaultMilestones(isoNow),
+        : emptyStreak(),
+      applications: Array.isArray(parsed.applications) ? parsed.applications : [],
+      birthdays: Array.isArray(parsed.birthdays) ? parsed.birthdays : [],
+      moodLog: parsed.moodLog ?? {},
+      money: parsed.money ?? {
+        monthlyBudgetInr: 15000,
+        savingsGoalName: 'My Savings Goal',
+        savingsGoalInr: 20000,
+        savingsCurrentInr: 0,
+        expenses: [],
+      },
+      trips: Array.isArray(parsed.trips) ? parsed.trips : [],
+      purchases: Array.isArray(parsed.purchases) ? parsed.purchases : [],
+      milestones: Array.isArray(parsed.milestones) ? parsed.milestones : [],
       auth: parsed.auth ?? defaultAuth(),
       settings: parsed.settings ?? {
         sleepStartHour: 23,
@@ -377,7 +188,7 @@ export function loadData(): PlanKaroData {
       },
     };
   } catch {
-    return createSeedData();
+    return createCleanData();
   }
 }
 

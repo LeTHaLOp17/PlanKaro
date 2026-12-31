@@ -243,7 +243,7 @@ export function FocusTimerCard({ items }: { items: PlannerItem[] }) {
   const [mode, setMode] = useState<25 | 50>(25);
   const [secondsLeft, setSecondsLeft] = useState(25 * 60);
   const [running, setRunning] = useState(false);
-  const [completedSessions, setCompletedSessions] = useState(2);
+  const [completedSessions, setCompletedSessions] = useState(0);
   const [selectedId, setSelectedId] = useState<string>(items[0]?.id ?? '');
 
   useEffect(() => {

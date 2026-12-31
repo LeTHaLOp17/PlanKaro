@@ -1139,10 +1139,7 @@ export function TodayPage({
             // ignore
           }
           if (activeRems.length === 0) {
-            activeRems = [
-              { id: 'r1', title: 'Creatine + Morning Water', time: '09:00', kind: 'medicine' },
-              { id: 'r2', title: 'Vitamin D3 after lunch', time: '14:00', kind: 'medicine' },
-            ];
+            activeRems = [];
           }
           return (
             <button

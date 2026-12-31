@@ -288,10 +288,11 @@ export function PlansPage({
     { x: 492, y: 66 },
   ];
 
-  // Monthly chart demo + live current month with running total
+  // Monthly chart: real live completed steps for the current month only (no dummy history)
   const currentMonthIdx = new Date().getMonth();
   const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const monthlyBars = [2, 3, 1, 4, 3, 5, 2, 4, 6, 3, 5, Math.max(2, goals.reduce((s, g) => s + g.steps.filter((x) => x.done).length, 0) % 7)];
+  const liveDoneSteps = goals.reduce((s, g) => s + g.steps.filter((x) => x.done).length, 0);
+  const monthlyBars = MONTH_LABELS.map((_, idx) => (idx === currentMonthIdx ? liveDoneSteps : 0));
   const totalMilestonesYear = monthlyBars.reduce((a, b) => a + b, 0);
   const chartData = MONTH_LABELS.reduce<{ month: string; steps: number; total: number; isCurr: boolean }[]>(
     (acc, month, idx) => {

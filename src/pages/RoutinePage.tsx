@@ -149,10 +149,9 @@ export function RoutinePage({
   const weeklyStepsData = useMemo(() => {
     const todayIdx = (new Date().getDay() + 6) % 7;
     const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    const seed = [6420, 8950, 5210, 10420, 7820, 6100, 7400];
     return labels.map((day, idx) => ({
       day,
-      steps: idx === todayIdx ? fitness.todaySteps : idx < todayIdx ? seed[idx] : 0,
+      steps: idx === todayIdx ? fitness.todaySteps : 0,
       isToday: idx === todayIdx,
     }));
   }, [fitness.todaySteps]);
