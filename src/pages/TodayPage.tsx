@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Bar, BarChart, Cell, ReferenceLine, ResponsiveContainer, Tooltip } from 'recharts';
-import { BellRing, BookOpen, Cake, CalendarClock, Cloud, CloudRain, CloudSnow, Droplets, Flag, Footprints, Moon, Plane, Plus, Smile, Sun, Sunrise, Sunset, Wallet } from 'lucide-react';
+import { BellRing, BookOpen, Cake, CalendarClock, Cloud, CloudRain, CloudSnow, Droplets, Flag, Footprints, Moon, Plane, Plus, Smile, Sun, Sunrise, Sunset, Volume2, Wallet } from 'lucide-react';
 import { daysUntilMmDd } from '../lib/festivals';
+import { speakText } from '../lib/tts';
 import { AnimatedNumber } from '../components/AnimatedNumber';
 import { BlockSheet } from '../components/planner/BlockSheet';
 import DayDial from '../components/planner/DayDial';
@@ -352,6 +353,24 @@ export function TodayPage({
               >
                 <Moon className="h-3.5 w-3.5" />
                 Close the day
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const waterMl = Math.round(data.water.todayLiters * 1000);
+                  const name = data.auth.displayName || data.auth.name || 'Friend';
+                  void speakText(
+                    `Good ${sky === 'night' ? 'evening' : sky === 'dusk' ? 'evening' : sky === 'dawn' ? 'morning' : 'day'}, ${name}. ` +
+                      `You have ${waterMl} milliliters of water, ${data.fitness.todaySteps} steps, ` +
+                      `${monthSpent} rupees spent this month, and ${grouped.today.length} tasks for today.`,
+                  );
+                }}
+                aria-label="Read my day aloud"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/25 bg-white/20 px-3.5 text-xs font-semibold text-white backdrop-blur-md transition-transform hover:scale-[1.02]"
+              >
+                <Volume2 className="h-3.5 w-3.5" />
+                Read my day
               </button>
 
               <div className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/15 p-1 backdrop-blur-md">

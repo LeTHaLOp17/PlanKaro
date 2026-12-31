@@ -12,10 +12,13 @@ import {
   Sun,
   Trash2,
   Upload,
+  Volume2,
+  Square,
 } from 'lucide-react';
 import { PageHeroBanner } from '../components/PageHeroBanner';
 import { exportDataAsJson } from '../lib/storage';
 import { getTelegramConfig, saveTelegramConfig, sendTelegramMessage } from '../lib/telegram';
+import { getVoiceConfig, saveVoiceConfig, speakText, stopSpeaking } from '../lib/tts';
 import {
   deleteCloudState,
   isSupabaseConfigured,
@@ -56,6 +59,8 @@ export function SettingsPage({
   const [tgChatId, setTgChatId] = useState(() => getTelegramConfig().chatId);
   const [tgStatus, setTgStatus] = useState('');
   const [tgBusy, setTgBusy] = useState(false);
+  const [voiceCfg, setVoiceCfg] = useState(() => getVoiceConfig());
+  const [voiceStatus, setVoiceStatus] = useState('');
 
   const handleSaveAndTestTelegram = async () => {
     saveTelegramConfig({ botToken: tgToken, chatId: tgChatId });
@@ -318,6 +323,90 @@ export function SettingsPage({
             <li><strong>3.</strong> Search <strong>@userinfobot</strong> → tap <strong>Start</strong> to copy your numeric Chat ID.</li>
             <li><strong>4.</strong> Token stays only in this device&apos;s browser storage; tap <strong>Save &amp; Send Test Ping</strong> to verify instantly.</li>
           </ol>
+        </section>
+
+        {/* Voice Generator (Web Speech + Optional Local Piper TTS) */}
+        <section className="pk-card space-y-4 p-5 lg:col-span-2">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-100 text-sky-600 dark:bg-sky-950/60 dark:text-sky-300">
+                <Volume2 className="h-5 w-5" />
+              </span>
+              <div>
+                <h2 className="font-display text-base font-bold">Voice Generator (Piper / Browser TTS)</h2>
+                <p className="text-xs pk-text-muted">
+                  Zero-cost offline voice briefings. Uses built-in Web Speech by default, or your local Piper server if set.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="space-y-1 text-xs font-semibold">
+              <span className="pk-text-muted">Speaking speed ({voiceCfg.rate.toFixed(1)}×)</span>
+              <input
+                type="range"
+                min="0.7"
+                max="1.4"
+                step="0.1"
+                value={voiceCfg.rate}
+                onChange={(e) => {
+                  const next = { ...voiceCfg, rate: Number(e.target.value) };
+                  setVoiceCfg(next);
+                  saveVoiceConfig(next);
+                }}
+                className="w-full accent-[#0066ff]"
+              />
+            </label>
+            <input
+              type="url"
+              placeholder="Optional local Piper URL (e.g. http://localhost:5000)"
+              value={voiceCfg.piperUrl}
+              onChange={(e) => {
+                const next = { ...voiceCfg, piperUrl: e.target.value };
+                setVoiceCfg(next);
+                saveVoiceConfig(next);
+              }}
+              className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm outline-none focus:border-sky-500 dark:border-slate-700 dark:bg-slate-900"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={async () => {
+                const res = await speakText(
+                  `Hello ${data.auth.displayName || data.auth.name || 'Friend'}. PlanKaro voice briefing is ready.`,
+                  voiceCfg,
+                );
+                setVoiceStatus(
+                  res.ok
+                    ? `Speaking via ${res.engine === 'piper' ? 'local Piper' : 'browser voice'} ✓`
+                    : res.error || 'Could not play voice.',
+                );
+              }}
+              className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#0284c7] to-[#0066ff] px-4 text-xs font-bold text-white shadow-sm transition hover:brightness-105"
+            >
+              <Volume2 className="h-4 w-4" />
+              Test Voice
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                stopSpeaking();
+                setVoiceStatus('Stopped.');
+              }}
+              className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white/70 px-4 text-xs font-bold dark:border-slate-700 dark:bg-white/5"
+            >
+              <Square className="h-3.5 w-3.5" />
+              Stop
+            </button>
+            {voiceStatus && (
+              <span className="text-xs font-semibold text-[#0284c7] dark:text-[#38bdf8]">
+                {voiceStatus}
+              </span>
+            )}
+          </div>
         </section>
 
         {/* Private Cloud Sync Status (configured project-wide via .env — no raw keys exposed) */}
